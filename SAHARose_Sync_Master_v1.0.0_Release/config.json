@@ -25,7 +25,7 @@
   },
   "jhcis_default": {
     "port": 3333,
-    "database": "test",
+    "database": "jhcisdb",
     "user": "root",
     "password": ""
   },

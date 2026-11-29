@@ -18,6 +18,7 @@ a = Analysis(
         ('setup_district_db.sql', '.'),
         ('setup_hostatom_db.sql', '.'),
         ('README.md', '.'),
+        ('incremental_window.py', '.'),
     ],
     hiddenimports=[
         'mysql.connector',
@@ -30,6 +31,7 @@ a = Analysis(
         'ddl_generator',
         'notifier',
         'sync_engine',
+        'incremental_window',
         'district_sync_ui',
         'app_paths',
         'tkinter',

@@ -15,6 +15,10 @@ ctk.set_default_color_theme("blue")
 
 
 class Colors:
+    # ใช้เป็นสีข้อความบนปุ่มสีเข้ม/แถบสี (ต้องเป็นสีขาวเสมอทั้ง 2 ธีม)
+    ON_ACCENT = "#FFFFFF"
+
+    # ===== Light theme (ค่าเริ่มต้น) =====
     PRIMARY = "#2563EB"
     PRIMARY_HOVER = "#1D4ED8"
     PRIMARY_LIGHT = "#DBEAFE"
@@ -35,6 +39,14 @@ class Colors:
     INFO = "#1570EF"
     INFO_LIGHT = "#EAF2FF"
     INFO_STRONG = "#1849A9"
+    TEAL = "#0E7A86"
+    TEAL_HOVER = "#128E99"
+    TEAL_LIGHT = "#D6F3F5"
+    TEAL_STRONG = "#0B4F57"
+    ORANGE = "#E8731A"
+    ORANGE_HOVER = "#F08A3A"
+    ORANGE_LIGHT = "#FFEDD5"
+    ORANGE_STRONG = "#9A3412"
     WHITE = "#FFFFFF"
     GRAY_50 = "#F8FAFC"
     GRAY_100 = "#F2F4F7"
@@ -68,6 +80,74 @@ class Colors:
     STATUS_SYNCING = PRIMARY
     STATUS_IDLE = GRAY_400
 
+    _DARK = {
+        "PRIMARY": "#3B82F6", "PRIMARY_HOVER": "#60A5FA",
+        "PRIMARY_LIGHT": "#1E3A8A", "PRIMARY_STRONG": "#93C5FD",
+        "SECONDARY": "#94A3B8", "SECONDARY_HOVER": "#CBD5E1",
+        "SECONDARY_LIGHT": "#334155",
+        "SUCCESS": "#22C55E", "SUCCESS_LIGHT": "#14532D", "SUCCESS_STRONG": "#86EFAC",
+        "WARNING": "#F59E0B", "WARNING_LIGHT": "#78350F", "WARNING_STRONG": "#FDE68A",
+        "DANGER": "#EF4444", "DANGER_HOVER": "#F87171",
+        "DANGER_LIGHT": "#7F1D1D", "DANGER_STRONG": "#FCA5A5",
+        "INFO": "#38BDF8", "INFO_LIGHT": "#0C4A6E", "INFO_STRONG": "#7DD3FC",
+        "TEAL": "#2DD4BF", "TEAL_HOVER": "#5EEAD4",
+        "TEAL_LIGHT": "#134E4A", "TEAL_STRONG": "#99F6E4",
+        "ORANGE": "#FB923C", "ORANGE_HOVER": "#FDBA74",
+        "ORANGE_LIGHT": "#7C2D12", "ORANGE_STRONG": "#FED7AA",
+        "WHITE": "#0F172A",
+        "GRAY_50": "#0B1220", "GRAY_100": "#1E293B", "GRAY_200": "#273449",
+        "GRAY_300": "#334155", "GRAY_400": "#64748B", "GRAY_500": "#94A3B8",
+        "GRAY_600": "#CBD5E1", "GRAY_700": "#E2E8F0", "GRAY_800": "#F1F5F9",
+        "GRAY_900": "#F8FAFC", "GRAY_950": "#FFFFFF",
+        "BG_PRIMARY": "#0B1220", "BG_SECONDARY": "#0F172A",
+        "BG_TERTIARY": "#1E293B", "BG_INVERSE": "#F1F5F9",
+        "BORDER_LIGHT": "#1E293B", "BORDER_MEDIUM": "#334155",
+        "BORDER_STRONG": "#475569",
+        "TEXT_PRIMARY": "#F1F5F9", "TEXT_SECONDARY": "#CBD5E1",
+        "TEXT_MUTED": "#94A3B8", "TEXT_INVERSE": "#0B1220",
+        "TEXT_LINK": "#93C5FD",
+    }
+
+    _LIGHT = {
+        "PRIMARY": "#2563EB", "PRIMARY_HOVER": "#1D4ED8",
+        "PRIMARY_LIGHT": "#DBEAFE", "PRIMARY_STRONG": "#1E40AF",
+        "SECONDARY": "#667085", "SECONDARY_HOVER": "#475467",
+        "SECONDARY_LIGHT": "#F2F4F7",
+        "SUCCESS": "#15803D", "SUCCESS_LIGHT": "#D1FAE5", "SUCCESS_STRONG": "#065F46",
+        "WARNING": "#B54708", "WARNING_LIGHT": "#FEF0C7", "WARNING_STRONG": "#7A2E0E",
+        "DANGER": "#DC3545", "DANGER_HOVER": "#BB2D3B",
+        "DANGER_LIGHT": "#FEE4E2", "DANGER_STRONG": "#7A271A",
+        "INFO": "#1570EF", "INFO_LIGHT": "#EAF2FF", "INFO_STRONG": "#1849A9",
+        "TEAL": "#0E7A86", "TEAL_HOVER": "#128E99",
+        "TEAL_LIGHT": "#D6F3F5", "TEAL_STRONG": "#0B4F57",
+        "ORANGE": "#E8731A", "ORANGE_HOVER": "#F08A3A",
+        "ORANGE_LIGHT": "#FFEDD5", "ORANGE_STRONG": "#9A3412",
+        "WHITE": "#FFFFFF",
+        "GRAY_50": "#F8FAFC", "GRAY_100": "#F2F4F7", "GRAY_200": "#EAECF0",
+        "GRAY_300": "#D0D5DD", "GRAY_400": "#98A2B3", "GRAY_500": "#667085",
+        "GRAY_600": "#475467", "GRAY_700": "#344054", "GRAY_800": "#1D2939",
+        "GRAY_900": "#101828", "GRAY_950": "#0C111D",
+        "BG_PRIMARY": "#F4F7FA", "BG_SECONDARY": "#FFFFFF",
+        "BG_TERTIARY": "#F2F4F7", "BG_INVERSE": "#101828",
+        "BORDER_LIGHT": "#EAECF0", "BORDER_MEDIUM": "#D0D5DD",
+        "BORDER_STRONG": "#98A2B3",
+        "TEXT_PRIMARY": "#101828", "TEXT_SECONDARY": "#475467",
+        "TEXT_MUTED": "#667085", "TEXT_INVERSE": "#FFFFFF",
+        "TEXT_LINK": "#2563EB",
+    }
+
+    @classmethod
+    def apply_mode(cls, mode):
+        palette = cls._DARK if (mode or "").lower() == "dark" else cls._LIGHT
+        for name, value in palette.items():
+            setattr(cls, name, value)
+        cls.STATUS_ONLINE = cls.SUCCESS
+        cls.STATUS_OFFLINE = cls.DANGER
+        cls.STATUS_WARNING = cls.WARNING
+        cls.STATUS_PENDING = cls.INFO
+        cls.STATUS_SYNCING = cls.PRIMARY
+        cls.STATUS_IDLE = cls.GRAY_400
+
 
 class Typography:
     FONT_FAMILY_SANS = "Leelawadee UI"
@@ -75,14 +155,14 @@ class Typography:
     FONT_FAMILY_THAI = FONT_FAMILY_SANS
     FONT_FAMILY_BASE = FONT_FAMILY_SANS
     FONT_FAMILY_MONO_BASE = FONT_FAMILY_MONO
-    SIZE_XS = 11
-    SIZE_SM = 11
-    SIZE_BASE = 13
-    SIZE_LG = 14
-    SIZE_XL = 14
-    SIZE_2XL = 16
-    SIZE_3XL = 22
-    SIZE_4XL = 26
+    SIZE_XS = 12
+    SIZE_SM = 12
+    SIZE_BASE = 14
+    SIZE_LG = 15
+    SIZE_XL = 16
+    SIZE_2XL = 18
+    SIZE_3XL = 24
+    SIZE_4XL = 28
     WEIGHT_NORMAL = "normal"
     WEIGHT_MEDIUM = "bold"
     WEIGHT_BOLD = "bold"
@@ -113,12 +193,12 @@ class Typography:
 
 
 FONT_SPECS = {
-    "H1": (22, "bold"),
-    "H2": (16, "bold"),
-    "H3": (14, "bold"),
-    "BODY": (13, "normal"),
-    "CAPTION": (11, "normal"),
-    "BUTTON": (13, "bold"),
+    "H1": (24, "bold"),
+    "H2": (18, "bold"),
+    "H3": (15, "bold"),
+    "BODY": (14, "normal"),
+    "CAPTION": (12, "normal"),
+    "BUTTON": (14, "bold"),
 }
 FONTS: Dict[str, ctk.CTkFont] = {}
 
@@ -204,10 +284,10 @@ def setup_default_fonts(root: tk.Tk) -> str:
         for name, (size, weight) in FONT_SPECS.items()
     })
     FONTS.update({
-        "BODY_LG": ctk.CTkFont(family=family, size=14, weight="normal"),
-        "HERO": ctk.CTkFont(family=family, size=26, weight="bold"),
-        "MONO": ctk.CTkFont(family=mono_family, size=13, weight="normal"),
-        "MONO_CAPTION": ctk.CTkFont(family=mono_family, size=11, weight="normal"),
+        "BODY_LG": ctk.CTkFont(family=family, size=15, weight="normal"),
+        "HERO": ctk.CTkFont(family=family, size=28, weight="bold"),
+        "MONO": ctk.CTkFont(family=mono_family, size=14, weight="normal"),
+        "MONO_CAPTION": ctk.CTkFont(family=mono_family, size=12, weight="normal"),
         "SQL": ctk.CTkFont(
             family=sql_mono_family, size=13, weight="normal"
         ),
@@ -218,14 +298,14 @@ def setup_default_fonts(root: tk.Tk) -> str:
     Typography.FONT_FAMILY_BASE = family
     Typography.FONT_FAMILY_MONO = mono_family
     Typography.FONT_FAMILY_MONO_BASE = mono_family
-    Typography.SIZE_XS = 11
-    Typography.SIZE_SM = 11
-    Typography.SIZE_BASE = 13
-    Typography.SIZE_LG = 14
-    Typography.SIZE_XL = 14
-    Typography.SIZE_2XL = 16
-    Typography.SIZE_3XL = 22
-    Typography.SIZE_4XL = 26
+    Typography.SIZE_XS = 12
+    Typography.SIZE_SM = 12
+    Typography.SIZE_BASE = 14
+    Typography.SIZE_LG = 15
+    Typography.SIZE_XL = 16
+    Typography.SIZE_2XL = 18
+    Typography.SIZE_3XL = 24
+    Typography.SIZE_4XL = 28
     Typography.CAPTION = FONTS["CAPTION"]
     Typography.LABEL = FONTS["BUTTON"]
     Typography.BODY = FONTS["BODY"]
@@ -248,7 +328,7 @@ def setup_default_fonts(root: tk.Tk) -> str:
     style.configure("TButton", font=FONTS["BUTTON"])
     style.configure("TLabel", font=FONTS["BODY"])
     style.configure("TEntry", font=FONTS["BODY"], padding=(8, 8))
-    style.configure("Treeview", font=FONTS["BODY"], rowheight=27)
+    style.configure("Treeview", font=FONTS["BODY"], rowheight=30)
     style.configure("Treeview.Heading", font=FONTS["H3"])
     return family
 
@@ -354,10 +434,10 @@ class ThemeManager:
             pass
         Typography.configure(self.root)
         self.root.option_add("*Font", FONTS["BODY"])
-        self.style.configure("Treeview", font=FONTS["BODY"], rowheight=27,
+        self.style.configure("Treeview", font=FONTS["BODY"], rowheight=30,
                              background=Colors.WHITE, fieldbackground=Colors.WHITE,
                              foreground=Colors.TEXT_PRIMARY, borderwidth=0)
-        self.style.configure("Compact.Treeview", font=FONTS["BODY"], rowheight=27,
+        self.style.configure("Compact.Treeview", font=FONTS["BODY"], rowheight=29,
                              background=Colors.WHITE, fieldbackground=Colors.WHITE,
                              foreground=Colors.TEXT_PRIMARY, borderwidth=0)
         self.style.configure("Treeview.Heading", font=FONTS["H3"],
@@ -392,52 +472,73 @@ class ThemeManager:
         return self._current_theme
 
 
-_BUTTON_STYLES = {
-    "Primary.TButton": (Colors.PRIMARY, Colors.WHITE, Colors.PRIMARY_HOVER, 0),
-    "Small.Primary.TButton": (Colors.PRIMARY, Colors.WHITE, Colors.PRIMARY_HOVER, 0),
-    "Large.Primary.TButton": (Colors.PRIMARY, Colors.WHITE, Colors.PRIMARY_HOVER, 0),
-    "Secondary.TButton": (Colors.GRAY_100, Colors.TEXT_PRIMARY, Colors.GRAY_200, 1),
-    "Small.Secondary.TButton": (Colors.GRAY_100, Colors.TEXT_PRIMARY, Colors.GRAY_200, 1),
-    "Ghost.TButton": ("transparent", Colors.PRIMARY, Colors.PRIMARY_LIGHT, 0),
-    "Small.TButton": ("transparent", Colors.TEXT_PRIMARY, Colors.GRAY_100, 0),
-    "Danger.TButton": (Colors.DANGER, Colors.WHITE, Colors.DANGER_HOVER, 0),
-    "Small.Danger.TButton": (Colors.DANGER, Colors.WHITE, Colors.DANGER_HOVER, 0),
-    "Success.TButton": (Colors.SUCCESS, Colors.WHITE, Colors.SUCCESS_STRONG, 0),
-    "Warning.TButton": (Colors.WARNING, Colors.WHITE, Colors.WARNING_STRONG, 0),
-    "Sidebar.TButton": ("transparent", Colors.TEXT_SECONDARY, Colors.GRAY_100, 0),
-    "SidebarSelected.TButton": (Colors.PRIMARY_LIGHT, Colors.PRIMARY_STRONG, Colors.PRIMARY_LIGHT, 0),
-}
+def _build_style_tables():
+    global _BUTTON_STYLES, _LABEL_STYLES, _FRAME_STYLES
+    _BUTTON_STYLES = {
+        "Primary.TButton": (Colors.PRIMARY, Colors.ON_ACCENT, Colors.PRIMARY_HOVER, 0),
+        "Small.Primary.TButton": (Colors.PRIMARY, Colors.ON_ACCENT, Colors.PRIMARY_HOVER, 0),
+        "Large.Primary.TButton": (Colors.PRIMARY, Colors.ON_ACCENT, Colors.PRIMARY_HOVER, 0),
+        "Secondary.TButton": (Colors.GRAY_100, Colors.TEXT_PRIMARY, Colors.GRAY_200, 1),
+        "Small.Secondary.TButton": (Colors.GRAY_100, Colors.TEXT_PRIMARY, Colors.GRAY_200, 1),
+        "Ghost.TButton": ("transparent", Colors.PRIMARY, Colors.PRIMARY_LIGHT, 0),
+        "Small.TButton": ("transparent", Colors.TEXT_PRIMARY, Colors.GRAY_100, 0),
+        "Danger.TButton": (Colors.DANGER, Colors.ON_ACCENT, Colors.DANGER_HOVER, 0),
+        "Small.Danger.TButton": (Colors.DANGER, Colors.ON_ACCENT, Colors.DANGER_HOVER, 0),
+        "Success.TButton": (Colors.SUCCESS, Colors.ON_ACCENT, Colors.SUCCESS_STRONG, 0),
+        "Warning.TButton": (Colors.WARNING, Colors.ON_ACCENT, Colors.WARNING_STRONG, 0),
+        "Teal.TButton": (Colors.TEAL, Colors.ON_ACCENT, Colors.TEAL_HOVER, 0),
+        "Orange.TButton": (Colors.ORANGE, Colors.ON_ACCENT, Colors.ORANGE_HOVER, 0),
+        "Info.TButton": (Colors.INFO, Colors.ON_ACCENT, Colors.INFO_STRONG, 0),
+        "Sidebar.TButton": ("transparent", Colors.TEXT_SECONDARY, Colors.GRAY_100, 0),
+        "SidebarSelected.TButton": (Colors.PRIMARY_LIGHT, Colors.PRIMARY_STRONG, Colors.PRIMARY_LIGHT, 0),
+    }
 
-_LABEL_STYLES = {
-    "Heading.TLabel": (Colors.TEXT_PRIMARY, "H3"),
-    "Title.TLabel": (Colors.TEXT_PRIMARY, "H1"),
-    "Hero.TLabel": (Colors.TEXT_PRIMARY, "HERO"),
-    "Muted.TLabel": (Colors.TEXT_MUTED, "BODY"),
-    "Caption.TLabel": (Colors.TEXT_MUTED, "CAPTION"),
-    "Success.TLabel": (Colors.SUCCESS, "BODY"),
-    "Warning.TLabel": (Colors.WARNING, "BODY"),
-    "Danger.TLabel": (Colors.DANGER, "BODY"),
-    "Info.TLabel": (Colors.INFO, "BODY"),
-    "SidebarHeader.TLabel": (Colors.PRIMARY, "H2"),
-    "SidebarCaption.TLabel": (Colors.TEXT_MUTED, "CAPTION"),
-    "Statusbar.TLabel": (Colors.TEXT_SECONDARY, "CAPTION"),
-    "Toast.TLabel": (Colors.TEXT_SECONDARY, "BODY"),
-    "Toast.Success.TLabel": (Colors.SUCCESS_STRONG, "BODY"),
-    "Toast.Warning.TLabel": (Colors.WARNING_STRONG, "BODY"),
-    "Toast.Error.TLabel": (Colors.DANGER_STRONG, "BODY"),
-    "Toast.Info.TLabel": (Colors.PRIMARY_STRONG, "BODY"),
-}
+    _LABEL_STYLES = {
+        "Heading.TLabel": (Colors.TEXT_PRIMARY, "H3"),
+        "Title.TLabel": (Colors.TEXT_PRIMARY, "H1"),
+        "Hero.TLabel": (Colors.TEXT_PRIMARY, "HERO"),
+        "Muted.TLabel": (Colors.TEXT_MUTED, "BODY"),
+        "Caption.TLabel": (Colors.TEXT_MUTED, "CAPTION"),
+        "Success.TLabel": (Colors.SUCCESS, "BODY"),
+        "Warning.TLabel": (Colors.WARNING, "BODY"),
+        "Danger.TLabel": (Colors.DANGER, "BODY"),
+        "Info.TLabel": (Colors.INFO, "BODY"),
+        "SidebarHeader.TLabel": (Colors.PRIMARY, "H2"),
+        "SidebarCaption.TLabel": (Colors.TEXT_MUTED, "CAPTION"),
+        "Statusbar.TLabel": (Colors.TEXT_SECONDARY, "CAPTION"),
+        "Toast.TLabel": (Colors.TEXT_SECONDARY, "BODY"),
+        "Toast.Success.TLabel": (Colors.SUCCESS_STRONG, "BODY"),
+        "Toast.Warning.TLabel": (Colors.WARNING_STRONG, "BODY"),
+        "Toast.Error.TLabel": (Colors.DANGER_STRONG, "BODY"),
+        "Toast.Info.TLabel": (Colors.PRIMARY_STRONG, "BODY"),
+    }
 
-_FRAME_STYLES = {
-    "App.TFrame": (Colors.BG_PRIMARY, 0, 0),
-    "Content.TFrame": (Colors.BG_PRIMARY, 0, 0),
-    "Sidebar.TFrame": (Colors.BG_SECONDARY, 0, 0),
-    "Statusbar.TFrame": (Colors.BG_SECONDARY, 0, 0),
-    "Card.TFrame": (Colors.BG_SECONDARY, 12, 1),
-    "Card.TLabelframe": (Colors.BG_SECONDARY, 12, 1),
-    "Elevated.TFrame": (Colors.BG_SECONDARY, 12, 0),
-    "Section.TLabelframe": (Colors.BG_PRIMARY, 0, 0),
-}
+    _FRAME_STYLES = {
+        "App.TFrame": (Colors.BG_PRIMARY, 0, 0),
+        "Content.TFrame": (Colors.BG_PRIMARY, 0, 0),
+        "Sidebar.TFrame": (Colors.BG_SECONDARY, 0, 0),
+        "Statusbar.TFrame": (Colors.BG_SECONDARY, 0, 0),
+        "Card.TFrame": (Colors.BG_SECONDARY, 12, 1),
+        "Card.TLabelframe": (Colors.BG_SECONDARY, 12, 1),
+        "Elevated.TFrame": (Colors.BG_SECONDARY, 12, 0),
+        "Section.TLabelframe": (Colors.BG_PRIMARY, 0, 0),
+        "Neutral.TFrame": (Colors.GRAY_100, 8, 0),
+        "Success.TFrame": (Colors.SUCCESS_LIGHT, 8, 0),
+        "Warning.TFrame": (Colors.WARNING_LIGHT, 8, 0),
+        "Danger.TFrame": (Colors.DANGER_LIGHT, 8, 0),
+        "Info.TFrame": (Colors.INFO_LIGHT, 8, 0),
+    }
+
+
+_build_style_tables()
+
+
+def apply_appearance_mode(mode):
+    """สลับธีม Light/Dark และอัปเดตสีทั้งหมด (ควรเรียกก่อนสร้าง Widget)."""
+    mode = (mode or "light").lower()
+    ctk.set_appearance_mode("Dark" if mode == "dark" else "Light")
+    Colors.apply_mode(mode)
+    _build_style_tables()
 
 
 def _frame_options(style_name=None):
@@ -619,8 +720,8 @@ class CTkButtonCompat(ctk.CTkButton):
         kwargs.setdefault("border_color", Colors.BORDER_MEDIUM)
         kwargs.setdefault("border_width", border_width)
         kwargs.setdefault("font", FONTS["BUTTON"])
-        kwargs.setdefault("height", 36)
-        kwargs.setdefault("corner_radius", 8)
+        kwargs.setdefault("height", 40)
+        kwargs.setdefault("corner_radius", 9)
         if "width" in kwargs:
             kwargs["width"] = _pixel_width(kwargs["width"], kwargs["font"])
         super().__init__(master, **kwargs)
@@ -919,8 +1020,94 @@ class ContentStack(ctk.CTkFrame):
                 self._current_page.grid_remove()
             target.grid()
             self._current_page = target
-        self._canvas.event_generate("<<NotebookTabChanged>>", when="tail")
+        self.event_generate("<<NotebookTabChanged>>", when="tail")
         return str(self._current_page)
+
+
+class TabbedPages(ctk.CTkFrame):
+    """แท็บหัวเรื่องแบบปุ่มใหญ่ + พื้นที่เนื้อหา (สลับหน้าด้วย grid_remove).
+
+    แต่ละแท็บกำหนดสีเน้น (accent) ได้ เพื่อแยกโซนงานให้ผู้ใช้เห็นชัด
+    """
+
+    def __init__(self, master, on_change=None, **kwargs):
+        kwargs.setdefault("fg_color", "transparent")
+        kwargs.setdefault("corner_radius", 0)
+        super().__init__(master, **kwargs)
+        self._on_change = on_change
+        self._tabs = {}
+        self._order = []
+        self._current = None
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(2, weight=1)
+
+        self._header = ctk.CTkFrame(self, fg_color="transparent", corner_radius=0)
+        self._header.grid(row=0, column=0, sticky="ew")
+        self._rule = ctk.CTkFrame(
+            self, height=3, corner_radius=0, fg_color=Colors.PRIMARY
+        )
+        self._rule.grid(row=1, column=0, sticky="ew", pady=(4, 8))
+        # ขนาดพื้นที่เนื้อหาต้องไม่ขึ้นกับหน้าที่แสดงอยู่ ไม่งั้นแท็บที่สูงกว่า
+        # จะดันกล่องด้านล่างให้ขยับเมื่อสลับแท็บ — ปิด propagate ให้ grid กำหนดขนาดเอง
+        self._body = ctk.CTkFrame(
+            self, fg_color="transparent", corner_radius=0, width=1, height=1
+        )
+        self._body.grid_propagate(False)
+        self._body.grid(row=2, column=0, sticky="nsew")
+        self._body.rowconfigure(0, weight=1)
+        self._body.columnconfigure(0, weight=1)
+
+    def add(self, key, text, accent=None):
+        page = ctk.CTkFrame(self._body, fg_color="transparent", corner_radius=0)
+        page.grid(row=0, column=0, sticky="nsew")
+        index = len(self._order)
+        button = ctk.CTkButton(
+            self._header, text=text, font=FONTS["BUTTON"], height=46,
+            corner_radius=10, border_width=0,
+            command=lambda selected=key: self.select(selected),
+        )
+        button.grid(
+            row=0, column=index, sticky="ew", padx=(0 if index == 0 else 8, 0)
+        )
+        self._header.columnconfigure(index, weight=1, uniform="tabs")
+        self._tabs[key] = (button, page, accent or Colors.PRIMARY)
+        self._order.append(key)
+        if self._current is None:
+            self._current = key
+        else:
+            page.grid_remove()
+        self._paint()
+        return page
+
+    def current(self):
+        return self._current
+
+    def select(self, key):
+        if key not in self._tabs:
+            raise ValueError(f"ไม่พบแท็บ: {key}")
+        changed = key != self._current
+        if changed:
+            self._tabs[self._current][1].grid_remove()
+            self._tabs[key][1].grid()
+            self._current = key
+        self._paint()
+        if changed and self._on_change is not None:
+            self._on_change(key)
+        return key
+
+    def _paint(self):
+        for key, (button, _page, accent) in self._tabs.items():
+            if key == self._current:
+                button.configure(
+                    fg_color=accent, hover_color=accent,
+                    text_color=Colors.ON_ACCENT,
+                )
+                self._rule.configure(fg_color=accent)
+            else:
+                button.configure(
+                    fg_color=Colors.GRAY_200, hover_color=Colors.GRAY_300,
+                    text_color=Colors.TEXT_SECONDARY,
+                )
 
 
 class SidebarNavigation(ctk.CTkFrame):
@@ -1094,6 +1281,15 @@ def create_status_label(parent: tk.Widget, text: str, status: str = "default", *
     style_map = {"success": "Success.TLabel", "warning": "Warning.TLabel", "danger": "Danger.TLabel", "error": "Danger.TLabel", "info": "Info.TLabel", "pending": "Info.TLabel", "online": "Success.TLabel", "offline": "Danger.TLabel"}
     return CTkLabelCompat(parent, text=text, style=style_map.get(status.lower(), "Muted.TLabel"), **kwargs)
 
+def create_teal_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
+    return CTkButtonCompat(parent, text=text, command=command, style="Teal.TButton", **kwargs)
+
+def create_orange_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
+    return CTkButtonCompat(parent, text=text, command=command, style="Orange.TButton", **kwargs)
+
+def create_info_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
+    return CTkButtonCompat(parent, text=text, command=command, style="Info.TButton", **kwargs)
+
 def create_treeview(parent: tk.Widget, columns: list, show: str = "headings", compact: bool = False, **kwargs) -> ttk.Treeview:
     style = "Compact.Treeview" if compact else "Treeview"
     return ttk.Treeview(parent, columns=columns, show=show, style=style, **kwargs)
@@ -1121,7 +1317,7 @@ def add_tooltip(widget: tk.Widget, text: str):
         tooltip.wm_geometry(f"+{x}+{y}")
         lbl = ctk.CTkLabel(
             tooltip, text=text, fg_color=Colors.GRAY_900,
-            text_color=Colors.WHITE, font=FONTS["CAPTION"],
+            text_color=Colors.ON_ACCENT, font=FONTS["CAPTION"],
             corner_radius=6,
         )
         lbl.pack()

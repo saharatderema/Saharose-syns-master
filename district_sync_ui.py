@@ -89,7 +89,7 @@ class DistrictSyncWindow:
             return
         try:
             self.win.after(0, lambda: callback(*args))
-        except tk.TclError:
+        except (tk.TclError, RuntimeError):
             return
 
     def _setup_ui(self):
@@ -660,7 +660,7 @@ class DistrictSyncWindow:
             try:
                 win.clipboard_clear()
                 win.clipboard_append(sql)
-            except tk.TclError as error:
+            except (tk.TclError, RuntimeError) as error:
                 status_var.set(f"คัดลอก SQL ไม่สำเร็จ: {error}")
                 sync_engine.log_error(f"คัดลอก SQL Mapping ไม่สำเร็จ: {error}")
                 messagebox.showerror("คัดลอกไม่สำเร็จ", str(error), parent=win)

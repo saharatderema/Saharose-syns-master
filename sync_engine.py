@@ -13,6 +13,7 @@ import socket
 import sys
 import threading
 import uuid
+from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import mysql.connector
@@ -25,6 +26,13 @@ CONFIG_FILE = os.path.join(get_app_dir(), "config.json")
 SYNC_SNAPSHOT_TABLE = "app_sync_row_snapshot"
 SYNC_BASELINE_TABLE = "app_sync_baseline"
 SYNC_MODES = {"all", "new", "updated"}
+
+# ตัวเลือกประหยัดแบนด์วิดท์สำหรับการซิงค์สองชั้น (JHCIS→District→HostAtom)
+SYNC_OPTION_MODES = {"incremental", "full"}
+HOSPITAL_SCOPES = {"selected_only", "all"}
+DEFAULT_INCREMENTAL_DAYS = 3
+UPDATE_COLUMN_NAME = "d_update"
+SYNCED_AT_COLUMN_NAME = "district_synced_at"
 
 # Logging will be configured at runtime in main.py
 # LOG_FILE is computed at runtime to ensure correct path in frozen executable
@@ -147,6 +155,7 @@ def get_jhcis_connection(hospital, jhcis_default):
         port=get_hospital_port(hospital),
         database=database,
         user=user,
+        use_pure=True,
         password=password,
         connect_timeout=10,
         autocommit=True
@@ -163,6 +172,7 @@ def get_hostatom_connection(hostatom_db):
         port=hostatom_db.get("port", 3306),
         database=hostatom_db["database"],
         user=hostatom_db["user"],
+        use_pure=True,
         password=hostatom_db["password"],
         connect_timeout=15,
         autocommit=True
@@ -193,6 +203,7 @@ def extract_person_from_jhcis(conn, last_sync=None):
     """
     ดึงข้อมูลจากตาราง person ของ JHCIS
     ฟิลด์: pcucodeperson, pid, cid, prename, fname, lname, sex, birth, typelive, dischargetype, d_update
+    ถ้าใส่ last_sync (datetime) จะดึงเฉพาะแถวที่ d_update >= last_sync (โหมด Incremental)
     """
     cursor = conn.cursor(dictionary=True)
     sql = """
@@ -209,11 +220,18 @@ def extract_person_from_jhcis(conn, last_sync=None):
         dischargetype,
         d_update
     FROM person
-    ORDER BY d_update, pcucodeperson, pid
     """
-    cursor.execute(sql)
-    rows = cursor.fetchall()
-    cursor.close()
+    if last_sync is not None:
+        sql += " WHERE d_update >= %s"
+    sql += "\n    ORDER BY d_update, pcucodeperson, pid"
+    try:
+        if last_sync is not None:
+            cursor.execute(sql, (last_sync,))
+        else:
+            cursor.execute(sql)
+        rows = cursor.fetchall()
+    finally:
+        cursor.close()
     return rows
 
 
@@ -459,11 +477,12 @@ def upsert_person_to_hostatom(conn, rows, batch_size=500):
     return total_inserted
 
 
-def sync_hospital(hospital, jhcis_default, hostatom_db, batch_size=500):
+def sync_hospital(hospital, jhcis_default, hostatom_db, batch_size=500, sync_options=None):
     """
     ซิงค์ข้อมูล person ของโรงพยาบาลแห่งเดียว
     ขั้นตอน: เช็ก VPN -> ดึงจาก JHCIS -> ส่งขึ้น HostAtom แบบ Upsert
     """
+    sync_options = normalize_sync_options(sync_options)
     result = {
         "hospital": hospital,
         "success": False,
@@ -479,9 +498,12 @@ def sync_hospital(hospital, jhcis_default, hostatom_db, batch_size=500):
             log_error(f"[{hospital['code']}] {hospital['name']} - {result['message']}")
             return result
 
-        # ขั้นที่ 2: ดึงข้อมูลจาก JHCIS
+        # ขั้นที่ 2: ดึงข้อมูลจาก JHCIS (รองรับโหมด Incremental เพื่อประหยัดแบนด์วิดท์)
+        cutoff = None
+        if sync_options["sync_mode"] == "incremental":
+            cutoff = datetime.now() - timedelta(days=sync_options["incremental_days"])
         conn_jhcis = get_jhcis_connection(hospital, jhcis_default)
-        rows = extract_person_from_jhcis(conn_jhcis)
+        rows = extract_person_from_jhcis(conn_jhcis, cutoff)
         conn_jhcis.close()
 
         if not rows:
@@ -513,7 +535,7 @@ def sync_hospital(hospital, jhcis_default, hostatom_db, batch_size=500):
 
 
 def sync_hospitals(hospitals, jhcis_default, hostatom_db, batch_size=500,
-                   selected_only=True, max_workers=5):
+                   selected_only=True, max_workers=5, sync_options=None):
     """
     ซิงค์ข้อมูลหลายโรงพยาบาลพร้อมกันโดยใช้ ThreadPoolExecutor
     เพื่อไม่ให้หน้าต่าง GUI ค้าง (Not Responding)
@@ -529,7 +551,9 @@ def sync_hospitals(hospitals, jhcis_default, hostatom_db, batch_size=500,
     results = []
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         future_to_hospital = {
-            executor.submit(sync_hospital, h, jhcis_default, hostatom_db, batch_size): h
+            executor.submit(
+                sync_hospital, h, jhcis_default, hostatom_db, batch_size, sync_options
+            ): h
             for h in target_hospitals
         }
         for future in as_completed(future_to_hospital):
@@ -559,6 +583,109 @@ def _validate_dynamic_identifier(value, label):
 
 def _quote_dynamic_identifier(value):
     return "`" + value.replace("`", "``") + "`"
+
+
+def normalize_sync_options(options):
+    """ตรวจสอบและทำให้ค่าตัวเลือกการซิงค์ถูกต้อง (whitelist เท่านั้น)."""
+    if not isinstance(options, dict):
+        options = {}
+    # ค่าเริ่มต้นต้องเป็น full เสมอ เพื่อไม่ให้ข้อมูลตกหล่นโดยไม่รู้ตัว
+    sync_mode = str(options.get("sync_mode", "full")).strip().lower()
+    if sync_mode not in SYNC_OPTION_MODES:
+        sync_mode = "full"
+    try:
+        incremental_days = int(options.get("incremental_days", DEFAULT_INCREMENTAL_DAYS))
+    except (TypeError, ValueError):
+        incremental_days = DEFAULT_INCREMENTAL_DAYS
+    if incremental_days < 1:
+        incremental_days = 1
+    elif incremental_days > 365:
+        incremental_days = 365
+    hospital_scope = str(options.get("hospital_scope", "selected_only")).strip().lower()
+    if hospital_scope not in HOSPITAL_SCOPES:
+        hospital_scope = "selected_only"
+    return {
+        "sync_mode": sync_mode,
+        "incremental_days": incremental_days,
+        "hospital_scope": hospital_scope,
+    }
+
+
+def _incremental_cutoff_sql(days):
+    """สร้าง SQL expression เปรียบเทียบวันที่ย้อนหลัง (days ผ่าน whitelist แล้ว)."""
+    days = int(days)
+    if days < 1:
+        days = 1
+    elif days > 365:
+        days = 365
+    return f"DATE_SUB(NOW(), INTERVAL {days} DAY)"
+
+
+def _has_top_level_where(query):
+    """คืนค่า True หากมี WHERE อยู่นอกวงเล็บย่อย (นอก subquery)."""
+    query = str(query or "").strip()
+    if not re.search(r"\bWHERE\b", query, re.IGNORECASE):
+        return False
+    depth = 0
+    quote = None
+    index = 0
+    length = len(query)
+    while index < length:
+        char = query[index]
+        next_char = query[index + 1] if index + 1 < length else ""
+        if quote:
+            if char == "\\":
+                index += 2
+                continue
+            if char == quote:
+                if next_char == quote:
+                    index += 2
+                    continue
+                quote = None
+            index += 1
+            continue
+        if query.startswith("/*!", index):
+            return True
+        if query.startswith("/*", index):
+            end = query.find("*/", index + 2)
+            index = length if end == -1 else end + 2
+            continue
+        if char == "#" or (
+            char == "-"
+            and next_char == "-"
+            and (index + 2 == length or query[index + 2].isspace())
+        ):
+            if char == "-":
+                index += 1
+            line_end = query.find("\n", index)
+            index = length if line_end == -1 else line_end + 1
+            continue
+        if char in ("'", '"', "`"):
+            quote = char
+            index += 1
+            continue
+        if char == "(":
+            depth += 1
+            index += 1
+            continue
+        if char == ")":
+            depth = max(0, depth - 1)
+            index += 1
+            continue
+        if depth == 0 and re.match(r"\bWHERE\b", query[index:], re.IGNORECASE):
+            return True
+        index += 1
+    return False
+
+
+def _wrap_incremental_query(query, update_column, days):
+    """ห่อ SELECT เดิมเป็น subquery แล้วกรอง d_update ย้อนหลัง (เฉพาะกรณีไม่มี WHERE)."""
+    query = str(query or "").strip()
+    if query.endswith(";"):
+        query = query[:-1].rstrip()
+    column = _quote_dynamic_identifier(update_column)
+    cutoff = _incremental_cutoff_sql(days)
+    return f"SELECT * FROM ({query}) AS _sync_src WHERE {column} >= {cutoff}"
 
 
 def get_district_db_config(config=None):
@@ -592,6 +719,7 @@ def get_district_connection(district_db):
         port=port,
         database=database,
         user=user,
+        use_pure=True,
         password=str(district_db["password"]),
         connect_timeout=5,
         autocommit=False
@@ -612,6 +740,7 @@ def get_district_sync_hostatom_connection(hostatom_db):
         port=port,
         database=database,
         user=user,
+        use_pure=True,
         password=str(hostatom_db.get("password", "")),
         connect_timeout=15,
         autocommit=False
@@ -955,7 +1084,7 @@ def _close_dynamic_resources(resources):
 
 def sync_jhcis_to_district(
     task_row, hospital, jhcis_default, district_db, batch_size=500,
-    progress_callback=None
+    progress_callback=None, sync_options=None, cutoff=None
 ):
     district_db = get_district_db_config(district_db)
     task_code = str(task_row.get("task_code", "")).strip()
@@ -976,6 +1105,23 @@ def sync_jhcis_to_district(
     if batch_size <= 0:
         raise ValueError("batch_size ต้องเป็นจำนวนเต็มมากกว่า 0")
 
+    # ตัวเลือกประหยัดแบนด์วิดท์: กรอง d_update เฉพาะกรณี SELECT ไม่มี WHERE อยู่แล้ว
+    sync_options = normalize_sync_options(sync_options)
+    incremental_query = None
+    incremental_params = None
+    # ห่อเป็น subquery เสมอ จึงใช้ได้แม้ SQL เดิมมี WHERE อยู่แล้ว
+    if sync_options["sync_mode"] == "incremental":
+        if cutoff is not None:
+            incremental_query = (
+                f"SELECT * FROM ({query}) AS _sync_src "
+                f"WHERE {_quote_dynamic_identifier(UPDATE_COLUMN_NAME)} >= %s"
+            )
+            incremental_params = (cutoff,)
+        else:
+            incremental_query = _wrap_incremental_query(
+                query, UPDATE_COLUMN_NAME, sync_options["incremental_days"]
+            )
+
     jhcis_connection = None
     jhcis_cursor = None
     district_connection = None
@@ -990,7 +1136,32 @@ def sync_jhcis_to_district(
         jhcis_connection = get_jhcis_connection(hospital, jhcis_default)
         jhcis_cursor = jhcis_connection.cursor(dictionary=True)
         jhcis_cursor.execute("START TRANSACTION READ ONLY")
-        jhcis_cursor.execute(query)
+        incremental_applied = False
+        if incremental_query is not None:
+            try:
+                if incremental_params is not None:
+                    jhcis_cursor.execute(incremental_query, incremental_params)
+                else:
+                    jhcis_cursor.execute(incremental_query)
+                incremental_applied = True
+            except Error as error:
+                log_error(
+                    f"[{task_code}] ไม่สามารถใช้ Incremental filter ได้ "
+                    f"({error}); จะดึงข้อมูลแบบเต็มแทน"
+                )
+        if not incremental_applied:
+            if sync_options["sync_mode"] == "incremental":
+                log_info(
+                    f"[{task_code}] ใช้ Incremental filter ไม่ได้ → ดึงตาม SQL เดิมแบบเต็ม"
+                )
+            jhcis_cursor.execute(query)
+        if incremental_applied:
+            _dynamic_report(
+                task_code,
+                f"โหมด Incremental: ดึงเฉพาะ {UPDATE_COLUMN_NAME} "
+                f"ย้อนหลัง {sync_options['incremental_days']} วัน",
+                0, 0, progress_callback
+            )
         if not jhcis_cursor.description:
             raise RuntimeError("jhcis_extract_sql ต้องคืนผลลัพธ์เป็นชุดข้อมูล")
 
@@ -1107,7 +1278,89 @@ def sync_jhcis_to_district(
         )
 
 
-def run_sync_task(task_row, config=None, progress_callback=None):
+def count_jhcis_incremental(task_row, hospital, jhcis_default, sync_options=None, cutoff=None):
+    """
+    นับจำนวนข้อมูลใหม่/ที่อัปเดตจาก JHCIS โดยไม่ต้องเขียนลงฐานอำเภอ
+    ใช้สำหรับปุ่ม "ตรวจสอบข้อมูลใหม่" ในหน้าต่างส่งเฉพาะสถานบริการ
+    ใช้ตรรกะ Incremental เดียวกันกับ sync_jhcis_to_district (กรอง d_update ย้อนหลัง)
+    """
+    sync_options = normalize_sync_options(sync_options)
+    task_code = str(task_row.get("task_code", "")).strip()
+    if not task_code:
+        raise ValueError("Mapping ไม่มี task_code")
+    query = str(task_row.get("jhcis_extract_sql") or "").strip()
+    if not query:
+        raise ValueError(f"Mapping {task_code} ยังไม่ได้กำหนด jhcis_extract_sql")
+    validate_read_only_select(query)
+
+    connection = None
+    cursor = None
+    applied = False
+    try:
+        connection = get_jhcis_connection(hospital, jhcis_default)
+        cursor = connection.cursor()
+        cursor.execute("START TRANSACTION READ ONLY")
+        if sync_options["sync_mode"] == "incremental":
+            if cutoff is not None:
+                count_sql = (
+                    f"SELECT COUNT(*) AS row_count FROM ({query}) AS _count_src "
+                    f"WHERE {_quote_dynamic_identifier(UPDATE_COLUMN_NAME)} >= %s"
+                )
+                try:
+                    cursor.execute(count_sql, (cutoff,))
+                    applied = True
+                except Error as error:
+                    log_error(
+                        f"[{task_code}] นับข้อมูลแบบ Incremental ไม่ได้ "
+                        f"({error}); นับแบบเต็มแทน"
+                    )
+            else:
+                count_sql = (
+                    f"SELECT COUNT(*) AS row_count FROM ({query}) AS _count_src "
+                    f"WHERE {_quote_dynamic_identifier(UPDATE_COLUMN_NAME)} >= "
+                    f"{_incremental_cutoff_sql(sync_options['incremental_days'])}"
+                )
+                try:
+                    cursor.execute(count_sql)
+                    applied = True
+                except Error as error:
+                    log_error(
+                        f"[{task_code}] นับข้อมูลแบบ Incremental ไม่ได้ "
+                        f"({error}); นับแบบเต็มแทน"
+                    )
+        if not applied:
+            cursor.execute(f"SELECT COUNT(*) AS row_count FROM ({query}) AS _count_src")
+        total = int(cursor.fetchone()[0])
+        if applied:
+            message = (
+                f"{total} รายการ (เฉพาะที่แก้ไข/เพิ่ม ย้อนหลัง "
+                f"{sync_options['incremental_days']} วัน)"
+            )
+        else:
+            message = f"{total} รายการ (ทั้งหมด)"
+        return {
+            "success": True,
+            "task_code": task_code,
+            "hospital": hospital,
+            "count": total,
+            "incremental": applied,
+            "message": message,
+        }
+    finally:
+        if connection is not None:
+            try:
+                if cursor is not None:
+                    cursor.close()
+            finally:
+                try:
+                    connection.rollback()
+                except Error:
+                    pass
+                connection.close()
+
+
+def run_sync_task(task_row, config=None, progress_callback=None,
+                  sync_options=None, selected_hospcodes=None, cutoff=None):
     config = config or load_config()
     district_db = get_district_db_config(config)
     hostatom_db = config.get("hostatom_db", {})
@@ -1117,6 +1370,11 @@ def run_sync_task(task_row, config=None, progress_callback=None):
         raise ValueError("batch_size ต้องเป็นจำนวนเต็ม") from error
     if batch_size <= 0:
         raise ValueError("batch_size ต้องมากกว่า 0")
+
+    # ค่าเริ่มต้นคือ Full Sync (ไม่กรอง) — โหมดอัปเดตต้องส่ง sync_options มาชัดเจนเท่านั้น
+    if sync_options is None:
+        sync_options = {"sync_mode": "full"}
+    sync_options = normalize_sync_options(sync_options)
 
     task_code = str(task_row.get("task_code", "")).strip()
     if not task_code:
@@ -1144,19 +1402,127 @@ def run_sync_task(task_row, config=None, progress_callback=None):
         district_connection = get_district_connection(district_db)
         resources.append(district_connection)
 
+        # อ่านชื่อคอลัมน์ก่อน เพื่อตรวจหาคอลัมน์ที่ใช้กรองข้อมูล
+        columns_cursor = district_connection.cursor()
+        resources.append(columns_cursor)
+        columns_cursor.execute(
+            f"SELECT * FROM {_quote_dynamic_identifier(source_table)} LIMIT 0"
+        )
+        if not columns_cursor.description:
+            raise RuntimeError(f"ไม่พบคอลัมน์ในตาราง {source_table}")
+        source_columns = [column[0] for column in columns_cursor.description]
+        columns_cursor.fetchall()
+        if len(set(source_columns)) != len(source_columns):
+            raise RuntimeError(f"ตาราง {source_table} มีชื่อคอลัมน์ซ้ำ")
+
+        source_by_lower = {column.lower(): column for column in source_columns}
+        hospcode_column = None
+        for candidate in ("hospcode", "pcucodeperson"):
+            if candidate in source_by_lower:
+                hospcode_column = source_by_lower[candidate]
+                break
+        update_column = source_by_lower.get(UPDATE_COLUMN_NAME)
+        synced_at_column = source_by_lower.get(SYNCED_AT_COLUMN_NAME)
+
+        where_clauses = []
+        where_params = []
+        scope_text = "ทั้งหมด"
+
+        # ขอบเขต รพ.สต. (กรองเฉพาะ hospcode ที่เลือก)
+        if selected_hospcodes:
+            valid_codes = [
+                str(code).strip() for code in selected_hospcodes if str(code).strip()
+            ]
+            if hospcode_column is None:
+                _dynamic_report(
+                    task_code,
+                    f"ไม่พบคอลัมน์ hospcode ใน {source_table} → ข้ามการกรอง hospcode",
+                    0, 0, progress_callback
+                )
+            elif not valid_codes:
+                raise ValueError(
+                    "hospital_scope=selected_only แต่ไม่มี hospcode ที่เลือก "
+                    "จะไม่มีการส่งข้อมูล"
+                )
+            else:
+                placeholders = ", ".join(["%s"] * len(valid_codes))
+                where_clauses.append(
+                    f"{_quote_dynamic_identifier(hospcode_column)} IN ({placeholders})"
+                )
+                where_params.extend(valid_codes)
+                scope_text = "เฉพาะที่เลือก"
+
+        # โหมดข้อมูล: Incremental กรองเฉพาะรายการที่เพิ่งอัปเดต
+        if sync_options["sync_mode"] == "incremental":
+            cutoff_expr = (
+                None if cutoff is not None
+                else _incremental_cutoff_sql(sync_options["incremental_days"])
+            )
+            incremental_parts = []
+            if update_column is not None:
+                if cutoff_expr is not None:
+                    incremental_parts.append(
+                        f"{_quote_dynamic_identifier(update_column)} >= {cutoff_expr}"
+                    )
+                else:
+                    incremental_parts.append(
+                        f"{_quote_dynamic_identifier(update_column)} >= %s"
+                    )
+                    where_params.append(cutoff)
+            if synced_at_column is not None:
+                if cutoff_expr is not None:
+                    incremental_parts.append(
+                        f"{_quote_dynamic_identifier(synced_at_column)} >= {cutoff_expr}"
+                    )
+                else:
+                    incremental_parts.append(
+                        f"{_quote_dynamic_identifier(synced_at_column)} >= %s"
+                    )
+                    where_params.append(cutoff)
+            if incremental_parts:
+                where_clauses.append("(" + " OR ".join(incremental_parts) + ")")
+            else:
+                _dynamic_report(
+                    task_code,
+                    f"ไม่พบคอลัมน์ {UPDATE_COLUMN_NAME}/{SYNCED_AT_COLUMN_NAME} "
+                    f"ใน {source_table} → ดึงแบบเต็ม",
+                    0, 0, progress_callback
+                )
+
+        where_sql = ""
+        if where_clauses:
+            where_sql = " WHERE " + " AND ".join(where_clauses)
+        query_params = tuple(where_params) or None
+
         count_cursor = district_connection.cursor()
         resources.append(count_cursor)
-        count_cursor.execute(f"SELECT COUNT(*) FROM {_quote_dynamic_identifier(source_table)}")
+        count_cursor.execute(
+            f"SELECT COUNT(*) FROM {_quote_dynamic_identifier(source_table)}{where_sql}",
+            query_params,
+        )
         total_rows = int(count_cursor.fetchone()[0])
 
         source_cursor = district_connection.cursor()
         resources.append(source_cursor)
-        source_cursor.execute(f"SELECT * FROM {_quote_dynamic_identifier(source_table)}")
+        source_cursor.execute(
+            f"SELECT * FROM {_quote_dynamic_identifier(source_table)}{where_sql}",
+            query_params,
+        )
         if not source_cursor.description:
             raise RuntimeError(f"ไม่พบคอลัมน์ในตาราง {source_table}")
         source_columns = [column[0] for column in source_cursor.description]
         if len(set(source_columns)) != len(source_columns):
             raise RuntimeError(f"ตาราง {source_table} มีชื่อคอลัมน์ซ้ำ")
+
+        mode_text = (
+            "Incremental" if sync_options["sync_mode"] == "incremental" else "Full"
+        )
+        _dynamic_report(
+            task_code,
+            f"โหมด: {mode_text} | ขอบเขต: {scope_text} -> "
+            f"พบข้อมูลต้องส่ง {total_rows} รายการ",
+            total_rows, total_rows, progress_callback
+        )
         _dynamic_report(
             task_code,
             f"Step 2: อ่าน {source_table} ({len(source_columns)} คอลัมน์, {total_rows} แถว)",
@@ -1298,3 +1664,234 @@ def run_sync_task(task_row, config=None, progress_callback=None):
                 if release_cursor is not None:
                     release_cursor.close()
         _close_dynamic_resources(resources)
+def _load_active_mappings(district_db):
+    return [
+        row for row in get_sql_mappings(district_db)
+        if bool(row.get("is_active"))
+    ]
+
+
+def _report_progress(progress_callback, message):
+    if progress_callback is not None:
+        progress_callback(message, 0, 0)
+
+
+def _count_district_updated(mapping, district_db, hospcode, opts, cutoff=None):
+    """นับจำนวนเรคคอร์ดในฐานอำเภอของ hospcode ที่อัปเดตตามช่วงเวลาที่กำหนด."""
+    table = _validate_dynamic_identifier(
+        mapping.get("district_table", mapping.get("local_source_table")),
+        "district_table",
+    )
+    connection = get_district_connection(district_db)
+    cursor = None
+    try:
+        cursor = connection.cursor()
+        cursor.execute(f"SELECT * FROM {_quote_dynamic_identifier(table)} LIMIT 0")
+        if not cursor.description:
+            return 0
+        columns = [column[0] for column in cursor.description]
+        cursor.fetchall()
+        lower = {column.lower() for column in columns}
+        if "hospcode" not in lower and "pcucodeperson" not in lower:
+            return 0
+        hcol = "hospcode" if "hospcode" in lower else "pcucodeperson"
+        where = f"{_quote_dynamic_identifier(hcol)} = %s"
+        params = [hospcode]
+        if "d_update" in lower:
+            if cutoff is not None:
+                where += (
+                    f" AND {_quote_dynamic_identifier('d_update')} >= %s"
+                )
+                params.append(cutoff)
+            else:
+                where += (
+                    f" AND {_quote_dynamic_identifier('d_update')} >= "
+                    f"{_incremental_cutoff_sql(opts['incremental_days'])}"
+                )
+        cursor.execute(
+            f"SELECT COUNT(*) FROM {_quote_dynamic_identifier(table)} "
+            f"WHERE {where}",
+            tuple(params),
+        )
+        return int(cursor.fetchone()[0])
+    finally:
+        if cursor is not None:
+            cursor.close()
+        connection.close()
+
+
+def preview_incremental_counts(selected_hospitals, days_back, progress_callback=None,
+                               cutoff=None, config=None):
+    """
+    ปุ่มที่ 1 (ตรวจเช็กข้อมูลใหม่): นับเรคคอร์ดที่อัปเดตจริงใน JHCIS และฐานอำเภอ
+    คืน { counts: {code: {jhcis, district, errors}}, total_jhcis, total_district }
+    """
+    if config is None:
+        config = load_config()
+    district_db = get_district_db_config(config)
+    jhcis_default = dict(config.get("jhcis_default", {}))
+    opts = normalize_sync_options({
+        "sync_mode": "incremental",
+        "incremental_days": days_back,
+        "hospital_scope": "selected_only",
+    })
+    mappings = _load_active_mappings(district_db)
+    counts = {}
+    total_jhcis = 0
+    total_district = 0
+    for hospital in selected_hospitals:
+        code = str(hospital.get("code", "")).strip()
+        jhcis_count = 0
+        district_count = 0
+        for mapping in mappings:
+            task_code = str(mapping.get("task_code", "")).strip()
+            try:
+                result = count_jhcis_incremental(
+                    mapping, hospital, jhcis_default, opts, cutoff
+                )
+                jhcis_count += result["count"]
+            except Exception as error:
+                _report_progress(
+                    progress_callback,
+                    f"[{code}] / {task_code}: เช็ค JHCIS ล้มเหลว - {error}",
+                )
+            try:
+                district_count += _count_district_updated(
+                    mapping, district_db, code, opts, cutoff
+                )
+            except Exception as error:
+                _report_progress(
+                    progress_callback,
+                    f"[{code}] / {task_code}: เช็คฐานอำเภอล้มเหลว - {error}",
+                )
+        counts[code] = {"jhcis": jhcis_count, "district": district_count}
+        total_jhcis += jhcis_count
+        total_district += district_count
+        _report_progress(
+            progress_callback,
+            f"[{code}] {hospital.get('name', '')}: "
+            f"JHCIS ใหม่={jhcis_count} | รอส่งขึ้น Cloud={district_count}",
+        )
+    return {
+        "counts": counts,
+        "total_jhcis": total_jhcis,
+        "total_district": total_district,
+    }
+def sync_incremental_to_district(selected_hospitals, days_back, progress_callback=None,
+                                 cutoff=None, config=None):
+    """
+    ปุ่มที่ 2 (ส่งเข้าฐานอำเภอ)
+    คืน { results: {code: {ok, sent, msg}}, total_sent }
+    """
+    if config is None:
+        config = load_config()
+    district_db = get_district_db_config(config)
+    jhcis_default = dict(config.get("jhcis_default", {}))
+    hostatom_db = dict(config.get("hostatom_db", {}))
+    opts = normalize_sync_options({
+        "sync_mode": "incremental",
+        "incremental_days": days_back,
+        "hospital_scope": "selected_only",
+    })
+    batch_size = int(hostatom_db.get("batch_size", 500))
+    mappings = _load_active_mappings(district_db)
+    results = {}
+    total_sent = 0
+    for hospital in selected_hospitals:
+        code = str(hospital.get("code", "")).strip()
+        sent = 0
+        ok = True
+        messages = []
+        for mapping in mappings:
+            task_code = str(mapping.get("task_code", "")).strip()
+            try:
+                _report = lambda m, c=0, t=0: _report_progress(progress_callback, f"[{code}] {m}")  # noqa: E731
+                result = sync_jhcis_to_district(
+                    mapping, hospital, jhcis_default, district_db,
+                    batch_size=batch_size,
+                    progress_callback=_report,
+                    sync_options=opts,
+                    cutoff=cutoff,
+                )
+                sent += result["count"]
+                messages.append(f"{task_code}: {result['count']}")
+            except Exception as error:
+                ok = False
+                messages.append(f"{task_code}: ล้มเหลว - {error}")
+        results[code] = {"ok": ok, "sent": sent, "msg": "; ".join(messages)}
+        total_sent += sent
+        _report_progress(
+            progress_callback,
+            f"[{code}] {hospital.get('name', '')}: ส่งเข้าฐานอำเภอสำเร็จ {sent} แถว",
+        )
+    return {"results": results, "total_sent": total_sent}
+
+
+def sync_incremental_to_cloud(selected_hospitals, days_back, progress_callback=None,
+                              cutoff=None, config=None):
+    """
+    ปุ่มที่ 3 (ส่งขึ้น Cloud DB)
+    คืน { results: {code: {ok, sent, msg}}, total_sent, all_ok }
+    """
+    if config is None:
+        config = load_config()
+    district_db = get_district_db_config(config)
+    opts = normalize_sync_options({
+        "sync_mode": "incremental",
+        "incremental_days": days_back,
+        "hospital_scope": "selected_only",
+    })
+    selected_hospcodes = [
+        str(hospital.get("code", "")).strip()
+        for hospital in selected_hospitals
+        if str(hospital.get("code", "")).strip()
+    ]
+    if not selected_hospcodes:
+        raise ValueError("ไม่มี hospcode ของสถานบริการที่เลือก จะไม่มีการส่งข้อมูล")
+    sync_config = {
+        "district_db": district_db,
+        "hostatom_db": dict(config.get("hostatom_db", {})),
+    }
+    mappings = _load_active_mappings(district_db)
+    if not mappings:
+        raise ValueError("ไม่พบ Mapping ที่เปิดใช้งานใน sql_mapping")
+    total_sent = 0
+    failed_jobs = []
+    for mapping in mappings:
+        task_code = str(mapping.get("task_code", "")).strip()
+        try:
+            def _report(message, current=0, total=0):
+                _report_progress(progress_callback, f"[Cloud] {message}")
+
+            result = run_sync_task(
+                mapping, config=sync_config, progress_callback=_report,
+                sync_options=opts, selected_hospcodes=selected_hospcodes,
+                cutoff=cutoff,
+            )
+            total_sent += result.get("count", 0)
+            _report_progress(
+                progress_callback, f"[Cloud] {task_code}: {result.get('message', 'สำเร็จ')}"
+            )
+        except Exception as error:
+            failed_jobs.append(f"{task_code}: {error}")
+            _report_progress(progress_callback, f"[Cloud] {task_code}: ล้มเหลว - {error}")
+    all_ok = not failed_jobs and bool(mappings)
+    per_code = total_sent // max(1, len(selected_hospcodes)) if all_ok else 0
+    results = {}
+    for code in selected_hospcodes:
+        results[code] = {
+            "ok": all_ok,
+            "sent": total_sent,
+            "msg": (
+                f"ส่งขึ้น Cloud DB สำเร็จ {per_code} แถว (รวม {total_sent})"
+                if all_ok else "ล้มเหลว: " + "; ".join(failed_jobs)
+            ),
+        }
+    if all_ok and total_sent > 0:
+        # บันทึกเฉพาะเมื่อส่งสำเร็จจริง จะได้ไม่ข้ามข้อมูลรอบหน้า
+        try:
+            config["last_incremental_sync_at"] = datetime.now().isoformat(timespec="seconds")
+            save_config(config)
+        except Exception:
+            pass
+    return {"results": results, "total_sent": total_sent, "all_ok": all_ok}

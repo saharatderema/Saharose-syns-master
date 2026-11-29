@@ -5,14 +5,17 @@ echo  SAHARose Sync Master v1.0.0 - Build Script
 echo ==========================================
 echo.
 
-REM Check if we're in the right directory
 if not exist "main.py" (
-    echo ERROR: main.py not found. Please run this script from the project root.
+    echo ERROR: main.py not found. Run from project root.
+    pause
+    exit /b 1
+)
+if not exist "app_icon.ico" (
+    echo ERROR: app_icon.ico not found!
     pause
     exit /b 1
 )
 
-REM Use the virtual environment's python directly
 set PYTHON_EXE=.venv\Scripts\python.exe
 if not exist "%PYTHON_EXE%" (
     echo Creating virtual environment...
@@ -22,7 +25,6 @@ if not exist "%PYTHON_EXE%" (
         pause
         exit /b 1
     )
-    echo Installing requirements...
     %PYTHON_EXE% -m pip install --upgrade pip
     %PYTHON_EXE% -m pip install -r requirements.txt
     if errorlevel 1 (
@@ -30,10 +32,9 @@ if not exist "%PYTHON_EXE%" (
         pause
         exit /b 1
     )
-    echo Installing PyInstaller...
-    %PYTHON_EXE% -m pip install pyinstaller
+    %PYTHON_EXE% -m pip install pyinstaller pillow
     if errorlevel 1 (
-        echo ERROR: Failed to install PyInstaller
+        echo ERROR: Failed to install build tools
         pause
         exit /b 1
     )
@@ -45,51 +46,44 @@ echo  Building with PyInstaller (--onefile --windowed)
 echo ==========================================
 echo.
 
-REM Clean previous builds
 if exist "build" rmdir /s /q build
 if exist "dist" rmdir /s /q dist
-if exist "SAHARose_Sync_Master_v1.0.0.spec" del SAHARose_Sync_Master_v1.0.0.spec
+if exist "SAHARose_Sync_Master.spec" del SAHARose_Sync_Master.spec
 
-REM Install Pillow for icon support
-%PYTHON_EXE% -m pip install pillow
-if errorlevel 1 (
-    echo WARNING: Failed to install Pillow, continuing without icon support
-)
+REM Ensure build tools are present (Pillow only for icon conversion)
+%PYTHON_EXE% -m pip install pyinstaller pillow --quiet
 
-REM Run PyInstaller using the venv python directly
+REM NOTE: _mysql_connector (C extension) + libmysql.dll cause a native crash
+REM (Access Violation in MSVCP140.dll) inside the frozen exe during real MySQL
+REM connections. We use pure Python (use_pure=True), so exclude the C extension.
 %PYTHON_EXE% -m PyInstaller ^
     --onefile ^
     --windowed ^
-    --name "SAHARose_Sync_Master_v1.0.0" ^
+    --name "SAHARose_Sync_Master" ^
+    --icon=app_icon.ico ^
+    --add-data "app_icon.ico;." ^
     --add-data "config.example.json;." ^
     --add-data "setup_district_db.sql;." ^
     --add-data "setup_hostatom_db.sql;." ^
-    --add-data "README.md;." ^
     --collect-all mysql.connector ^
+    --exclude-module _mysql_connector ^
+    --exclude-module libmysql ^
     --hidden-import=mysql.connector.locales.eng.client_error ^
     --hidden-import=mysql.connector.locales.eng.server_error ^
     --hidden-import=schedule ^
     --hidden-import=customtkinter ^
-    --hidden-import=ctk_widgets ^
     --hidden-import=ui_theme ^
     --hidden-import=ddl_generator ^
     --hidden-import=notifier ^
     --hidden-import=sync_engine ^
+    --hidden-import=incremental_window ^
     --hidden-import=district_sync_ui ^
     --hidden-import=app_paths ^
     --hidden-import=tkinter ^
     --hidden-import=tkinter.ttk ^
     --hidden-import=tkinter.filedialog ^
     --hidden-import=tkinter.messagebox ^
-    --hidden-import=json ^
-    --hidden-import=logging ^
-    --hidden-import=threading ^
-    --hidden-import=queue ^
-    --hidden-import=subprocess ^
     --hidden-import=winreg ^
-    --hidden-import=socket ^
-    --hidden-import=hashlib ^
-    --hidden-import=uuid ^
     --hidden-import=requests ^
     --hidden-import=concurrent.futures ^
     main.py
@@ -107,19 +101,14 @@ echo.
 echo ==========================================
 echo  BUILD SUCCESSFUL!
 echo ==========================================
-echo.
-echo Executable created at: dist\SAHARose_Sync_Master_v1.0.0.exe
-echo.
-
-REM Verify the exe exists
-if exist "dist\SAHARose_Sync_Master_v1.0.0.exe" (
-    echo File size:
-    dir dist\SAHARose_Sync_Master_v1.0.0.exe
+if exist "dist\SAHARose_Sync_Master.exe" (
+    echo Executable: dist\SAHARose_Sync_Master.exe
+    dir dist\SAHARose_Sync_Master.exe
 ) else (
     echo ERROR: Executable not found!
     pause
     exit /b 1
 )
-
 echo.
+echo Next: compile installer with ISCC.exe installer.iss
 pause

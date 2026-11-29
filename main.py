@@ -46,27 +46,30 @@ from sync_engine import (
     test_district_connection, test_district_sync_hostatom_connection,
     get_sql_mappings, save_sql_mapping, delete_sql_mapping,
     inspect_jhcis_select_columns, execute_generated_ddl,
-    run_sync_task, sync_jhcis_to_district,
-    log_info, log_error, setup_logging
+    run_sync_task, sync_jhcis_to_district, count_jhcis_incremental,
+    normalize_sync_options, log_info, log_error, setup_logging
 )
 from ddl_generator import (
     SUPPORTED_COLUMN_TYPES, generate_mapping_scripts, suggested_column_type
 )
 from notifier import send_notification
 from district_sync_ui import DistrictSyncWindow
+from incremental_window import IncrementalSyncPanel
 
 # Import UI Theme System
 from ui_theme import (
     init_theme, setup_default_fonts, ctk_widgets as ttk,
     ContentStack, FONTS,
-    SidebarNavigation, ToastManager, Colors, Spacing, VSpacing, Icons,
+    SidebarNavigation, TabbedPages, ToastManager, Colors, Spacing, VSpacing, Icons,
     create_card, create_section, create_card_section,
     create_primary_button, create_secondary_button, create_ghost_button,
     create_danger_button, create_success_button, create_warning_button,
     create_small_button, create_large_button,
     create_heading_label, create_title_label, create_muted_label, create_caption_label,
     create_status_label, create_treeview, create_progressbar,
-    add_tooltip, center_window
+    create_teal_button, create_orange_button, create_info_button,
+    add_tooltip, center_window,
+    apply_appearance_mode
 )
 
 CONFIG_FILE = "config.json"
@@ -150,6 +153,16 @@ class JHCISPersonSyncApp:
             f"SAHARose Sync Master v{APP_VERSION} "
             "(ระบบลิงค์ข้อมูลอัตโนมัติ)"
         )
+        # ตั้งค่าไอคอนหน้าต่าง (รองรับทั้ง .py และ .exe ผ่าน sys._MEIPASS)
+        try:
+            if getattr(sys, "frozen", False):
+                icon_path = os.path.join(sys._MEIPASS, "app_icon.ico")
+            else:
+                icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "app_icon.ico")
+            if os.path.exists(icon_path):
+                self.root.iconbitmap(icon_path)
+        except Exception:
+            pass
         minimum_width = min(960, max(320, self.root.winfo_screenwidth() - 40))
         minimum_height = min(620, max(240, self.root.winfo_screenheight() - 60))
         self.root.minsize(minimum_width, minimum_height)
@@ -163,6 +176,9 @@ class JHCISPersonSyncApp:
         self.config.setdefault("district_sync_schedule", {
             "enabled": False, "sync_times": ["12:00", "17:00"], "notify_on_auto": True
         })
+        self.config.setdefault("sync_options", normalize_sync_options(
+            self.config.get("sync_options", {})
+        ))
         self.district_sync_window = None
         self.start_with_windows = bool(self.config.get("start_with_windows", True))
         self.startup_error = None
@@ -172,6 +188,8 @@ class JHCISPersonSyncApp:
             except OSError as e:
                 self.startup_error = str(e)
         self.start_with_windows_var = tk.BooleanVar(value=self.start_with_windows)
+        self.first_run = not bool(self.config.get("setup_completed", False))
+        self._first_run_win = None
         self.schedule_thread = None
         self.schedule_running = False
         self.sync_lock = threading.Lock()
@@ -211,6 +229,8 @@ class JHCISPersonSyncApp:
         self.root.protocol("WM_DELETE_WINDOW", self._on_closing)
         if self.config.get("district_sync_schedule", {}).get("enabled", False):
             self.root.after(500, self._open_district_sync)
+        if self.first_run:
+            self.root.after(350, self._open_first_run_setup)
         if self.startup_error:
             self.root.after_idle(lambda error=self.startup_error: messagebox.showerror(
                 "ตั้งค่าเริ่มพร้อม Windows ไม่สำเร็จ", error
@@ -231,6 +251,11 @@ class JHCISPersonSyncApp:
                     "target_mode": "selected", "notify_on_auto": True
                 },
                 "person_mapping": {field: field for field in PERSON_MAPPING_FIELDS},
+                "sync_options": {
+                    "sync_mode": "full",
+                    "incremental_days": 3,
+                    "hospital_scope": "selected_only"
+                },
                 "start_with_windows": True,
                 "notification": {
                     "telegram_enabled": False, "telegram_bot_token": "", "telegram_chat_id": "",
@@ -266,13 +291,8 @@ class JHCISPersonSyncApp:
 
         hospitals_tab = ttk.Frame(self.content_notebook)
         mapping_tab = ttk.Frame(self.content_notebook)
-        control_tab = ttk.ScrollableFrame(
-            self.content_notebook,
-            fg_color="transparent",
-            corner_radius=0,
-            scrollbar_button_color=Colors.GRAY_300,
-            scrollbar_button_hover_color=Colors.GRAY_400,
-        )
+        # เฟรมธรรมดา (ไม่เลื่อน) เพื่อให้กล่องประมวลผลยึดติดส่วนล่างและเห็นตลอด
+        control_tab = ttk.Frame(self.content_notebook)
         settings_tab = ttk.Frame(self.content_notebook)
         developer_tab = ttk.Frame(self.content_notebook)
         self.settings_tab = settings_tab
@@ -327,9 +347,19 @@ class JHCISPersonSyncApp:
             text="🏢 District Dynamic Sync",
             command=self._open_district_sync
         ).pack(side=tk.LEFT, padx=5)
+        ttk.Button(
+            btn_row1,
+            text="🔍 ตรวจสอบการเชื่อมต่อ",
+            command=self._open_first_run_setup
+        ).pack(side=tk.LEFT, padx=5)
+        ttk.Button(
+            btn_row1,
+            text="🌓 สลับธีม Light/Dark",
+            command=self._toggle_appearance
+        ).pack(side=tk.LEFT, padx=5)
 
         district_frame = ttk.LabelFrame(
-            top_frame, text="ตั้งค่าฐานข้อมูลอำเภอ (MySQL)", padding=5
+            top_frame, text="1️⃣ ตั้งค่าฐานข้อมูลอำเภอ (MySQL) — ขั้นแรก", padding=5
         )
         district_frame.pack(fill=tk.X, pady=2)
         district_fields_frame = ttk.Frame(district_frame)
@@ -375,7 +405,7 @@ class JHCISPersonSyncApp:
         ).pack(fill=tk.X, padx=6, pady=(1, 0))
 
         hostatom_frame = ttk.LabelFrame(
-            top_frame, text="ตั้งค่าฐานข้อมูล Cloud DB (HostAtom)", padding=5
+            top_frame, text="2️⃣ ตั้งค่าฐานข้อมูล Cloud DB (HostAtom) — ขั้นที่สอง", padding=5
         )
         hostatom_frame.pack(fill=tk.X, pady=2)
         hostatom_fields_frame = ttk.Frame(hostatom_frame)
@@ -424,87 +454,61 @@ class JHCISPersonSyncApp:
             hostatom_frame, textvariable=self.hostatom_db_status_var, anchor=tk.W
         ).pack(fill=tk.X, padx=6, pady=(1, 0))
 
-        # === แถบควบคุมการทำงาน ===
-        ctrl_frame = create_card_section(control_tab, title=f"{Icons.PIPELINE} ควบคุมการทำงาน", padding=Spacing.MD)
-        ctrl_frame.pack(fill=tk.X, padx=Spacing.MD, pady=VSpacing.MD)
-
-        btn_row2 = ttk.Frame(ctrl_frame)
-        btn_row2.pack(fill=tk.X, pady=VSpacing.XS)
-
-        self.btn_check_vpn = create_secondary_button(btn_row2, text=f"{Icons.VPN} ตรวจสอบ VPN",
-                                                     command=self._check_all_vpn)
-        self.btn_check_vpn.pack(side=tk.LEFT, padx=Spacing.SM)
-
-        self.btn_sync_manual = create_primary_button(btn_row2, text=f"{Icons.SYNC} ซิงค์ Person → Cloud DB (2 ขั้นตอน)",
-                                                     command=self._manual_sync)
-        self.btn_sync_manual.pack(side=tk.LEFT, padx=Spacing.SM)
-
-        create_ghost_button(btn_row2, text=f"{Icons.SCHEDULE} ตั้งค่า Auto-Schedule",
-                           command=self._open_auto_schedule).pack(side=tk.LEFT, padx=Spacing.SM)
-
-        flow_buttons_frame = ttk.Frame(ctrl_frame)
-        flow_buttons_frame.pack(fill=tk.X, pady=(VSpacing.SM, VSpacing.XS))
-        self.btn_jhcis_to_district = create_secondary_button(
-            flow_buttons_frame,
-            text=f"{Icons.DOWNLOAD} JHCIS (ลูกข่าย) → ฐานอำเภอ",
-            command=self._start_jhcis_to_district
+        # === หน้าควบคุมการทำงาน: 2 แท็บ + กล่องประมวลผลร่วมด้านล่าง ===
+        sync_opts = normalize_sync_options(self.config.get("sync_options", {}))
+        # โหมด Full Sync ถูกกำหนดตายตัว (ไม่มีให้เลือกในหน้านี้)
+        self.sync_mode_var = tk.StringVar(value="full")
+        self.incremental_days_var = tk.StringVar(
+            value=str(sync_opts["incremental_days"])
         )
-        self.btn_jhcis_to_district.pack(side=tk.LEFT, padx=Spacing.SM)
-        self.btn_district_to_cloud = create_primary_button(
-            flow_buttons_frame,
-            text=f"{Icons.UPLOAD} ฐานอำเภอ → Cloud DB",
-            command=self._start_district_to_cloud
-        )
-        self.btn_district_to_cloud.pack(side=tk.LEFT, padx=Spacing.SM)
+        self.hospital_scope_var = tk.StringVar(value=sync_opts["hospital_scope"])
 
-        # สถานะ Auto-Schedule
-        self.lbl_auto_status = create_muted_label(ctrl_frame, text="สถานะ Auto: ยังไม่เปิดใช้งาน")
-        self.lbl_auto_status.pack(anchor=tk.W, pady=VSpacing.XS)
-        self.chk_start_with_windows = ttk.Checkbutton(
-            ctrl_frame,
-            text="เปิดโปรแกรมพร้อม Windows (ผู้ใช้ปัจจุบัน)",
-            variable=self.start_with_windows_var,
-            command=self._toggle_windows_startup
-        )
-        self.chk_start_with_windows.pack(anchor=tk.W, pady=VSpacing.XS)
-        if winreg is None:
-            self.chk_start_with_windows.state(["disabled"])
+        control_root = ttk.Frame(control_tab)
+        control_root.pack(fill=tk.BOTH, expand=True, padx=Spacing.MD, pady=VSpacing.SM)
+        control_root.columnconfigure(0, weight=1)
+        control_root.rowconfigure(0, weight=5, minsize=380)
+        control_root.rowconfigure(1, weight=1, minsize=190)
 
+        self.control_tabs = TabbedPages(control_root)
+        self.control_tabs.grid(row=0, column=0, sticky=tk.NSEW)
+        full_page = self.control_tabs.add(
+            "full", "📦  ส่งข้อมูลทั้งหมด (Full Sync)", accent=Colors.PRIMARY
+        )
+        update_page = self.control_tabs.add(
+            "update", "⚡  ส่งเฉพาะที่อัปเดต", accent=Colors.ORANGE
+        )
+        self._build_full_sync_tab(full_page)
+        self.incremental_panel = IncrementalSyncPanel(update_page, self)
+
+        # กล่องประมวลผลร่วม: เห็นตลอดไม่ว่าจะอยู่แท็บไหน
         monitor_frame = create_card_section(
-            control_tab,
-            title=f"{Icons.CHART} หน้าต่างประมวลผลแบบเรียลไทม์",
-            padding=Spacing.MD,
+            control_root,
+            title=f"{Icons.CHART} กล่องประมวลผล (แสดงความคืบหน้าของทั้ง 2 แท็บ)",
+            padding=Spacing.SM,
         )
-        monitor_frame.pack(
-            fill=tk.BOTH, expand=True, padx=Spacing.MD,
-            pady=(0, VSpacing.MD),
-        )
+        monitor_frame.grid(row=1, column=0, sticky=tk.NSEW, pady=(VSpacing.SM, 0))
         monitor_frame.rowconfigure(1, weight=1)
         monitor_frame.columnconfigure(0, weight=1)
 
         monitor_toolbar = ttk.Frame(monitor_frame)
         monitor_toolbar.grid(row=0, column=0, sticky=tk.EW, pady=(0, VSpacing.XS))
         self.process_monitor_state_var = tk.StringVar(value="พร้อมทำงาน")
-        create_muted_label(
-            monitor_toolbar, textvariable=self.process_monitor_state_var
-        ).pack(side=tk.LEFT, fill=tk.X, expand=True)
+        self.process_state_badge = ctk.CTkLabel(
+            monitor_toolbar, textvariable=self.process_monitor_state_var,
+            font=FONTS["BUTTON"], corner_radius=8, height=28, padx=12,
+            fg_color=Colors.SUCCESS_LIGHT, text_color=Colors.SUCCESS_STRONG,
+        )
+        self.process_state_badge.pack(side=tk.LEFT)
         create_small_button(
-            monitor_toolbar,
-            text="ล้างรายการ",
-            variant="Secondary",
+            monitor_toolbar, text="ล้างรายการ", variant="Secondary",
             command=self._clear_process_monitor,
         ).pack(side=tk.RIGHT)
 
         self.process_monitor_text = ttk.Text(
-            monitor_frame,
-            height=280,
-            wrap=tk.WORD,
-            font=FONTS["MONO"],
-            state=tk.DISABLED,
+            monitor_frame, height=4, wrap=tk.WORD,
+            font=FONTS["MONO"], state=tk.DISABLED,
         )
-        self.process_monitor_text.grid(
-            row=1, column=0, sticky=tk.NSEW
-        )
+        self.process_monitor_text.grid(row=1, column=0, sticky=tk.NSEW)
 
         flow_frame = create_card_section(hospitals_tab, title=f"{Icons.CHART} สถานะการไหลข้อมูล", padding=Spacing.MD)
         flow_frame.pack(fill=tk.X, padx=Spacing.MD, pady=(0, VSpacing.MD))
@@ -579,6 +583,95 @@ class JHCISPersonSyncApp:
         self.toast_manager = ToastManager(self.root, self.toast_var, toast_label)
         self._bind_settings_scroll(settings_view)
 
+    def _build_full_sync_tab(self, page):
+        """แท็บ 'ส่งข้อมูลทั้งหมด': ครบวงจร + ขั้นย่อย + ขอบเขต + Auto-Schedule."""
+        page.columnconfigure(0, weight=1)
+
+        flow = create_card_section(
+            page, title=f"{Icons.PIPELINE} ซิงค์ครบวงจร  JHCIS ➜ ฐานอำเภอ ➜ Cloud DB",
+            padding=Spacing.SM,
+        )
+        flow.grid(row=0, column=0, sticky=tk.EW, pady=(0, VSpacing.XS))
+        create_muted_label(
+            flow,
+            text="ส่งข้อมูลทั้งหมดโดยไม่กรองตามวันที่ — ใช้ครั้งแรก หรือเมื่อข้อมูลไม่ตรงกัน",
+        ).pack(anchor=tk.W, pady=(0, VSpacing.XS))
+
+        main_row = ttk.Frame(flow)
+        main_row.pack(fill=tk.X)
+        self.btn_sync_manual = create_primary_button(
+            main_row, text=f"{Icons.SYNC}  เริ่ม Full Sync (2 ขั้นตอน)",
+            command=self._manual_sync, height=48,
+        )
+        self.btn_sync_manual.pack(side=tk.LEFT, padx=(0, Spacing.SM))
+        add_tooltip(
+            self.btn_sync_manual,
+            "ส่งข้อมูลทั้งหมด 2 ขั้นตอนต่อเนื่อง\nJHCIS ➜ ฐานอำเภอ ➜ Cloud DB",
+        )
+        self.btn_check_vpn = create_secondary_button(
+            main_row, text=f"{Icons.VPN} ตรวจสอบ VPN",
+            command=self._check_all_vpn, height=48,
+        )
+        self.btn_check_vpn.pack(side=tk.LEFT, padx=(0, Spacing.SM))
+
+        step_row = ttk.Frame(flow)
+        step_row.pack(fill=tk.X, pady=(VSpacing.SM, 0))
+        create_caption_label(step_row, text="หรือทำทีละขั้น:").pack(
+            side=tk.LEFT, padx=(0, Spacing.SM)
+        )
+        self.btn_jhcis_to_district = create_secondary_button(
+            step_row, text=f"{Icons.DOWNLOAD} ขั้นที่ 1  JHCIS ➜ ฐานอำเภอ",
+            command=self._start_jhcis_to_district,
+        )
+        self.btn_jhcis_to_district.pack(side=tk.LEFT, padx=(0, Spacing.SM))
+        self.btn_district_to_cloud = create_secondary_button(
+            step_row, text=f"{Icons.UPLOAD} ขั้นที่ 2  ฐานอำเภอ ➜ Cloud DB",
+            command=self._start_district_to_cloud,
+        )
+        self.btn_district_to_cloud.pack(side=tk.LEFT)
+
+        scope = create_card_section(
+            page, title=f"{Icons.SYNC} ขอบเขต รพ.สต. (ใช้กับ Full Sync และ Auto-Schedule)",
+            padding=Spacing.SM,
+        )
+        scope.grid(row=1, column=0, sticky=tk.EW, pady=(0, VSpacing.XS))
+        scope_row = ttk.Frame(scope)
+        scope_row.pack(fill=tk.X, pady=(VSpacing.XXS, VSpacing.SM))
+        ttk.Radiobutton(
+            scope_row, text="เฉพาะที่ติ๊กเลือกในตารางภาพรวม (✔)",
+            variable=self.hospital_scope_var, value="selected_only",
+            command=self._on_sync_option_change,
+        ).pack(side=tk.LEFT, padx=(0, Spacing.MD))
+        ttk.Radiobutton(
+            scope_row, text="ทุก รพ.สต.",
+            variable=self.hospital_scope_var, value="all",
+            command=self._on_sync_option_change,
+        ).pack(side=tk.LEFT)
+
+        auto = create_card_section(
+            page, title=f"{Icons.SCHEDULE} Auto-Schedule (ส่งแบบ Full Sync ตามเวลาที่ตั้ง)",
+            padding=Spacing.SM,
+        )
+        auto.grid(row=2, column=0, sticky=tk.EW)
+        auto_row = ttk.Frame(auto)
+        auto_row.pack(fill=tk.X)
+        self.lbl_auto_status = create_muted_label(
+            auto_row, text="สถานะ Auto: ยังไม่เปิดใช้งาน", anchor="w"
+        )
+        self.lbl_auto_status.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        create_ghost_button(
+            auto_row, text=f"{Icons.SCHEDULE} ตั้งค่า Auto-Schedule",
+            command=self._open_auto_schedule,
+        ).pack(side=tk.RIGHT)
+        self.chk_start_with_windows = ttk.Checkbutton(
+            auto, text="เปิดโปรแกรมพร้อม Windows (ผู้ใช้ปัจจุบัน)",
+            variable=self.start_with_windows_var,
+            command=self._toggle_windows_startup,
+        )
+        self.chk_start_with_windows.pack(anchor=tk.W, pady=(VSpacing.XS, 0))
+        if winreg is None:
+            self.chk_start_with_windows.state(["disabled"])
+
     def _queue_process_monitor(self, message, level=logging.INFO):
         timestamp = datetime.now().strftime("%H:%M:%S")
         level_name = logging.getLevelName(level)
@@ -591,16 +684,24 @@ class JHCISPersonSyncApp:
         try:
             if not self.root.winfo_exists():
                 return
-        except tk.TclError:
+        except (tk.TclError, RuntimeError):
             return
 
-        state = (
-            "กำลังประมวลผล"
-            if self.sync_lock.locked() or self.vpn_check_running
-            else "พร้อมทำงาน"
+        panel = getattr(self, "incremental_panel", None)
+        busy = (
+            self.sync_lock.locked() or self.vpn_check_running
+            or (panel is not None and panel.is_busy())
         )
+        state = "⏳ กำลังประมวลผล..." if busy else "✅ พร้อมทำงาน"
         if self.process_monitor_state_var.get() != state:
             self.process_monitor_state_var.set(state)
+            try:
+                self.process_state_badge.configure(
+                    fg_color=Colors.WARNING_LIGHT if busy else Colors.SUCCESS_LIGHT,
+                    text_color=Colors.WARNING_STRONG if busy else Colors.SUCCESS_STRONG,
+                )
+            except (tk.TclError, AttributeError):
+                pass
 
         messages = []
         while len(messages) < 100:
@@ -628,7 +729,7 @@ class JHCISPersonSyncApp:
             self._process_monitor_after_id = self.root.after(
                 100, self._drain_process_monitor
             )
-        except tk.TclError:
+        except (tk.TclError, RuntimeError):
             self._process_monitor_after_id = None
 
     def _clear_process_monitor(self):
@@ -1343,7 +1444,7 @@ class JHCISPersonSyncApp:
         try:
             self.root.clipboard_clear()
             self.root.clipboard_append(query)
-        except tk.TclError as error:
+        except (tk.TclError, RuntimeError) as error:
             self.mapping_form_status_var.set(f"คัดลอก SQL ไม่สำเร็จ: {error}")
             log_error(f"คัดลอก SQL Mapping ไม่สำเร็จ: {error}")
             return
@@ -1391,7 +1492,7 @@ class JHCISPersonSyncApp:
                     0, self._finish_mapping_column_extraction,
                     request_id, query, columns, error, hospital
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         try:
@@ -1496,7 +1597,7 @@ class JHCISPersonSyncApp:
                     0, self._finish_sql_mapping_test,
                     request_id, hospital, error
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         try:
@@ -1535,7 +1636,7 @@ class JHCISPersonSyncApp:
         try:
             self.root.clipboard_clear()
             self.root.clipboard_append(script)
-        except tk.TclError as error:
+        except (tk.TclError, RuntimeError) as error:
             self.mapping_ddl_status_var.set(f"คัดลอกไม่สำเร็จ: {error}")
             log_error(f"คัดลอก DDL Mapping ไม่สำเร็จ: {error}")
             return
@@ -1620,7 +1721,7 @@ class JHCISPersonSyncApp:
                     0, self._finish_generated_ddl_execution,
                     key, target_name, error
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         try:
@@ -1673,7 +1774,7 @@ class JHCISPersonSyncApp:
                 self.root.after(
                     0, self._finish_sql_mapping_refresh, request_id, rows, error
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         try:
@@ -1887,7 +1988,7 @@ class JHCISPersonSyncApp:
                     0, self._finish_sql_mapping_form_save,
                     task_code, saved, saved_id, rows, error
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         try:
@@ -2029,7 +2130,7 @@ class JHCISPersonSyncApp:
                     0, self._finish_sql_mapping_form_delete,
                     task_code, deleted, rows, error
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         try:
@@ -2174,7 +2275,7 @@ class JHCISPersonSyncApp:
             try:
                 win.clipboard_clear()
                 win.clipboard_append(sql)
-            except tk.TclError as error:
+            except (tk.TclError, RuntimeError) as error:
                 status_var.set(f"คัดลอก SQL ไม่สำเร็จ: {error}")
                 log_error(f"คัดลอก SQL Mapping ไม่สำเร็จ: {error}")
                 messagebox.showerror(
@@ -2241,7 +2342,7 @@ class JHCISPersonSyncApp:
                     self.root.after(
                         0, finish_mapping_test, hospital, query, error
                     )
-                except tk.TclError:
+                except (tk.TclError, RuntimeError):
                     pass
 
             try:
@@ -2325,7 +2426,7 @@ class JHCISPersonSyncApp:
                         0, self._finish_sql_mapping_save, win, save_button,
                         status_var, saved, rows, error, task_code
                     )
-                except tk.TclError:
+                except (tk.TclError, RuntimeError):
                     pass
 
             threading.Thread(target=_save, daemon=True).start()
@@ -2538,13 +2639,45 @@ class JHCISPersonSyncApp:
     def _on_main_notebook_tab_changed(self, event=None):
         selected_tab = self.content_notebook.select()
         if selected_tab == str(self.mapping_tab):
-            self._refresh_sql_mappings()
+            self._auto_refresh_mappings_on_enter()
         if selected_tab == str(self.settings_tab):
             self._refresh_database_settings_fields()
             self._check_database_connections_automatically()
             self._schedule_database_status_refresh()
         else:
             self._cancel_database_status_refresh()
+
+    def _auto_refresh_mappings_on_enter(self):
+        # รีเฟรชอัตโนมัติเฉพาะ "ครั้งแรก" ที่เข้าหน้า Mapping และเมื่อฐานข้อมูลเชื่อมต่อสำเร็จ
+        if self.sql_mapping_loaded or self.sql_mapping_loading:
+            return
+        district_config = dict(self.config.get("district_db", {}))
+        self.sql_mapping_status_var.set("กำลังตรวจสอบการเชื่อมต่อฐานข้อมูลอำเภอ...")
+
+        def _check():
+            try:
+                ok, _message = test_district_connection(district_config)
+            except Exception:
+                ok = False
+
+            def _apply():
+                if ok:
+                    self._refresh_sql_mappings()
+                else:
+                    self.sql_mapping_loaded = False
+                    self.sql_mapping_status_var.set(
+                        "ยังไม่ได้เชื่อมต่อฐานข้อมูลอำเภอ — ตั้งค่าให้ถูกต้องแล้วเข้าใหม่ หรือกด 'รีเฟรช'"
+                    )
+
+            try:
+                self.root.after(0, _apply)
+            except (tk.TclError, RuntimeError):
+                pass
+
+        try:
+            threading.Thread(target=_check, daemon=True).start()
+        except RuntimeError:
+            self.sql_mapping_status_var.set("เริ่มตรวจสอบการเชื่อมต่อไม่สำเร็จ")
 
     def _get_mapping_hospital(self):
         hospitals = self.config.get("hospitals", [])
@@ -2599,7 +2732,7 @@ class JHCISPersonSyncApp:
                 self.root.after(
                     0, self._finish_jhcis_tables, request_id, hospital, tables, error
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         threading.Thread(target=_load, daemon=True).start()
@@ -2661,7 +2794,7 @@ class JHCISPersonSyncApp:
                     0, self._finish_jhcis_table_columns,
                     request_id, table_name, columns, error
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         threading.Thread(target=_load, daemon=True).start()
@@ -2804,7 +2937,7 @@ class JHCISPersonSyncApp:
                 self.root.after(
                     0, self._finish_person_sql_preview, hospital, result, error
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         threading.Thread(target=_run, daemon=True).start()
@@ -2854,6 +2987,13 @@ class JHCISPersonSyncApp:
                 selected, h.get("code", ""), h.get("name", ""),
                 h.get("ip", ""), "⏳ รอตรวจสอบ", "-"
             ), tags=(h.get("code", ""),))
+        # แท็บ "ส่งเฉพาะที่อัปเดต" ต้องเห็นรายชื่อล่าสุดเสมอ (ไม่ทำระหว่างกำลังส่ง)
+        panel = getattr(self, "incremental_panel", None)
+        if panel is not None and not panel.is_busy():
+            try:
+                panel.reload_hospitals()
+            except (tk.TclError, RuntimeError):
+                pass
 
     def _update_tree_status(self, code, vpn_status, sync_status):
         for item in self.tree.get_children():
@@ -2942,7 +3082,10 @@ class JHCISPersonSyncApp:
         sched = self.config.get("schedule", {})
         if sched.get("enabled", False):
             times = ", ".join(sched.get("sync_times", []))
-            mode_txt = "เฉพาะที่ติ๊กเลือก" if sched.get("target_mode") == "selected" else "ทั้งหมดที่ออนไลน์"
+            scope = normalize_sync_options(
+                self.config.get("sync_options", {})
+            )["hospital_scope"]
+            mode_txt = "เฉพาะที่ติ๊กเลือก" if scope == "selected_only" else "ทุก รพ.สต."
             self.lbl_auto_status.config(
                 text=f"สถานะ Auto: เปิดใช้งาน | เวลา: {times} | โหมด: {mode_txt}"
             )
@@ -3405,7 +3548,7 @@ class JHCISPersonSyncApp:
                 self.root.after(
                     0, self._finish_hostatom_db_test, success, result_message
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         threading.Thread(target=_test, daemon=True).start()
@@ -3592,7 +3735,7 @@ class JHCISPersonSyncApp:
                 self.root.after(
                     0, self._finish_district_db_test, success, result_message
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         threading.Thread(target=_test, daemon=True).start()
@@ -3662,7 +3805,7 @@ class JHCISPersonSyncApp:
                 results.append((success, result_message, False))
             try:
                 self.root.after(0, self._finish_automatic_database_check, results)
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         try:
@@ -3710,10 +3853,271 @@ class JHCISPersonSyncApp:
             return
         try:
             self.root.after_cancel(self.database_status_check_job_id)
-        except tk.TclError:
+        except (tk.TclError, RuntimeError):
             pass
         self.database_status_check_job_id = None
 
+    # =====================================================================
+    # ตัวช่วยตั้งค่าครั้งแรก: บังคับตรวจสอบการเชื่อมต่อทุกระบบ
+    # =====================================================================
+    def _toggle_appearance(self):
+        current = str(self.config.get("appearance_mode", "light")).lower()
+        new_mode = "dark" if current != "dark" else "light"
+        updated = dict(self.config)
+        updated["appearance_mode"] = new_mode
+        if save_config(updated):
+            self.config.clear()
+            self.config.update(updated)
+        label = "Dark (มืด)" if new_mode == "dark" else "Light (สว่าง)"
+        self.toast_manager.show(f"ตั้งธีมเป็น {label} แล้ว · มีผลเมื่อเปิดครั้งถัดไป", "info")
+        if messagebox.askyesno(
+            "เปลี่ยนธีม",
+            f"ธีมถูกตั้งเป็น {label}\n\nต้องการเปิดโปรแกรมใหม่เพื่อใช้ธีมนี้ทันทีหรือไม่?",
+            parent=self.root,
+        ):
+            self._restart_app()
+
+    def _restart_app(self):
+        try:
+            if getattr(sys, "frozen", False):
+                command = [sys.executable]
+            else:
+                command = [sys.executable, os.path.abspath(__file__)]
+            subprocess.Popen(command, cwd=get_app_dir())
+        except Exception as error:
+            log_error(f"เปิดโปรแกรมใหม่ไม่สำเร็จ: {error}")
+        self._on_closing()
+
+    def _open_first_run_setup(self):
+        win = getattr(self, "_first_run_win", None)
+        if win is not None:
+            try:
+                if win.winfo_exists():
+                    win.lift()
+                    win.focus_force()
+                    return
+            except tk.TclError:
+                pass
+        win = ctk.CTkToplevel(self.root)
+        self._first_run_win = win
+        win.title("เริ่มต้นใช้งาน - ตรวจสอบการเชื่อมต่อระบบ")
+        win.geometry("620x480")
+        win.transient(self.root)
+        try:
+            win.resizable(False, False)
+        except tk.TclError:
+            pass
+        win.protocol("WM_DELETE_WINDOW", self._close_first_run_setup)
+        win.lift()
+        win.focus_force()
+
+        create_title_label(win, "🚀 ยินดีต้อนรับสู่ SAHARose Sync Master").pack(
+            pady=(Spacing.MD, VSpacing.XXS)
+        )
+        create_muted_label(
+            win, text="ระบบจะตรวจสอบการเชื่อมต่อทั้งหมดโดยอัตโนมัติก่อนเริ่มใช้งาน"
+        ).pack()
+
+        self._fr_district_var = tk.StringVar(value="• ยังไม่ได้ตรวจสอบ")
+        self._fr_cloud_var = tk.StringVar(value="• ยังไม่ได้ตรวจสอบ")
+        self._fr_vpn_var = tk.StringVar(value="• ยังไม่ได้ตรวจสอบ")
+
+        def _row(title, var, btn_text, btn_cmd):
+            card = create_card_section(win, title=title, padding=Spacing.MD)
+            card.pack(fill=tk.X, padx=Spacing.MD, pady=(VSpacing.SM, VSpacing.XXS))
+            create_muted_label(card, textvariable=var, width=58).pack(
+                side=tk.LEFT, fill=tk.X, expand=True
+            )
+            ttk.Button(card, text=btn_text, command=btn_cmd).pack(
+                side=tk.RIGHT, padx=Spacing.XS
+            )
+
+        _row("1️⃣ ฐานข้อมูลอำเภอ (District MySQL)",
+             self._fr_district_var, "เปิดตั้งค่า",
+             lambda: self._first_run_goto_settings())
+        _row("2️⃣ Cloud DB (HostAtom Remote MySQL)",
+             self._fr_cloud_var, "เปิดตั้งค่า",
+             lambda: self._first_run_goto_settings())
+        _row("3️⃣ Radmin VPN (รายชื่อ รพ.สต.)",
+             self._fr_vpn_var, "จัดการ รพ.สต.",
+             self._open_hospital_manager)
+
+        self._fr_hint_var = tk.StringVar(
+            value="สถานะ: 🟢 สำเร็จ · 🔴 ไม่สำเร็จ · ⚠️ ยังไม่ได้ตั้งค่า"
+        )
+        create_muted_label(win, textvariable=self._fr_hint_var).pack(
+            anchor=tk.W, padx=Spacing.MD, pady=(VSpacing.XS, 0)
+        )
+
+        buttons = ttk.Frame(win)
+        buttons.pack(fill=tk.X, padx=Spacing.MD, pady=Spacing.MD)
+        create_secondary_button(
+            buttons, text=f"{Icons.REFRESH} ตรวจสอบใหม่",
+            command=self._run_first_run_checks
+        ).pack(side=tk.LEFT, padx=Spacing.SM)
+        create_ghost_button(
+            buttons, text="ตั้งค่าทีหลัง",
+            command=self._close_first_run_setup
+        ).pack(side=tk.RIGHT, padx=Spacing.SM)
+        self._fr_start_btn = create_primary_button(
+            buttons, text="เริ่มใช้งาน", command=self._finish_first_run
+        )
+        self._fr_start_btn.pack(side=tk.RIGHT, padx=Spacing.SM)
+
+        self._run_first_run_checks()
+
+    def _first_run_goto_settings(self):
+        try:
+            self.root.deiconify()
+            self.root.lift()
+        except tk.TclError:
+            pass
+        self.content_notebook.select(self.settings_tab)
+        win = getattr(self, "_first_run_win", None)
+        if win is not None:
+            try:
+                win.lift()
+            except tk.TclError:
+                pass
+
+    def _close_first_run_setup(self):
+        win = getattr(self, "_first_run_win", None)
+        if win is not None:
+            try:
+                win.destroy()
+            except tk.TclError:
+                pass
+        self._first_run_win = None
+
+    def _finish_first_run(self):
+        district_ok = bool(getattr(self, "_fr_district_ok", False))
+        cloud_ok = bool(getattr(self, "_fr_cloud_ok", False))
+        if district_ok and cloud_ok:
+            updated = dict(self.config)
+            updated["setup_completed"] = True
+            if save_config(updated):
+                self.config.clear()
+                self.config.update(updated)
+            self.toast_manager.show("พร้อมใช้งานแล้ว · ผ่านการตรวจสอบการเชื่อมต่อ", "success")
+            self._close_first_run_setup()
+            return
+        pending = []
+        if not district_ok:
+            pending.append("1️⃣ ฐานข้อมูลอำเภอ")
+        if not cloud_ok:
+            pending.append("2️⃣ Cloud DB (HostAtom)")
+        messagebox.showwarning(
+            "การเชื่อมต่อยังไม่ครบ",
+            "ระบบเหล่านี้ยังเชื่อมต่อไม่สำเร็จ:\n- " + "\n- ".join(pending)
+            + "\n\nกรุณาเปิดตั้งค่าให้ถูกต้อง แล้วกด 'ตรวจสอบใหม่'",
+            parent=getattr(self, "_first_run_win", None) or self.root,
+        )
+
+    def _run_first_run_checks(self):
+        dist_var = getattr(self, "_fr_district_var", None)
+        cloud_var = getattr(self, "_fr_cloud_var", None)
+        vpn_var = getattr(self, "_fr_vpn_var", None)
+        if dist_var is None or cloud_var is None or vpn_var is None:
+            return
+        for var in (dist_var, cloud_var, vpn_var):
+            var.set("⏳ กำลังตรวจสอบ...")
+        start_btn = getattr(self, "_fr_start_btn", None)
+        if start_btn is not None:
+            try:
+                start_btn.configure(state=tk.DISABLED)
+            except tk.TclError:
+                pass
+
+        def _check():
+            # 1) District DB
+            try:
+                district_db = get_district_db_config(load_config())
+                district_ok, district_msg = test_district_connection(district_db)
+            except (ValueError, TypeError) as error:
+                district_ok, district_msg = False, str(error)
+            except Exception as error:
+                district_ok, district_msg = False, str(error)
+
+            # 2) Cloud DB
+            try:
+                hostatom_db = dict(self.config.get("hostatom_db", {}))
+                cloud_ok, cloud_msg = test_district_sync_hostatom_connection(hostatom_db)
+            except (ValueError, TypeError) as error:
+                cloud_ok, cloud_msg = False, str(error)
+            except Exception as error:
+                cloud_ok, cloud_msg = False, str(error)
+
+            # 3) VPN (parallel)
+            hospitals = list(self.config.get("hospitals", []))
+            online = 0
+
+            def _vpn(host):
+                if not host.get("ip"):
+                    return False
+                try:
+                    return check_vpn_port(
+                        host.get("ip"), get_hospital_port(host), timeout=1.5
+                    )
+                except (TypeError, ValueError, OSError):
+                    return False
+
+            try:
+                from concurrent.futures import ThreadPoolExecutor, as_completed
+                workers = max(1, min(8, len(hospitals)))
+                with ThreadPoolExecutor(max_workers=workers) as pool:
+                    futures = [pool.submit(_vpn, host) for host in hospitals]
+                    for future in as_completed(futures):
+                        if future.result():
+                            online += 1
+            except Exception:
+                for host in hospitals:
+                    if _vpn(host):
+                        online += 1
+
+            vpn_ok = online > 0
+            vpn_msg = f"{online}/{len(hospitals)} แห่งออนไลน์"
+
+            try:
+                self.root.after(
+                    0, self._finish_first_run_checks,
+                    (district_ok, district_msg),
+                    (cloud_ok, cloud_msg),
+                    (vpn_ok, vpn_msg),
+                )
+            except (tk.TclError, RuntimeError):
+                pass
+
+        threading.Thread(target=_check, daemon=True).start()
+
+    def _finish_first_run_checks(self, district, cloud, vpn):
+        start_btn = getattr(self, "_fr_start_btn", None)
+        if start_btn is not None:
+            try:
+                start_btn.configure(state=tk.NORMAL)
+            except tk.TclError:
+                pass
+        self._fr_district_ok = bool(district[0])
+        self._fr_cloud_ok = bool(cloud[0])
+        self._fr_vpn_ok = bool(vpn[0])
+        dist_var = getattr(self, "_fr_district_var", None)
+        cloud_var = getattr(self, "_fr_cloud_var", None)
+        vpn_var = getattr(self, "_fr_vpn_var", None)
+        if dist_var is not None:
+            dist_var.set(
+                ("🟢 เชื่อมต่อสำเร็จ" if district[0] else "🔴 " + district[1])
+            )
+        if cloud_var is not None:
+            cloud_var.set(
+                ("🟢 เชื่อมต่อสำเร็จ" if cloud[0] else "🔴 " + cloud[1])
+            )
+        if vpn_var is not None:
+            vpn_var.set(("🟢 " if vpn[0] else "🔴 ") + vpn[1])
+        hint = getattr(self, "_fr_hint_var", None)
+        if hint is not None:
+            hint.set(
+                "พร้อมเริ่มใช้งาน — กด 'เริ่มใช้งาน'" if (district[0] and cloud[0])
+                else "ยังมีระบบที่ยังไม่พร้อม กรุณาแก้ไขการตั้งค่าแล้วกด 'ตรวจสอบใหม่'"
+            )
     # =====================================================================
     # ตรวจสอบสถานะ VPN ทั้งหมด
     # =====================================================================
@@ -3751,11 +4155,11 @@ class JHCISPersonSyncApp:
                         0,
                         lambda c=code, s=status: self._update_tree_status(c, s, "-")
                     )
-                except tk.TclError:
+                except (tk.TclError, RuntimeError):
                     return
             try:
                 self.root.after(0, lambda: self._check_vpn_finished())
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         threading.Thread(target=_check, daemon=True).start()
@@ -3818,9 +4222,15 @@ class JHCISPersonSyncApp:
         ttk.Button(time_btn_frame, text="ลบ", command=remove_time).pack(side=tk.LEFT, padx=2)
 
         ttk.Label(frm, text="ขอบเขตการทำงาน:").pack(anchor=tk.W, pady=(5, 0))
-        var_mode = tk.StringVar(value=sched.get("target_mode", "selected"))
-        ttk.Radiobutton(frm, text="ดึงเฉพาะ รพ.สต. ที่ติ๊กเลือกไว้", variable=var_mode, value="selected").pack(anchor=tk.W)
-        ttk.Radiobutton(frm, text="ดึงทุก รพ.สต. ที่ออนไลน์", variable=var_mode, value="all_online").pack(anchor=tk.W)
+        current_scope = normalize_sync_options(
+            self.config.get("sync_options", {})
+        )["hospital_scope"]
+        var_mode = tk.StringVar(
+            value="selected" if current_scope == "selected_only" else "all_online"
+        )
+        ttk.Radiobutton(frm, text="ส่งเฉพาะ รพ.สต. ที่ติ๊กเลือกไว้", variable=var_mode, value="selected").pack(anchor=tk.W)
+        ttk.Radiobutton(frm, text="ส่งทุก รพ.สต. (ที่ออฟไลน์จะถูกข้ามพร้อมแจ้งผล)", variable=var_mode, value="all_online").pack(anchor=tk.W)
+        ttk.Label(frm, text="Auto-Schedule ส่งข้อมูลแบบ Full Sync (ทั้งหมด) เสมอ").pack(anchor=tk.W, pady=(2, 0))
 
         var_notify = tk.BooleanVar(value=sched.get("notify_on_auto", True))
         ttk.Checkbutton(frm, text="ส่งแจ้งเตือนเข้า Telegram/LINE เมื่อซิงค์อัตโนมัติเสร็จ", variable=var_notify).pack(anchor=tk.W, pady=(5, 0))
@@ -3847,6 +4257,14 @@ class JHCISPersonSyncApp:
                 "target_mode": var_mode.get(),
                 "notify_on_auto": var_notify.get()
             }
+            # ขอบเขตจริงที่ Auto ใช้ คือ sync_options.hospital_scope — ต้องอัปเดตให้ตรงกัน
+            updated_options = normalize_sync_options(
+                updated_config.get("sync_options", {})
+            )
+            updated_options["hospital_scope"] = (
+                "selected_only" if var_mode.get() == "selected" else "all"
+            )
+            updated_config["sync_options"] = updated_options
             if not save_config(updated_config):
                 messagebox.showerror(
                     "บันทึกไม่สำเร็จ",
@@ -3856,6 +4274,10 @@ class JHCISPersonSyncApp:
                 return
             self.config.clear()
             self.config.update(updated_config)
+            try:
+                self.hospital_scope_var.set(updated_config["sync_options"]["hospital_scope"])
+            except (tk.TclError, AttributeError):
+                pass
             self._update_auto_status_label()
 
             if var_enabled.get() and schedule:
@@ -3914,7 +4336,7 @@ class JHCISPersonSyncApp:
                 self.root.after(
                     0, self.status_var.set, "เริ่มซิงค์อัตโนมัติไม่สำเร็จ"
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
     def _set_sync_action_buttons(self, state):
@@ -3936,19 +4358,19 @@ class JHCISPersonSyncApp:
     def _queue_data_flow_status(self, stage, text):
         try:
             self.root.after(0, self.data_flow_status_vars[stage].set, text)
-        except tk.TclError:
+        except (tk.TclError, RuntimeError):
             pass
 
     def _queue_data_flow_state(self, stage, text, running=False):
         try:
             self.root.after(0, self._set_data_flow_status, stage, text, running)
-        except tk.TclError:
+        except (tk.TclError, RuntimeError):
             pass
 
     def _queue_hospital_flow_status(self, code, text):
         try:
             self.root.after(0, self._set_hospital_flow_status, code, text)
-        except tk.TclError:
+        except (tk.TclError, RuntimeError):
             pass
 
     def _set_hospital_flow_status(self, code, text):
@@ -3988,7 +4410,7 @@ class JHCISPersonSyncApp:
                 self.root.after(
                     0, self._finish_data_flow, stage, success, summary, details
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         try:
@@ -4018,7 +4440,48 @@ class JHCISPersonSyncApp:
         else:
             messagebox.showwarning("ผลการไหลข้อมูล", message, parent=self.root)
 
+    # =====================================================================
+    # Sync Options (ประหยัดแบนด์วิดท์)
+    # =====================================================================
+    def _read_sync_options_from_ui(self):
+        sync_mode = str(self.sync_mode_var.get()).strip().lower()
+        if sync_mode not in ("incremental", "full"):
+            sync_mode = "full"
+        try:
+            incremental_days = int(float(self.incremental_days_var.get().strip()))
+        except (TypeError, ValueError):
+            incremental_days = 3
+        incremental_days = max(1, min(365, incremental_days))
+        hospital_scope = str(self.hospital_scope_var.get()).strip().lower()
+        if hospital_scope not in ("selected_only", "all"):
+            hospital_scope = "selected_only"
+        self.incremental_days_var.set(str(incremental_days))
+        return {
+            "sync_mode": sync_mode,
+            "incremental_days": incremental_days,
+            "hospital_scope": hospital_scope,
+        }
+
+    def _on_sync_option_change(self, *_args):
+        try:
+            options = self._read_sync_options_from_ui()
+        except (tk.TclError, AttributeError):
+            return
+        self.config["sync_options"] = options
+        save_config(self.config)
+        mode_label = (
+            "Incremental" if options["sync_mode"] == "incremental" else "Full"
+        )
+        scope_label = (
+            "เฉพาะที่เลือก" if options["hospital_scope"] == "selected_only" else "ทั้งหมด"
+        )
+        log_info(
+            f"[Sync Options] บันทึก: โหมด {mode_label} | "
+            f"ย้อนหลัง {options['incremental_days']} วัน | ขอบเขต {scope_label}"
+        )
+
     def _start_jhcis_to_district(self):
+        self._on_sync_option_change()
         self._start_data_flow(
             "jhcis_to_district",
             self._perform_jhcis_to_district,
@@ -4031,11 +4494,17 @@ class JHCISPersonSyncApp:
         district_db = get_district_db_config(config)
         jhcis_default = dict(config.get("jhcis_default", {}))
         hostatom_db = dict(config.get("hostatom_db", {}))
-        hospitals = [
-            dict(hospital)
-            for hospital in config.get("hospitals", [])
-            if hospital.get("selected", False)
-        ]
+        sync_options = normalize_sync_options(
+            {**config.get("sync_options", {}), "sync_mode": "full"}
+        )
+        if sync_options["hospital_scope"] == "all":
+            hospitals = [dict(hospital) for hospital in config.get("hospitals", [])]
+        else:
+            hospitals = [
+                dict(hospital)
+                for hospital in config.get("hospitals", [])
+                if hospital.get("selected", False)
+            ]
         if not hospitals:
             raise ValueError("กรุณาเลือก รพ.สต. ลูกข่ายอย่างน้อย 1 แห่ง")
 
@@ -4092,7 +4561,8 @@ class JHCISPersonSyncApp:
                         jhcis_default,
                         district_db,
                         batch_size=batch_size,
-                        progress_callback=report_progress
+                        progress_callback=report_progress,
+                        sync_options=sync_options
                     )
                     success_jobs += 1
                     total_rows += result["count"]
@@ -4126,6 +4596,7 @@ class JHCISPersonSyncApp:
         )
 
     def _start_district_to_cloud(self):
+        self._on_sync_option_change()
         self._start_data_flow(
             "district_to_cloud",
             self._perform_district_to_cloud,
@@ -4139,6 +4610,22 @@ class JHCISPersonSyncApp:
             "district_db": district_db,
             "hostatom_db": dict(saved_config.get("hostatom_db", {})),
         }
+        sync_options = normalize_sync_options(
+            {**saved_config.get("sync_options", {}), "sync_mode": "full"}
+        )
+        selected_hospcodes = None
+        if sync_options["hospital_scope"] == "selected_only":
+            selected_hospcodes = [
+                str(hospital.get("code", ""))
+                for hospital in saved_config.get("hospitals", [])
+                if hospital.get("selected", False)
+                and str(hospital.get("code", "")).strip()
+            ]
+            if not selected_hospcodes:
+                raise ValueError(
+                    "ขอบเขต=เฉพาะที่เลือก แต่ไม่มี รพ.สต. ที่ถูกเลือก "
+                    "จะไม่มีการส่งข้อมูล"
+                )
         if mappings is None:
             mappings = get_sql_mappings(district_db)
         mappings = [row for row in mappings if bool(row.get("is_active"))]
@@ -4161,7 +4648,8 @@ class JHCISPersonSyncApp:
 
             try:
                 result = run_sync_task(
-                    mapping, config=config, progress_callback=report_progress
+                    mapping, config=config, progress_callback=report_progress,
+                    sync_options=sync_options, selected_hospcodes=selected_hospcodes
                 )
                 success_jobs += 1
                 total_rows += result.get("count", 0)
@@ -4184,7 +4672,10 @@ class JHCISPersonSyncApp:
             jd = self.config.get("jhcis_default", {})
             hd = self.config.get("hostatom_db", {})
             hospitals = self.config.get("hospitals", [])
-            selected_only = self.config.get("schedule", {}).get("target_mode", "selected") == "selected"
+            sync_options = normalize_sync_options(
+                {**self.config.get("sync_options", {}), "sync_mode": "full"}
+            )
+            selected_only = sync_options["hospital_scope"] == "selected_only"
             batch_size = hd.get("batch_size", 500)
             if not hospitals:
                 raise ValueError("ยังไม่มีรายชื่อ รพ.สต. ในระบบ")
@@ -4193,7 +4684,10 @@ class JHCISPersonSyncApp:
             ):
                 raise ValueError("ไม่มี รพ.สต. ที่เลือกไว้สำหรับซิงค์อัตโนมัติ")
 
-            results = sync_hospitals(hospitals, jd, hd, batch_size=batch_size, selected_only=selected_only)
+            results = sync_hospitals(
+                hospitals, jd, hd, batch_size=batch_size,
+                selected_only=selected_only, sync_options=sync_options
+            )
 
             total_success = sum(1 for r in results if r["success"])
             total_count = sum(r["count"] for r in results if r["success"])
@@ -4227,11 +4721,18 @@ class JHCISPersonSyncApp:
     # Manual Sync
     # =====================================================================
     def _manual_sync(self):
+        self._on_sync_option_change()
+        sync_options = normalize_sync_options(
+            {**self.config.get("sync_options", {}), "sync_mode": "full"}
+        )
         hospitals = self.config.get("hospitals", [])
         if not hospitals:
             messagebox.showwarning("คำเตือน", "ยังไม่มีรายชื่อ รพ.สต. ในระบบ")
             return
-        if not any(hospital.get("selected", False) for hospital in hospitals):
+        if (
+            sync_options["hospital_scope"] == "selected_only"
+            and not any(hospital.get("selected", False) for hospital in hospitals)
+        ):
             messagebox.showwarning(
                 "ยังไม่ได้เลือก รพ.สต.",
                 "กรุณาเลือก รพ.สต. อย่างน้อย 1 แห่งก่อนเริ่มซิงค์"
@@ -4367,7 +4868,7 @@ class JHCISPersonSyncApp:
                     jhcis_result,
                     cloud_result,
                 )
-            except tk.TclError:
+            except (tk.TclError, RuntimeError):
                 pass
 
         try:
@@ -4424,7 +4925,8 @@ class JHCISPersonSyncApp:
     # ปิดโปรแกรม
     # =====================================================================
     def _on_closing(self):
-        if self.sync_lock.locked():
+        panel = getattr(self, "incremental_panel", None)
+        if self.sync_lock.locked() or (panel is not None and panel.is_busy()):
             messagebox.showwarning(
                 "กำลังซิงค์",
                 "มีงานซิงค์กำลังทำงานอยู่ กรุณารอให้เสร็จก่อนปิดโปรแกรม"
@@ -4448,10 +4950,49 @@ class JHCISPersonSyncApp:
 
 
 def main():
+    # In windowed (--noconsole) builds sys.stdout/sys.stderr are None. A stray
+    # print() or Tkinter's own error report would then raise and kill the whole
+    # process, so redirect them to a file before anything else runs.
+    if getattr(sys, "frozen", False) and (sys.stdout is None or sys.stderr is None):
+        try:
+            console_sink = open(
+                os.path.join(get_app_dir(), "gui_errors.log"), "a",
+                encoding="utf-8", buffering=1,
+            )
+        except OSError:
+            console_sink = open(os.devnull, "w", encoding="utf-8")
+        if sys.stdout is None:
+            sys.stdout = console_sink
+        if sys.stderr is None:
+            sys.stderr = console_sink
+
     # Configure logging first (must be done after chdir in frozen mode)
     setup_logging()
-    
+
+    # Apply appearance mode (Light/Dark) from config BEFORE building the UI
+    try:
+        _prefs = load_config() or {}
+        _mode = _prefs.get("appearance_mode", "light")
+    except Exception:
+        _mode = "light"
+    apply_appearance_mode(_mode)
+
     root = ctk.CTk()
+
+    def _report_callback_exception(exc, val, tb):
+        # A callback error must never terminate the windowed application.
+        import traceback
+        detail = "".join(traceback.format_exception(exc, val, tb))
+        try:
+            log_error(f"[GUI Callback Error] {val}. Details: {detail}")
+        except Exception:
+            pass
+        try:
+            print(detail, file=sys.stderr)
+        except Exception:
+            pass
+
+    root.report_callback_exception = _report_callback_exception
     setup_default_fonts(root)
     app = JHCISPersonSyncApp(root)
     root.mainloop()

@@ -3422,3 +3422,1672 @@
 2026-11-25 16:18:18,340 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
 2026-11-25 16:18:20,595 [INFO] [PERSON] Step 4: merge สำเร็จ (82876 แถว)
 2026-11-26 08:55:59,788 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-26 10:48:11,445 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-11-26 10:48:11,555 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 82876 แถว)
+2026-11-26 10:48:11,689 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-11-26 10:48:11,751 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-11-26 10:48:11,911 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/82876)
+2026-11-26 10:48:12,020 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1000/82876)
+2026-11-26 10:48:12,110 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1500/82876)
+2026-11-26 10:48:12,202 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2000/82876)
+2026-11-26 10:48:12,277 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2500/82876)
+2026-11-26 10:48:12,362 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3000/82876)
+2026-11-26 10:48:12,459 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3500/82876)
+2026-11-26 10:48:12,553 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4000/82876)
+2026-11-26 10:48:12,645 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4500/82876)
+2026-11-26 10:48:12,721 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5000/82876)
+2026-11-26 10:48:12,810 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5500/82876)
+2026-11-26 10:48:12,888 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6000/82876)
+2026-11-26 10:48:12,975 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6500/82876)
+2026-11-26 10:48:13,059 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7000/82876)
+2026-11-26 10:48:13,147 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7500/82876)
+2026-11-26 10:48:13,232 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8000/82876)
+2026-11-26 10:48:13,327 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8500/82876)
+2026-11-26 10:48:13,418 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9000/82876)
+2026-11-26 10:48:13,506 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9500/82876)
+2026-11-26 10:48:13,591 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10000/82876)
+2026-11-26 10:48:13,718 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10500/82876)
+2026-11-26 10:48:13,817 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11000/82876)
+2026-11-26 10:48:13,903 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11500/82876)
+2026-11-26 10:48:14,007 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12000/82876)
+2026-11-26 10:48:14,099 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12500/82876)
+2026-11-26 10:48:14,181 [INFO] [PERSON] Step 3: ส่งเข้า store_person (13000/82876)
+2026-11-26 10:48:14,268 [INFO] [PERSON] Step 3: ส่งเข้า store_person (13500/82876)
+2026-11-26 10:48:14,351 [INFO] [PERSON] Step 3: ส่งเข้า store_person (14000/82876)
+2026-11-26 10:48:14,443 [INFO] [PERSON] Step 3: ส่งเข้า store_person (14500/82876)
+2026-11-26 10:48:14,537 [INFO] [PERSON] Step 3: ส่งเข้า store_person (15000/82876)
+2026-11-26 10:48:14,635 [INFO] [PERSON] Step 3: ส่งเข้า store_person (15500/82876)
+2026-11-26 10:48:14,729 [INFO] [PERSON] Step 3: ส่งเข้า store_person (16000/82876)
+2026-11-26 10:48:14,825 [INFO] [PERSON] Step 3: ส่งเข้า store_person (16500/82876)
+2026-11-26 10:48:14,908 [INFO] [PERSON] Step 3: ส่งเข้า store_person (17000/82876)
+2026-11-26 10:48:15,001 [INFO] [PERSON] Step 3: ส่งเข้า store_person (17500/82876)
+2026-11-26 10:48:15,088 [INFO] [PERSON] Step 3: ส่งเข้า store_person (18000/82876)
+2026-11-26 10:48:15,165 [INFO] [PERSON] Step 3: ส่งเข้า store_person (18500/82876)
+2026-11-26 10:48:15,250 [INFO] [PERSON] Step 3: ส่งเข้า store_person (19000/82876)
+2026-11-26 10:48:15,343 [INFO] [PERSON] Step 3: ส่งเข้า store_person (19500/82876)
+2026-11-26 10:48:15,432 [INFO] [PERSON] Step 3: ส่งเข้า store_person (20000/82876)
+2026-11-26 10:48:15,517 [INFO] [PERSON] Step 3: ส่งเข้า store_person (20500/82876)
+2026-11-26 10:48:15,612 [INFO] [PERSON] Step 3: ส่งเข้า store_person (21000/82876)
+2026-11-26 10:48:15,689 [INFO] [PERSON] Step 3: ส่งเข้า store_person (21500/82876)
+2026-11-26 10:48:15,764 [INFO] [PERSON] Step 3: ส่งเข้า store_person (22000/82876)
+2026-11-26 10:48:15,847 [INFO] [PERSON] Step 3: ส่งเข้า store_person (22500/82876)
+2026-11-26 10:48:15,926 [INFO] [PERSON] Step 3: ส่งเข้า store_person (23000/82876)
+2026-11-26 10:48:16,002 [INFO] [PERSON] Step 3: ส่งเข้า store_person (23500/82876)
+2026-11-26 10:48:16,102 [INFO] [PERSON] Step 3: ส่งเข้า store_person (24000/82876)
+2026-11-26 10:48:16,180 [INFO] [PERSON] Step 3: ส่งเข้า store_person (24500/82876)
+2026-11-26 10:48:16,269 [INFO] [PERSON] Step 3: ส่งเข้า store_person (25000/82876)
+2026-11-26 10:48:16,365 [INFO] [PERSON] Step 3: ส่งเข้า store_person (25500/82876)
+2026-11-26 10:48:16,457 [INFO] [PERSON] Step 3: ส่งเข้า store_person (26000/82876)
+2026-11-26 10:48:16,546 [INFO] [PERSON] Step 3: ส่งเข้า store_person (26500/82876)
+2026-11-26 10:48:16,626 [INFO] [PERSON] Step 3: ส่งเข้า store_person (27000/82876)
+2026-11-26 10:48:16,707 [INFO] [PERSON] Step 3: ส่งเข้า store_person (27500/82876)
+2026-11-26 10:48:16,792 [INFO] [PERSON] Step 3: ส่งเข้า store_person (28000/82876)
+2026-11-26 10:48:16,885 [INFO] [PERSON] Step 3: ส่งเข้า store_person (28500/82876)
+2026-11-26 10:48:16,989 [INFO] [PERSON] Step 3: ส่งเข้า store_person (29000/82876)
+2026-11-26 10:48:17,078 [INFO] [PERSON] Step 3: ส่งเข้า store_person (29500/82876)
+2026-11-26 10:48:17,166 [INFO] [PERSON] Step 3: ส่งเข้า store_person (30000/82876)
+2026-11-26 10:48:17,259 [INFO] [PERSON] Step 3: ส่งเข้า store_person (30500/82876)
+2026-11-26 10:48:17,335 [INFO] [PERSON] Step 3: ส่งเข้า store_person (31000/82876)
+2026-11-26 10:48:17,427 [INFO] [PERSON] Step 3: ส่งเข้า store_person (31500/82876)
+2026-11-26 10:48:17,510 [INFO] [PERSON] Step 3: ส่งเข้า store_person (32000/82876)
+2026-11-26 10:48:17,590 [INFO] [PERSON] Step 3: ส่งเข้า store_person (32500/82876)
+2026-11-26 10:48:17,672 [INFO] [PERSON] Step 3: ส่งเข้า store_person (33000/82876)
+2026-11-26 10:48:17,759 [INFO] [PERSON] Step 3: ส่งเข้า store_person (33500/82876)
+2026-11-26 10:48:17,854 [INFO] [PERSON] Step 3: ส่งเข้า store_person (34000/82876)
+2026-11-26 10:48:17,941 [INFO] [PERSON] Step 3: ส่งเข้า store_person (34500/82876)
+2026-11-26 10:48:18,016 [INFO] [PERSON] Step 3: ส่งเข้า store_person (35000/82876)
+2026-11-26 10:48:18,116 [INFO] [PERSON] Step 3: ส่งเข้า store_person (35500/82876)
+2026-11-26 10:48:18,207 [INFO] [PERSON] Step 3: ส่งเข้า store_person (36000/82876)
+2026-11-26 10:48:18,303 [INFO] [PERSON] Step 3: ส่งเข้า store_person (36500/82876)
+2026-11-26 10:48:18,400 [INFO] [PERSON] Step 3: ส่งเข้า store_person (37000/82876)
+2026-11-26 10:48:18,488 [INFO] [PERSON] Step 3: ส่งเข้า store_person (37500/82876)
+2026-11-26 10:48:18,595 [INFO] [PERSON] Step 3: ส่งเข้า store_person (38000/82876)
+2026-11-26 10:48:18,676 [INFO] [PERSON] Step 3: ส่งเข้า store_person (38500/82876)
+2026-11-26 10:48:18,759 [INFO] [PERSON] Step 3: ส่งเข้า store_person (39000/82876)
+2026-11-26 10:48:18,851 [INFO] [PERSON] Step 3: ส่งเข้า store_person (39500/82876)
+2026-11-26 10:48:18,936 [INFO] [PERSON] Step 3: ส่งเข้า store_person (40000/82876)
+2026-11-26 10:48:19,021 [INFO] [PERSON] Step 3: ส่งเข้า store_person (40500/82876)
+2026-11-26 10:48:19,115 [INFO] [PERSON] Step 3: ส่งเข้า store_person (41000/82876)
+2026-11-26 10:48:19,205 [INFO] [PERSON] Step 3: ส่งเข้า store_person (41500/82876)
+2026-11-26 10:48:19,296 [INFO] [PERSON] Step 3: ส่งเข้า store_person (42000/82876)
+2026-11-26 10:48:19,388 [INFO] [PERSON] Step 3: ส่งเข้า store_person (42500/82876)
+2026-11-26 10:48:19,477 [INFO] [PERSON] Step 3: ส่งเข้า store_person (43000/82876)
+2026-11-26 10:48:19,561 [INFO] [PERSON] Step 3: ส่งเข้า store_person (43500/82876)
+2026-11-26 10:48:19,654 [INFO] [PERSON] Step 3: ส่งเข้า store_person (44000/82876)
+2026-11-26 10:48:19,740 [INFO] [PERSON] Step 3: ส่งเข้า store_person (44500/82876)
+2026-11-26 10:48:19,826 [INFO] [PERSON] Step 3: ส่งเข้า store_person (45000/82876)
+2026-11-26 10:48:19,916 [INFO] [PERSON] Step 3: ส่งเข้า store_person (45500/82876)
+2026-11-26 10:48:20,008 [INFO] [PERSON] Step 3: ส่งเข้า store_person (46000/82876)
+2026-11-26 10:48:20,100 [INFO] [PERSON] Step 3: ส่งเข้า store_person (46500/82876)
+2026-11-26 10:48:20,197 [INFO] [PERSON] Step 3: ส่งเข้า store_person (47000/82876)
+2026-11-26 10:48:20,288 [INFO] [PERSON] Step 3: ส่งเข้า store_person (47500/82876)
+2026-11-26 10:48:20,372 [INFO] [PERSON] Step 3: ส่งเข้า store_person (48000/82876)
+2026-11-26 10:48:20,466 [INFO] [PERSON] Step 3: ส่งเข้า store_person (48500/82876)
+2026-11-26 10:48:20,542 [INFO] [PERSON] Step 3: ส่งเข้า store_person (49000/82876)
+2026-11-26 10:48:20,621 [INFO] [PERSON] Step 3: ส่งเข้า store_person (49500/82876)
+2026-11-26 10:48:20,707 [INFO] [PERSON] Step 3: ส่งเข้า store_person (50000/82876)
+2026-11-26 10:48:20,793 [INFO] [PERSON] Step 3: ส่งเข้า store_person (50500/82876)
+2026-11-26 10:48:20,882 [INFO] [PERSON] Step 3: ส่งเข้า store_person (51000/82876)
+2026-11-26 10:48:20,987 [INFO] [PERSON] Step 3: ส่งเข้า store_person (51500/82876)
+2026-11-26 10:48:21,072 [INFO] [PERSON] Step 3: ส่งเข้า store_person (52000/82876)
+2026-11-26 10:48:21,159 [INFO] [PERSON] Step 3: ส่งเข้า store_person (52500/82876)
+2026-11-26 10:48:21,272 [INFO] [PERSON] Step 3: ส่งเข้า store_person (53000/82876)
+2026-11-26 10:48:21,355 [INFO] [PERSON] Step 3: ส่งเข้า store_person (53500/82876)
+2026-11-26 10:48:21,430 [INFO] [PERSON] Step 3: ส่งเข้า store_person (54000/82876)
+2026-11-26 10:48:21,522 [INFO] [PERSON] Step 3: ส่งเข้า store_person (54500/82876)
+2026-11-26 10:48:21,618 [INFO] [PERSON] Step 3: ส่งเข้า store_person (55000/82876)
+2026-11-26 10:48:21,698 [INFO] [PERSON] Step 3: ส่งเข้า store_person (55500/82876)
+2026-11-26 10:48:21,774 [INFO] [PERSON] Step 3: ส่งเข้า store_person (56000/82876)
+2026-11-26 10:48:21,855 [INFO] [PERSON] Step 3: ส่งเข้า store_person (56500/82876)
+2026-11-26 10:48:21,950 [INFO] [PERSON] Step 3: ส่งเข้า store_person (57000/82876)
+2026-11-26 10:48:22,043 [INFO] [PERSON] Step 3: ส่งเข้า store_person (57500/82876)
+2026-11-26 10:48:22,134 [INFO] [PERSON] Step 3: ส่งเข้า store_person (58000/82876)
+2026-11-26 10:48:22,230 [INFO] [PERSON] Step 3: ส่งเข้า store_person (58500/82876)
+2026-11-26 10:48:22,319 [INFO] [PERSON] Step 3: ส่งเข้า store_person (59000/82876)
+2026-11-26 10:48:22,406 [INFO] [PERSON] Step 3: ส่งเข้า store_person (59500/82876)
+2026-11-26 10:48:22,486 [INFO] [PERSON] Step 3: ส่งเข้า store_person (60000/82876)
+2026-11-26 10:48:22,564 [INFO] [PERSON] Step 3: ส่งเข้า store_person (60500/82876)
+2026-11-26 10:48:22,637 [INFO] [PERSON] Step 3: ส่งเข้า store_person (61000/82876)
+2026-11-26 10:48:22,723 [INFO] [PERSON] Step 3: ส่งเข้า store_person (61500/82876)
+2026-11-26 10:48:22,805 [INFO] [PERSON] Step 3: ส่งเข้า store_person (62000/82876)
+2026-11-26 10:48:22,889 [INFO] [PERSON] Step 3: ส่งเข้า store_person (62500/82876)
+2026-11-26 10:48:22,975 [INFO] [PERSON] Step 3: ส่งเข้า store_person (63000/82876)
+2026-11-26 10:48:23,069 [INFO] [PERSON] Step 3: ส่งเข้า store_person (63500/82876)
+2026-11-26 10:48:23,157 [INFO] [PERSON] Step 3: ส่งเข้า store_person (64000/82876)
+2026-11-26 10:48:23,250 [INFO] [PERSON] Step 3: ส่งเข้า store_person (64500/82876)
+2026-11-26 10:48:23,340 [INFO] [PERSON] Step 3: ส่งเข้า store_person (65000/82876)
+2026-11-26 10:48:23,426 [INFO] [PERSON] Step 3: ส่งเข้า store_person (65500/82876)
+2026-11-26 10:48:23,516 [INFO] [PERSON] Step 3: ส่งเข้า store_person (66000/82876)
+2026-11-26 10:48:23,607 [INFO] [PERSON] Step 3: ส่งเข้า store_person (66500/82876)
+2026-11-26 10:48:23,690 [INFO] [PERSON] Step 3: ส่งเข้า store_person (67000/82876)
+2026-11-26 10:48:23,770 [INFO] [PERSON] Step 3: ส่งเข้า store_person (67500/82876)
+2026-11-26 10:48:23,852 [INFO] [PERSON] Step 3: ส่งเข้า store_person (68000/82876)
+2026-11-26 10:48:23,948 [INFO] [PERSON] Step 3: ส่งเข้า store_person (68500/82876)
+2026-11-26 10:48:24,046 [INFO] [PERSON] Step 3: ส่งเข้า store_person (69000/82876)
+2026-11-26 10:48:24,133 [INFO] [PERSON] Step 3: ส่งเข้า store_person (69500/82876)
+2026-11-26 10:48:24,217 [INFO] [PERSON] Step 3: ส่งเข้า store_person (70000/82876)
+2026-11-26 10:48:24,306 [INFO] [PERSON] Step 3: ส่งเข้า store_person (70500/82876)
+2026-11-26 10:48:24,395 [INFO] [PERSON] Step 3: ส่งเข้า store_person (71000/82876)
+2026-11-26 10:48:24,494 [INFO] [PERSON] Step 3: ส่งเข้า store_person (71500/82876)
+2026-11-26 10:48:24,604 [INFO] [PERSON] Step 3: ส่งเข้า store_person (72000/82876)
+2026-11-26 10:48:24,696 [INFO] [PERSON] Step 3: ส่งเข้า store_person (72500/82876)
+2026-11-26 10:48:24,789 [INFO] [PERSON] Step 3: ส่งเข้า store_person (73000/82876)
+2026-11-26 10:48:24,878 [INFO] [PERSON] Step 3: ส่งเข้า store_person (73500/82876)
+2026-11-26 10:48:24,977 [INFO] [PERSON] Step 3: ส่งเข้า store_person (74000/82876)
+2026-11-26 10:48:25,063 [INFO] [PERSON] Step 3: ส่งเข้า store_person (74500/82876)
+2026-11-26 10:48:25,138 [INFO] [PERSON] Step 3: ส่งเข้า store_person (75000/82876)
+2026-11-26 10:48:25,228 [INFO] [PERSON] Step 3: ส่งเข้า store_person (75500/82876)
+2026-11-26 10:48:25,312 [INFO] [PERSON] Step 3: ส่งเข้า store_person (76000/82876)
+2026-11-26 10:48:25,405 [INFO] [PERSON] Step 3: ส่งเข้า store_person (76500/82876)
+2026-11-26 10:48:25,492 [INFO] [PERSON] Step 3: ส่งเข้า store_person (77000/82876)
+2026-11-26 10:48:25,585 [INFO] [PERSON] Step 3: ส่งเข้า store_person (77500/82876)
+2026-11-26 10:48:25,677 [INFO] [PERSON] Step 3: ส่งเข้า store_person (78000/82876)
+2026-11-26 10:48:25,761 [INFO] [PERSON] Step 3: ส่งเข้า store_person (78500/82876)
+2026-11-26 10:48:25,847 [INFO] [PERSON] Step 3: ส่งเข้า store_person (79000/82876)
+2026-11-26 10:48:25,947 [INFO] [PERSON] Step 3: ส่งเข้า store_person (79500/82876)
+2026-11-26 10:48:26,043 [INFO] [PERSON] Step 3: ส่งเข้า store_person (80000/82876)
+2026-11-26 10:48:26,137 [INFO] [PERSON] Step 3: ส่งเข้า store_person (80500/82876)
+2026-11-26 10:48:26,233 [INFO] [PERSON] Step 3: ส่งเข้า store_person (81000/82876)
+2026-11-26 10:48:26,328 [INFO] [PERSON] Step 3: ส่งเข้า store_person (81500/82876)
+2026-11-26 10:48:26,654 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82000/82876)
+2026-11-26 10:48:26,744 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82500/82876)
+2026-11-26 10:48:26,832 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82876/82876)
+2026-11-26 10:48:26,833 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-11-26 10:48:29,285 [INFO] [PERSON] Step 4: merge สำเร็จ (82876 แถว)
+2026-11-26 10:49:02,145 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-26 13:31:40,087 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-26 13:51:18,871 [INFO] package: mysql.connector.plugins
+2026-11-26 13:51:18,872 [INFO] plugin_name: caching_sha2_password
+2026-11-26 13:51:18,872 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-26 13:51:18,912 [INFO] package: mysql.connector.plugins
+2026-11-26 13:51:18,913 [INFO] plugin_name: mysql_native_password
+2026-11-26 13:51:18,915 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-11-26 13:51:49,944 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-11-26 13:51:50,333 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 82876 แถว)
+2026-11-26 13:51:50,484 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-11-26 13:51:50,541 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-11-26 13:51:50,698 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/82876)
+2026-11-26 13:51:50,884 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1000/82876)
+2026-11-26 13:51:51,238 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1500/82876)
+2026-11-26 13:51:51,641 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2000/82876)
+2026-11-26 13:51:51,792 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2500/82876)
+2026-11-26 13:51:52,334 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3000/82876)
+2026-11-26 13:51:52,474 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3500/82876)
+2026-11-26 13:51:52,593 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4000/82876)
+2026-11-26 13:51:52,697 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4500/82876)
+2026-11-26 13:51:52,818 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5000/82876)
+2026-11-26 13:51:52,953 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5500/82876)
+2026-11-26 13:51:53,308 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6000/82876)
+2026-11-26 13:51:53,464 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6500/82876)
+2026-11-26 13:51:53,608 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7000/82876)
+2026-11-26 13:51:53,737 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7500/82876)
+2026-11-26 13:51:54,140 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8000/82876)
+2026-11-26 13:51:54,279 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8500/82876)
+2026-11-26 13:51:54,421 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9000/82876)
+2026-11-26 13:51:54,519 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9500/82876)
+2026-11-26 13:51:54,682 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10000/82876)
+2026-11-26 13:51:54,788 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10500/82876)
+2026-11-26 13:51:55,162 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11000/82876)
+2026-11-26 13:51:55,309 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11500/82876)
+2026-11-26 13:51:55,422 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12000/82876)
+2026-11-26 13:51:55,588 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12500/82876)
+2026-11-26 13:51:55,746 [INFO] [PERSON] Step 3: ส่งเข้า store_person (13000/82876)
+2026-11-26 13:51:55,904 [INFO] [PERSON] Step 3: ส่งเข้า store_person (13500/82876)
+2026-11-26 13:51:56,021 [INFO] [PERSON] Step 3: ส่งเข้า store_person (14000/82876)
+2026-11-26 13:51:56,146 [INFO] [PERSON] Step 3: ส่งเข้า store_person (14500/82876)
+2026-11-26 13:51:56,311 [INFO] [PERSON] Step 3: ส่งเข้า store_person (15000/82876)
+2026-11-26 13:51:56,458 [INFO] [PERSON] Step 3: ส่งเข้า store_person (15500/82876)
+2026-11-26 13:51:56,563 [INFO] [PERSON] Step 3: ส่งเข้า store_person (16000/82876)
+2026-11-26 13:51:56,676 [INFO] [PERSON] Step 3: ส่งเข้า store_person (16500/82876)
+2026-11-26 13:51:56,804 [INFO] [PERSON] Step 3: ส่งเข้า store_person (17000/82876)
+2026-11-26 13:51:57,157 [INFO] [PERSON] Step 3: ส่งเข้า store_person (17500/82876)
+2026-11-26 13:51:57,251 [INFO] [PERSON] Step 3: ส่งเข้า store_person (18000/82876)
+2026-11-26 13:51:57,624 [INFO] [PERSON] Step 3: ส่งเข้า store_person (18500/82876)
+2026-11-26 13:51:57,753 [INFO] [PERSON] Step 3: ส่งเข้า store_person (19000/82876)
+2026-11-26 13:51:57,856 [INFO] [PERSON] Step 3: ส่งเข้า store_person (19500/82876)
+2026-11-26 13:51:57,988 [INFO] [PERSON] Step 3: ส่งเข้า store_person (20000/82876)
+2026-11-26 13:51:58,137 [INFO] [PERSON] Step 3: ส่งเข้า store_person (20500/82876)
+2026-11-26 13:51:58,239 [INFO] [PERSON] Step 3: ส่งเข้า store_person (21000/82876)
+2026-11-26 13:51:58,382 [INFO] [PERSON] Step 3: ส่งเข้า store_person (21500/82876)
+2026-11-26 13:51:58,512 [INFO] [PERSON] Step 3: ส่งเข้า store_person (22000/82876)
+2026-11-26 13:51:58,654 [INFO] [PERSON] Step 3: ส่งเข้า store_person (22500/82876)
+2026-11-26 13:51:59,002 [INFO] [PERSON] Step 3: ส่งเข้า store_person (23000/82876)
+2026-11-26 13:51:59,113 [INFO] [PERSON] Step 3: ส่งเข้า store_person (23500/82876)
+2026-11-26 13:51:59,263 [INFO] [PERSON] Step 3: ส่งเข้า store_person (24000/82876)
+2026-11-26 13:51:59,597 [INFO] [PERSON] Step 3: ส่งเข้า store_person (24500/82876)
+2026-11-26 13:51:59,702 [INFO] [PERSON] Step 3: ส่งเข้า store_person (25000/82876)
+2026-11-26 13:51:59,833 [INFO] [PERSON] Step 3: ส่งเข้า store_person (25500/82876)
+2026-11-26 13:51:59,996 [INFO] [PERSON] Step 3: ส่งเข้า store_person (26000/82876)
+2026-11-26 13:52:00,146 [INFO] [PERSON] Step 3: ส่งเข้า store_person (26500/82876)
+2026-11-26 13:52:00,244 [INFO] [PERSON] Step 3: ส่งเข้า store_person (27000/82876)
+2026-11-26 13:52:00,348 [INFO] [PERSON] Step 3: ส่งเข้า store_person (27500/82876)
+2026-11-26 13:52:00,494 [INFO] [PERSON] Step 3: ส่งเข้า store_person (28000/82876)
+2026-11-26 13:52:00,656 [INFO] [PERSON] Step 3: ส่งเข้า store_person (28500/82876)
+2026-11-26 13:52:00,801 [INFO] [PERSON] Step 3: ส่งเข้า store_person (29000/82876)
+2026-11-26 13:52:00,914 [INFO] [PERSON] Step 3: ส่งเข้า store_person (29500/82876)
+2026-11-26 13:52:01,052 [INFO] [PERSON] Step 3: ส่งเข้า store_person (30000/82876)
+2026-11-26 13:52:01,190 [INFO] [PERSON] Step 3: ส่งเข้า store_person (30500/82876)
+2026-11-26 13:52:01,304 [INFO] [PERSON] Step 3: ส่งเข้า store_person (31000/82876)
+2026-11-26 13:52:01,446 [INFO] [PERSON] Step 3: ส่งเข้า store_person (31500/82876)
+2026-11-26 13:52:01,553 [INFO] [PERSON] Step 3: ส่งเข้า store_person (32000/82876)
+2026-11-26 13:52:01,659 [INFO] [PERSON] Step 3: ส่งเข้า store_person (32500/82876)
+2026-11-26 13:52:01,764 [INFO] [PERSON] Step 3: ส่งเข้า store_person (33000/82876)
+2026-11-26 13:52:01,869 [INFO] [PERSON] Step 3: ส่งเข้า store_person (33500/82876)
+2026-11-26 13:52:01,974 [INFO] [PERSON] Step 3: ส่งเข้า store_person (34000/82876)
+2026-11-26 13:52:02,075 [INFO] [PERSON] Step 3: ส่งเข้า store_person (34500/82876)
+2026-11-26 13:52:02,176 [INFO] [PERSON] Step 3: ส่งเข้า store_person (35000/82876)
+2026-11-26 13:52:02,280 [INFO] [PERSON] Step 3: ส่งเข้า store_person (35500/82876)
+2026-11-26 13:52:02,392 [INFO] [PERSON] Step 3: ส่งเข้า store_person (36000/82876)
+2026-11-26 13:52:02,483 [INFO] [PERSON] Step 3: ส่งเข้า store_person (36500/82876)
+2026-11-26 13:52:02,591 [INFO] [PERSON] Step 3: ส่งเข้า store_person (37000/82876)
+2026-11-26 13:52:02,708 [INFO] [PERSON] Step 3: ส่งเข้า store_person (37500/82876)
+2026-11-26 13:52:02,817 [INFO] [PERSON] Step 3: ส่งเข้า store_person (38000/82876)
+2026-11-26 13:52:02,925 [INFO] [PERSON] Step 3: ส่งเข้า store_person (38500/82876)
+2026-11-26 13:52:03,034 [INFO] [PERSON] Step 3: ส่งเข้า store_person (39000/82876)
+2026-11-26 13:52:03,154 [INFO] [PERSON] Step 3: ส่งเข้า store_person (39500/82876)
+2026-11-26 13:52:03,240 [INFO] [PERSON] Step 3: ส่งเข้า store_person (40000/82876)
+2026-11-26 13:52:03,359 [INFO] [PERSON] Step 3: ส่งเข้า store_person (40500/82876)
+2026-11-26 13:52:03,443 [INFO] [PERSON] Step 3: ส่งเข้า store_person (41000/82876)
+2026-11-26 13:52:03,549 [INFO] [PERSON] Step 3: ส่งเข้า store_person (41500/82876)
+2026-11-26 13:52:03,652 [INFO] [PERSON] Step 3: ส่งเข้า store_person (42000/82876)
+2026-11-26 13:52:03,756 [INFO] [PERSON] Step 3: ส่งเข้า store_person (42500/82876)
+2026-11-26 13:52:03,858 [INFO] [PERSON] Step 3: ส่งเข้า store_person (43000/82876)
+2026-11-26 13:52:03,965 [INFO] [PERSON] Step 3: ส่งเข้า store_person (43500/82876)
+2026-11-26 13:52:04,070 [INFO] [PERSON] Step 3: ส่งเข้า store_person (44000/82876)
+2026-11-26 13:52:04,181 [INFO] [PERSON] Step 3: ส่งเข้า store_person (44500/82876)
+2026-11-26 13:52:04,306 [INFO] [PERSON] Step 3: ส่งเข้า store_person (45000/82876)
+2026-11-26 13:52:04,411 [INFO] [PERSON] Step 3: ส่งเข้า store_person (45500/82876)
+2026-11-26 13:52:04,498 [INFO] [PERSON] Step 3: ส่งเข้า store_person (46000/82876)
+2026-11-26 13:52:04,606 [INFO] [PERSON] Step 3: ส่งเข้า store_person (46500/82876)
+2026-11-26 13:52:04,725 [INFO] [PERSON] Step 3: ส่งเข้า store_person (47000/82876)
+2026-11-26 13:52:04,868 [INFO] [PERSON] Step 3: ส่งเข้า store_person (47500/82876)
+2026-11-26 13:52:04,982 [INFO] [PERSON] Step 3: ส่งเข้า store_person (48000/82876)
+2026-11-26 13:52:05,083 [INFO] [PERSON] Step 3: ส่งเข้า store_person (48500/82876)
+2026-11-26 13:52:05,188 [INFO] [PERSON] Step 3: ส่งเข้า store_person (49000/82876)
+2026-11-26 13:52:05,296 [INFO] [PERSON] Step 3: ส่งเข้า store_person (49500/82876)
+2026-11-26 13:52:05,397 [INFO] [PERSON] Step 3: ส่งเข้า store_person (50000/82876)
+2026-11-26 13:52:05,502 [INFO] [PERSON] Step 3: ส่งเข้า store_person (50500/82876)
+2026-11-26 13:52:05,611 [INFO] [PERSON] Step 3: ส่งเข้า store_person (51000/82876)
+2026-11-26 13:52:05,712 [INFO] [PERSON] Step 3: ส่งเข้า store_person (51500/82876)
+2026-11-26 13:52:05,817 [INFO] [PERSON] Step 3: ส่งเข้า store_person (52000/82876)
+2026-11-26 13:52:05,923 [INFO] [PERSON] Step 3: ส่งเข้า store_person (52500/82876)
+2026-11-26 13:52:06,027 [INFO] [PERSON] Step 3: ส่งเข้า store_person (53000/82876)
+2026-11-26 13:52:06,141 [INFO] [PERSON] Step 3: ส่งเข้า store_person (53500/82876)
+2026-11-26 13:52:06,248 [INFO] [PERSON] Step 3: ส่งเข้า store_person (54000/82876)
+2026-11-26 13:52:06,356 [INFO] [PERSON] Step 3: ส่งเข้า store_person (54500/82876)
+2026-11-26 13:52:06,444 [INFO] [PERSON] Step 3: ส่งเข้า store_person (55000/82876)
+2026-11-26 13:52:06,550 [INFO] [PERSON] Step 3: ส่งเข้า store_person (55500/82876)
+2026-11-26 13:52:06,662 [INFO] [PERSON] Step 3: ส่งเข้า store_person (56000/82876)
+2026-11-26 13:52:06,763 [INFO] [PERSON] Step 3: ส่งเข้า store_person (56500/82876)
+2026-11-26 13:52:06,864 [INFO] [PERSON] Step 3: ส่งเข้า store_person (57000/82876)
+2026-11-26 13:52:06,966 [INFO] [PERSON] Step 3: ส่งเข้า store_person (57500/82876)
+2026-11-26 13:52:07,071 [INFO] [PERSON] Step 3: ส่งเข้า store_person (58000/82876)
+2026-11-26 13:52:07,191 [INFO] [PERSON] Step 3: ส่งเข้า store_person (58500/82876)
+2026-11-26 13:52:07,292 [INFO] [PERSON] Step 3: ส่งเข้า store_person (59000/82876)
+2026-11-26 13:52:07,397 [INFO] [PERSON] Step 3: ส่งเข้า store_person (59500/82876)
+2026-11-26 13:52:07,505 [INFO] [PERSON] Step 3: ส่งเข้า store_person (60000/82876)
+2026-11-26 13:52:07,610 [INFO] [PERSON] Step 3: ส่งเข้า store_person (60500/82876)
+2026-11-26 13:52:07,715 [INFO] [PERSON] Step 3: ส่งเข้า store_person (61000/82876)
+2026-11-26 13:52:07,825 [INFO] [PERSON] Step 3: ส่งเข้า store_person (61500/82876)
+2026-11-26 13:52:07,931 [INFO] [PERSON] Step 3: ส่งเข้า store_person (62000/82876)
+2026-11-26 13:52:08,035 [INFO] [PERSON] Step 3: ส่งเข้า store_person (62500/82876)
+2026-11-26 13:52:08,140 [INFO] [PERSON] Step 3: ส่งเข้า store_person (63000/82876)
+2026-11-26 13:52:08,228 [INFO] [PERSON] Step 3: ส่งเข้า store_person (63500/82876)
+2026-11-26 13:52:08,327 [INFO] [PERSON] Step 3: ส่งเข้า store_person (64000/82876)
+2026-11-26 13:52:08,434 [INFO] [PERSON] Step 3: ส่งเข้า store_person (64500/82876)
+2026-11-26 13:52:08,536 [INFO] [PERSON] Step 3: ส่งเข้า store_person (65000/82876)
+2026-11-26 13:52:08,651 [INFO] [PERSON] Step 3: ส่งเข้า store_person (65500/82876)
+2026-11-26 13:52:08,745 [INFO] [PERSON] Step 3: ส่งเข้า store_person (66000/82876)
+2026-11-26 13:52:08,843 [INFO] [PERSON] Step 3: ส่งเข้า store_person (66500/82876)
+2026-11-26 13:52:08,937 [INFO] [PERSON] Step 3: ส่งเข้า store_person (67000/82876)
+2026-11-26 13:52:09,047 [INFO] [PERSON] Step 3: ส่งเข้า store_person (67500/82876)
+2026-11-26 13:52:09,152 [INFO] [PERSON] Step 3: ส่งเข้า store_person (68000/82876)
+2026-11-26 13:52:09,261 [INFO] [PERSON] Step 3: ส่งเข้า store_person (68500/82876)
+2026-11-26 13:52:09,365 [INFO] [PERSON] Step 3: ส่งเข้า store_person (69000/82876)
+2026-11-26 13:52:09,481 [INFO] [PERSON] Step 3: ส่งเข้า store_person (69500/82876)
+2026-11-26 13:52:09,583 [INFO] [PERSON] Step 3: ส่งเข้า store_person (70000/82876)
+2026-11-26 13:52:09,668 [INFO] [PERSON] Step 3: ส่งเข้า store_person (70500/82876)
+2026-11-26 13:52:09,771 [INFO] [PERSON] Step 3: ส่งเข้า store_person (71000/82876)
+2026-11-26 13:52:09,866 [INFO] [PERSON] Step 3: ส่งเข้า store_person (71500/82876)
+2026-11-26 13:52:09,974 [INFO] [PERSON] Step 3: ส่งเข้า store_person (72000/82876)
+2026-11-26 13:52:10,078 [INFO] [PERSON] Step 3: ส่งเข้า store_person (72500/82876)
+2026-11-26 13:52:10,182 [INFO] [PERSON] Step 3: ส่งเข้า store_person (73000/82876)
+2026-11-26 13:52:10,287 [INFO] [PERSON] Step 3: ส่งเข้า store_person (73500/82876)
+2026-11-26 13:52:10,379 [INFO] [PERSON] Step 3: ส่งเข้า store_person (74000/82876)
+2026-11-26 13:52:10,493 [INFO] [PERSON] Step 3: ส่งเข้า store_person (74500/82876)
+2026-11-26 13:52:10,615 [INFO] [PERSON] Step 3: ส่งเข้า store_person (75000/82876)
+2026-11-26 13:52:10,711 [INFO] [PERSON] Step 3: ส่งเข้า store_person (75500/82876)
+2026-11-26 13:52:10,814 [INFO] [PERSON] Step 3: ส่งเข้า store_person (76000/82876)
+2026-11-26 13:52:10,922 [INFO] [PERSON] Step 3: ส่งเข้า store_person (76500/82876)
+2026-11-26 13:52:11,016 [INFO] [PERSON] Step 3: ส่งเข้า store_person (77000/82876)
+2026-11-26 13:52:11,120 [INFO] [PERSON] Step 3: ส่งเข้า store_person (77500/82876)
+2026-11-26 13:52:11,228 [INFO] [PERSON] Step 3: ส่งเข้า store_person (78000/82876)
+2026-11-26 13:52:11,335 [INFO] [PERSON] Step 3: ส่งเข้า store_person (78500/82876)
+2026-11-26 13:52:11,445 [INFO] [PERSON] Step 3: ส่งเข้า store_person (79000/82876)
+2026-11-26 13:52:11,550 [INFO] [PERSON] Step 3: ส่งเข้า store_person (79500/82876)
+2026-11-26 13:52:11,657 [INFO] [PERSON] Step 3: ส่งเข้า store_person (80000/82876)
+2026-11-26 13:52:11,769 [INFO] [PERSON] Step 3: ส่งเข้า store_person (80500/82876)
+2026-11-26 13:52:11,866 [INFO] [PERSON] Step 3: ส่งเข้า store_person (81000/82876)
+2026-11-26 13:52:11,965 [INFO] [PERSON] Step 3: ส่งเข้า store_person (81500/82876)
+2026-11-26 13:52:12,065 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82000/82876)
+2026-11-26 13:52:12,165 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82500/82876)
+2026-11-26 13:52:12,244 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82876/82876)
+2026-11-26 13:52:12,248 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-11-26 13:52:14,908 [INFO] [PERSON] Step 4: merge สำเร็จ (82876 แถว)
+2026-11-26 13:52:17,966 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-26 14:03:06,159 [INFO] package: mysql.connector.plugins
+2026-11-26 14:03:06,159 [INFO] plugin_name: caching_sha2_password
+2026-11-26 14:03:06,159 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-26 14:03:06,201 [INFO] package: mysql.connector.plugins
+2026-11-26 14:03:06,201 [INFO] plugin_name: mysql_native_password
+2026-11-26 14:03:06,204 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-11-26 14:11:36,126 [INFO] package: mysql.connector.plugins
+2026-11-26 14:11:36,126 [INFO] plugin_name: caching_sha2_password
+2026-11-26 14:11:36,127 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-26 14:11:36,175 [INFO] package: mysql.connector.plugins
+2026-11-26 14:11:36,175 [INFO] plugin_name: mysql_native_password
+2026-11-26 14:11:36,177 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-11-26 14:11:59,685 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-26 15:22:08,458 [INFO] package: mysql.connector.plugins
+2026-11-26 15:22:08,459 [INFO] plugin_name: caching_sha2_password
+2026-11-26 15:22:08,459 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-26 15:22:13,398 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-11-26 15:22:13,428 [INFO] package: mysql.connector.plugins
+2026-11-26 15:22:13,428 [INFO] plugin_name: mysql_native_password
+2026-11-26 15:22:13,430 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-11-26 15:22:13,591 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:13,744 [INFO] [PERSON] 09491: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:13,823 [INFO] [PERSON] 09491: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:13,918 [INFO] [PERSON] 09491: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:14,069 [INFO] [PERSON] 09491: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:14,162 [INFO] [PERSON] 09491: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:14,271 [INFO] [PERSON] 09491: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:14,365 [INFO] [PERSON] 09491: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:14,496 [INFO] [PERSON] 09491: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:14,635 [INFO] [PERSON] 09491: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:14,780 [INFO] [PERSON] 09491: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:14,960 [INFO] [PERSON] 09491: บันทึก 5500 แถวเข้า org_person
+2026-11-26 15:22:15,060 [INFO] [PERSON] 09491: บันทึก 5805 แถวเข้า org_person
+2026-11-26 15:22:15,061 [INFO] [PERSON] 09491: ดึงเข้า org_person สำเร็จ (5805 แถว)
+2026-11-26 15:22:15,069 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.สะกอม)
+2026-11-26 15:22:15,421 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:15,610 [INFO] [PERSON] 09499: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:15,729 [INFO] [PERSON] 09499: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:15,926 [INFO] [PERSON] 09499: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:16,555 [INFO] [PERSON] 09499: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:18,323 [INFO] [PERSON] 09499: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:18,752 [INFO] [PERSON] 09499: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:18,996 [INFO] [PERSON] 09499: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:19,444 [INFO] [PERSON] 09499: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:19,604 [INFO] [PERSON] 09499: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:19,811 [INFO] [PERSON] 09499: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:20,022 [INFO] [PERSON] 09499: บันทึก 5500 แถวเข้า org_person
+2026-11-26 15:22:20,190 [INFO] [PERSON] 09499: บันทึก 5996 แถวเข้า org_person
+2026-11-26 15:22:20,191 [INFO] [PERSON] 09499: ดึงเข้า org_person สำเร็จ (5996 แถว)
+2026-11-26 15:22:20,292 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตาแปด)
+2026-11-26 15:22:20,612 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:20,837 [INFO] [PERSON] 09492: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:20,977 [INFO] [PERSON] 09492: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:21,073 [INFO] [PERSON] 09492: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:21,202 [INFO] [PERSON] 09492: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:21,255 [INFO] [PERSON] 09492: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:21,427 [INFO] [PERSON] 09492: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:21,553 [INFO] [PERSON] 09492: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:21,664 [INFO] [PERSON] 09492: บันทึก 3993 แถวเข้า org_person
+2026-11-26 15:22:21,665 [INFO] [PERSON] 09492: ดึงเข้า org_person สำเร็จ (3993 แถว)
+2026-11-26 15:22:21,723 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.เกาะสะบ้า)
+2026-11-26 15:22:22,205 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:22,621 [INFO] [PERSON] 09493: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:22,965 [INFO] [PERSON] 09493: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:23,352 [INFO] [PERSON] 09493: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:23,621 [INFO] [PERSON] 09493: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:23,973 [INFO] [PERSON] 09493: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:24,193 [INFO] [PERSON] 09493: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:24,340 [INFO] [PERSON] 09493: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:24,518 [INFO] [PERSON] 09493: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:24,785 [INFO] [PERSON] 09493: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:25,045 [INFO] [PERSON] 09493: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:25,226 [INFO] [PERSON] 09493: บันทึก 5500 แถวเข้า org_person
+2026-11-26 15:22:25,486 [INFO] [PERSON] 09493: บันทึก 6000 แถวเข้า org_person
+2026-11-26 15:22:25,677 [INFO] [PERSON] 09493: บันทึก 6500 แถวเข้า org_person
+2026-11-26 15:22:25,815 [INFO] [PERSON] 09493: บันทึก 7000 แถวเข้า org_person
+2026-11-26 15:22:25,980 [INFO] [PERSON] 09493: บันทึก 7500 แถวเข้า org_person
+2026-11-26 15:22:26,314 [INFO] [PERSON] 09493: บันทึก 7978 แถวเข้า org_person
+2026-11-26 15:22:26,314 [INFO] [PERSON] 09493: ดึงเข้า org_person สำเร็จ (7978 แถว)
+2026-11-26 15:22:26,352 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ลำไพล)
+2026-11-26 15:22:26,816 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:27,225 [INFO] [PERSON] 09494: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:27,644 [INFO] [PERSON] 09494: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:27,881 [INFO] [PERSON] 09494: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:28,117 [INFO] [PERSON] 09494: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:28,355 [INFO] [PERSON] 09494: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:28,741 [INFO] [PERSON] 09494: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:29,009 [INFO] [PERSON] 09494: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:29,244 [INFO] [PERSON] 09494: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:29,477 [INFO] [PERSON] 09494: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:29,722 [INFO] [PERSON] 09494: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:29,949 [INFO] [PERSON] 09494: บันทึก 5500 แถวเข้า org_person
+2026-11-26 15:22:30,221 [INFO] [PERSON] 09494: บันทึก 6000 แถวเข้า org_person
+2026-11-26 15:22:30,615 [INFO] [PERSON] 09494: บันทึก 6500 แถวเข้า org_person
+2026-11-26 15:22:30,988 [INFO] [PERSON] 09494: บันทึก 7000 แถวเข้า org_person
+2026-11-26 15:22:31,522 [INFO] [PERSON] 09494: บันทึก 7500 แถวเข้า org_person
+2026-11-26 15:22:31,793 [INFO] [PERSON] 09494: บันทึก 8000 แถวเข้า org_person
+2026-11-26 15:22:32,028 [INFO] [PERSON] 09494: บันทึก 8500 แถวเข้า org_person
+2026-11-26 15:22:32,280 [INFO] [PERSON] 09494: บันทึก 9000 แถวเข้า org_person
+2026-11-26 15:22:32,599 [INFO] [PERSON] 09494: บันทึก 9500 แถวเข้า org_person
+2026-11-26 15:22:32,850 [INFO] [PERSON] 09494: บันทึก 10000 แถวเข้า org_person
+2026-11-26 15:22:33,174 [INFO] [PERSON] 09494: บันทึก 10500 แถวเข้า org_person
+2026-11-26 15:22:33,542 [INFO] [PERSON] 09494: บันทึก 11000 แถวเข้า org_person
+2026-11-26 15:22:33,667 [INFO] [PERSON] 09494: บันทึก 11261 แถวเข้า org_person
+2026-11-26 15:22:33,668 [INFO] [PERSON] 09494: ดึงเข้า org_person สำเร็จ (11261 แถว)
+2026-11-26 15:22:33,707 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าไทร)
+2026-11-26 15:22:33,952 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:34,090 [INFO] [PERSON] 09495: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:34,210 [INFO] [PERSON] 09495: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:34,351 [INFO] [PERSON] 09495: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:34,529 [INFO] [PERSON] 09495: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:34,693 [INFO] [PERSON] 09495: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:34,852 [INFO] [PERSON] 09495: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:35,007 [INFO] [PERSON] 09495: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:35,221 [INFO] [PERSON] 09495: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:35,397 [INFO] [PERSON] 09495: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:35,628 [INFO] [PERSON] 09495: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:35,746 [INFO] [PERSON] 09495: บันทึก 5261 แถวเข้า org_person
+2026-11-26 15:22:35,746 [INFO] [PERSON] 09495: ดึงเข้า org_person สำเร็จ (5261 แถว)
+2026-11-26 15:22:35,754 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าม่วง)
+2026-11-26 15:22:36,076 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:36,283 [INFO] [PERSON] 09496: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:36,441 [INFO] [PERSON] 09496: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:36,581 [INFO] [PERSON] 09496: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:36,785 [INFO] [PERSON] 09496: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:36,957 [INFO] [PERSON] 09496: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:37,193 [INFO] [PERSON] 09496: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:37,406 [INFO] [PERSON] 09496: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:37,625 [INFO] [PERSON] 09496: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:37,815 [INFO] [PERSON] 09496: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:38,010 [INFO] [PERSON] 09496: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:38,082 [INFO] [PERSON] 09496: บันทึก 5232 แถวเข้า org_person
+2026-11-26 15:22:38,082 [INFO] [PERSON] 09496: ดึงเข้า org_person สำเร็จ (5232 แถว)
+2026-11-26 15:22:38,117 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.พรุชิง)
+2026-11-26 15:22:38,288 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:38,427 [INFO] [PERSON] 09497: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:38,533 [INFO] [PERSON] 09497: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:38,690 [INFO] [PERSON] 09497: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:38,834 [INFO] [PERSON] 09497: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:38,972 [INFO] [PERSON] 09497: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:39,076 [INFO] [PERSON] 09497: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:39,196 [INFO] [PERSON] 09497: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:39,337 [INFO] [PERSON] 09497: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:39,472 [INFO] [PERSON] 09497: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:39,634 [INFO] [PERSON] 09497: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:39,789 [INFO] [PERSON] 09497: บันทึก 5500 แถวเข้า org_person
+2026-11-26 15:22:40,000 [INFO] [PERSON] 09497: บันทึก 6000 แถวเข้า org_person
+2026-11-26 15:22:40,188 [INFO] [PERSON] 09497: บันทึก 6500 แถวเข้า org_person
+2026-11-26 15:22:40,377 [INFO] [PERSON] 09497: บันทึก 6961 แถวเข้า org_person
+2026-11-26 15:22:40,379 [INFO] [PERSON] 09497: ดึงเข้า org_person สำเร็จ (6961 แถว)
+2026-11-26 15:22:40,390 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.วังใหญ่)
+2026-11-26 15:22:40,759 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:41,080 [INFO] [PERSON] 09498: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:41,291 [INFO] [PERSON] 09498: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:41,548 [INFO] [PERSON] 09498: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:41,833 [INFO] [PERSON] 09498: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:42,089 [INFO] [PERSON] 09498: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:42,344 [INFO] [PERSON] 09498: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:42,599 [INFO] [PERSON] 09498: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:42,839 [INFO] [PERSON] 09498: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:43,131 [INFO] [PERSON] 09498: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:43,380 [INFO] [PERSON] 09498: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:43,606 [INFO] [PERSON] 09498: บันทึก 5500 แถวเข้า org_person
+2026-11-26 15:22:43,784 [INFO] [PERSON] 09498: บันทึก 6000 แถวเข้า org_person
+2026-11-26 15:22:44,122 [INFO] [PERSON] 09498: บันทึก 6500 แถวเข้า org_person
+2026-11-26 15:22:44,469 [INFO] [PERSON] 09498: บันทึก 7000 แถวเข้า org_person
+2026-11-26 15:22:44,835 [INFO] [PERSON] 09498: บันทึก 7500 แถวเข้า org_person
+2026-11-26 15:22:45,145 [INFO] [PERSON] 09498: บันทึก 8000 แถวเข้า org_person
+2026-11-26 15:22:45,644 [INFO] [PERSON] 09498: บันทึก 8500 แถวเข้า org_person
+2026-11-26 15:22:45,648 [INFO] [PERSON] 09498: บันทึก 8547 แถวเข้า org_person
+2026-11-26 15:22:45,650 [INFO] [PERSON] 09498: ดึงเข้า org_person สำเร็จ (8547 แถว)
+2026-11-26 15:22:45,686 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าแมงลัก)
+2026-11-26 15:22:46,029 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:46,258 [INFO] [PERSON] 09500: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:46,424 [INFO] [PERSON] 09500: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:46,484 [INFO] [PERSON] 09500: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:46,641 [INFO] [PERSON] 09500: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:46,767 [INFO] [PERSON] 09500: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:46,896 [INFO] [PERSON] 09500: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:46,910 [INFO] [PERSON] 09500: บันทึก 3125 แถวเข้า org_person
+2026-11-26 15:22:46,914 [INFO] [PERSON] 09500: ดึงเข้า org_person สำเร็จ (3125 แถว)
+2026-11-26 15:22:46,952 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ทุ่งโดน)
+2026-11-26 15:22:47,428 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:48,005 [INFO] [PERSON] 11915: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:48,325 [INFO] [PERSON] 11915: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:48,538 [INFO] [PERSON] 11915: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:48,759 [INFO] [PERSON] 11915: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:48,939 [INFO] [PERSON] 11915: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:49,154 [INFO] [PERSON] 11915: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:49,462 [INFO] [PERSON] 11915: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:49,675 [INFO] [PERSON] 11915: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:49,896 [INFO] [PERSON] 11915: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:49,922 [INFO] [PERSON] 11915: บันทึก 4600 แถวเข้า org_person
+2026-11-26 15:22:49,923 [INFO] [PERSON] 11915: ดึงเข้า org_person สำเร็จ (4600 แถว)
+2026-11-26 15:22:49,958 [INFO] [PERSON] อ่าน SQL จาก JHCIS (เวช 2)
+2026-11-26 15:22:50,356 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:50,499 [INFO] [PERSON] 15107: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:50,653 [INFO] [PERSON] 15107: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:50,765 [INFO] [PERSON] 15107: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:50,879 [INFO] [PERSON] 15107: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:50,990 [INFO] [PERSON] 15107: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:51,169 [INFO] [PERSON] 15107: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:51,275 [INFO] [PERSON] 15107: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:51,389 [INFO] [PERSON] 15107: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:51,578 [INFO] [PERSON] 15107: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:51,683 [INFO] [PERSON] 15107: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:52,154 [INFO] [PERSON] 15107: บันทึก 5500 แถวเข้า org_person
+2026-11-26 15:22:52,294 [INFO] [PERSON] 15107: บันทึก 5595 แถวเข้า org_person
+2026-11-26 15:22:52,294 [INFO] [PERSON] 15107: ดึงเข้า org_person สำเร็จ (5595 แถว)
+2026-11-26 15:22:52,328 [INFO] [PERSON] อ่าน SQL จาก JHCIS (เวช 1)
+2026-11-26 15:22:52,730 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-26 15:22:52,996 [INFO] [PERSON] 15109: บันทึก 500 แถวเข้า org_person
+2026-11-26 15:22:53,176 [INFO] [PERSON] 15109: บันทึก 1000 แถวเข้า org_person
+2026-11-26 15:22:53,389 [INFO] [PERSON] 15109: บันทึก 1500 แถวเข้า org_person
+2026-11-26 15:22:54,045 [INFO] [PERSON] 15109: บันทึก 2000 แถวเข้า org_person
+2026-11-26 15:22:54,353 [INFO] [PERSON] 15109: บันทึก 2500 แถวเข้า org_person
+2026-11-26 15:22:54,668 [INFO] [PERSON] 15109: บันทึก 3000 แถวเข้า org_person
+2026-11-26 15:22:54,846 [INFO] [PERSON] 15109: บันทึก 3500 แถวเข้า org_person
+2026-11-26 15:22:55,178 [INFO] [PERSON] 15109: บันทึก 4000 แถวเข้า org_person
+2026-11-26 15:22:55,583 [INFO] [PERSON] 15109: บันทึก 4500 แถวเข้า org_person
+2026-11-26 15:22:55,797 [INFO] [PERSON] 15109: บันทึก 5000 แถวเข้า org_person
+2026-11-26 15:22:56,023 [INFO] [PERSON] 15109: บันทึก 5500 แถวเข้า org_person
+2026-11-26 15:22:56,454 [INFO] [PERSON] 15109: บันทึก 6000 แถวเข้า org_person
+2026-11-26 15:22:56,994 [INFO] [PERSON] 15109: บันทึก 6500 แถวเข้า org_person
+2026-11-26 15:22:57,152 [INFO] [PERSON] 15109: บันทึก 7000 แถวเข้า org_person
+2026-11-26 15:22:57,313 [INFO] [PERSON] 15109: บันทึก 7500 แถวเข้า org_person
+2026-11-26 15:22:57,470 [INFO] [PERSON] 15109: บันทึก 8000 แถวเข้า org_person
+2026-11-26 15:22:57,687 [INFO] [PERSON] 15109: บันทึก 8481 แถวเข้า org_person
+2026-11-26 15:22:57,687 [INFO] [PERSON] 15109: ดึงเข้า org_person สำเร็จ (8481 แถว)
+2026-11-26 15:23:01,945 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-26 15:26:05,274 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-27 08:54:16,304 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-27 11:22:26,894 [INFO] package: mysql.connector.plugins
+2026-11-27 11:22:26,895 [INFO] plugin_name: caching_sha2_password
+2026-11-27 11:22:26,895 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-27 11:22:40,549 [INFO] package: mysql.connector.plugins
+2026-11-27 11:22:40,551 [INFO] plugin_name: mysql_native_password
+2026-11-27 11:22:40,566 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-11-27 11:23:01,409 [INFO] [Sync Options] บันทึก: โหมด Incremental | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-11-27 11:23:07,995 [INFO] [Sync Options] บันทึก: โหมด Incremental | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-11-27 11:23:12,491 [INFO] [Sync Options] บันทึก: โหมด Incremental | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 11:23:14,302 [INFO] [Sync Options] บันทึก: โหมด Incremental | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-11-27 11:23:25,847 [INFO] [Sync Options] บันทึก: โหมด Incremental | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 11:23:29,866 [INFO] [Sync Options] บันทึก: โหมด Incremental | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 11:23:29,922 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-11-27 11:23:29,988 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:30,110 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:30,294 [INFO] [PERSON] 09491: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:30,397 [INFO] [PERSON] 09491: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:30,497 [INFO] [PERSON] 09491: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:30,572 [INFO] [PERSON] 09491: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:30,689 [INFO] [PERSON] 09491: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:30,847 [INFO] [PERSON] 09491: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:30,900 [INFO] [PERSON] 09491: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:23:31,014 [INFO] [PERSON] 09491: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:23:31,158 [INFO] [PERSON] 09491: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:23:31,277 [INFO] [PERSON] 09491: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:23:31,455 [INFO] [PERSON] 09491: บันทึก 5500 แถวเข้า org_person
+2026-11-27 11:23:31,551 [INFO] [PERSON] 09491: บันทึก 5805 แถวเข้า org_person
+2026-11-27 11:23:31,552 [INFO] [PERSON] 09491: ดึงเข้า org_person สำเร็จ (5805 แถว)
+2026-11-27 11:23:31,561 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.สะกอม)
+2026-11-27 11:23:31,809 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:31,921 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:32,116 [INFO] [PERSON] 09499: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:32,237 [INFO] [PERSON] 09499: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:32,395 [INFO] [PERSON] 09499: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:32,515 [INFO] [PERSON] 09499: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:32,651 [INFO] [PERSON] 09499: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:32,783 [INFO] [PERSON] 09499: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:32,927 [INFO] [PERSON] 09499: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:23:33,039 [INFO] [PERSON] 09499: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:23:33,198 [INFO] [PERSON] 09499: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:23:33,337 [INFO] [PERSON] 09499: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:23:33,465 [INFO] [PERSON] 09499: บันทึก 5500 แถวเข้า org_person
+2026-11-27 11:23:33,602 [INFO] [PERSON] 09499: บันทึก 5997 แถวเข้า org_person
+2026-11-27 11:23:33,602 [INFO] [PERSON] 09499: ดึงเข้า org_person สำเร็จ (5997 แถว)
+2026-11-27 11:23:33,639 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตาแปด)
+2026-11-27 11:23:33,702 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:33,766 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:33,906 [INFO] [PERSON] 09492: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:33,967 [INFO] [PERSON] 09492: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:34,056 [INFO] [PERSON] 09492: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:34,157 [INFO] [PERSON] 09492: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:34,224 [INFO] [PERSON] 09492: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:34,340 [INFO] [PERSON] 09492: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:34,472 [INFO] [PERSON] 09492: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:23:34,630 [INFO] [PERSON] 09492: บันทึก 3993 แถวเข้า org_person
+2026-11-27 11:23:34,632 [INFO] [PERSON] 09492: ดึงเข้า org_person สำเร็จ (3993 แถว)
+2026-11-27 11:23:34,643 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.เกาะสะบ้า)
+2026-11-27 11:23:34,881 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:35,024 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:35,255 [INFO] [PERSON] 09493: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:35,480 [INFO] [PERSON] 09493: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:35,660 [INFO] [PERSON] 09493: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:35,947 [INFO] [PERSON] 09493: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:36,140 [INFO] [PERSON] 09493: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:36,303 [INFO] [PERSON] 09493: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:36,517 [INFO] [PERSON] 09493: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:23:36,770 [INFO] [PERSON] 09493: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:23:37,020 [INFO] [PERSON] 09493: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:23:37,281 [INFO] [PERSON] 09493: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:23:37,471 [INFO] [PERSON] 09493: บันทึก 5500 แถวเข้า org_person
+2026-11-27 11:23:37,728 [INFO] [PERSON] 09493: บันทึก 6000 แถวเข้า org_person
+2026-11-27 11:23:37,883 [INFO] [PERSON] 09493: บันทึก 6500 แถวเข้า org_person
+2026-11-27 11:23:38,039 [INFO] [PERSON] 09493: บันทึก 7000 แถวเข้า org_person
+2026-11-27 11:23:38,189 [INFO] [PERSON] 09493: บันทึก 7500 แถวเข้า org_person
+2026-11-27 11:23:38,553 [INFO] [PERSON] 09493: บันทึก 7978 แถวเข้า org_person
+2026-11-27 11:23:38,554 [INFO] [PERSON] 09493: ดึงเข้า org_person สำเร็จ (7978 แถว)
+2026-11-27 11:23:38,589 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ลำไพล)
+2026-11-27 11:23:38,840 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:39,020 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:39,453 [INFO] [PERSON] 09494: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:39,890 [INFO] [PERSON] 09494: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:40,124 [INFO] [PERSON] 09494: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:40,353 [INFO] [PERSON] 09494: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:40,595 [INFO] [PERSON] 09494: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:40,988 [INFO] [PERSON] 09494: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:41,241 [INFO] [PERSON] 09494: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:23:41,473 [INFO] [PERSON] 09494: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:23:41,727 [INFO] [PERSON] 09494: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:23:41,964 [INFO] [PERSON] 09494: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:23:42,191 [INFO] [PERSON] 09494: บันทึก 5500 แถวเข้า org_person
+2026-11-27 11:23:42,462 [INFO] [PERSON] 09494: บันทึก 6000 แถวเข้า org_person
+2026-11-27 11:23:42,844 [INFO] [PERSON] 09494: บันทึก 6500 แถวเข้า org_person
+2026-11-27 11:23:43,223 [INFO] [PERSON] 09494: บันทึก 7000 แถวเข้า org_person
+2026-11-27 11:23:43,759 [INFO] [PERSON] 09494: บันทึก 7500 แถวเข้า org_person
+2026-11-27 11:23:44,062 [INFO] [PERSON] 09494: บันทึก 8000 แถวเข้า org_person
+2026-11-27 11:23:44,257 [INFO] [PERSON] 09494: บันทึก 8500 แถวเข้า org_person
+2026-11-27 11:23:44,532 [INFO] [PERSON] 09494: บันทึก 9000 แถวเข้า org_person
+2026-11-27 11:23:44,848 [INFO] [PERSON] 09494: บันทึก 9500 แถวเข้า org_person
+2026-11-27 11:23:45,090 [INFO] [PERSON] 09494: บันทึก 10000 แถวเข้า org_person
+2026-11-27 11:23:45,408 [INFO] [PERSON] 09494: บันทึก 10500 แถวเข้า org_person
+2026-11-27 11:23:45,769 [INFO] [PERSON] 09494: บันทึก 11000 แถวเข้า org_person
+2026-11-27 11:23:45,901 [INFO] [PERSON] 09494: บันทึก 11261 แถวเข้า org_person
+2026-11-27 11:23:45,902 [INFO] [PERSON] 09494: ดึงเข้า org_person สำเร็จ (11261 แถว)
+2026-11-27 11:23:45,940 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าไทร)
+2026-11-27 11:23:45,987 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:46,104 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:46,259 [INFO] [PERSON] 09495: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:46,419 [INFO] [PERSON] 09495: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:46,566 [INFO] [PERSON] 09495: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:46,753 [INFO] [PERSON] 09495: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:46,900 [INFO] [PERSON] 09495: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:47,062 [INFO] [PERSON] 09495: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:47,251 [INFO] [PERSON] 09495: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:23:47,427 [INFO] [PERSON] 09495: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:23:47,645 [INFO] [PERSON] 09495: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:23:47,834 [INFO] [PERSON] 09495: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:23:47,974 [INFO] [PERSON] 09495: บันทึก 5262 แถวเข้า org_person
+2026-11-27 11:23:47,978 [INFO] [PERSON] 09495: ดึงเข้า org_person สำเร็จ (5262 แถว)
+2026-11-27 11:23:47,987 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าม่วง)
+2026-11-27 11:23:48,241 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:48,367 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:48,594 [INFO] [PERSON] 09496: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:48,747 [INFO] [PERSON] 09496: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:48,878 [INFO] [PERSON] 09496: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:49,070 [INFO] [PERSON] 09496: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:49,219 [INFO] [PERSON] 09496: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:49,470 [INFO] [PERSON] 09496: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:49,697 [INFO] [PERSON] 09496: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:23:49,913 [INFO] [PERSON] 09496: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:23:50,102 [INFO] [PERSON] 09496: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:23:50,293 [INFO] [PERSON] 09496: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:23:50,352 [INFO] [PERSON] 09496: บันทึก 5232 แถวเข้า org_person
+2026-11-27 11:23:50,352 [INFO] [PERSON] 09496: ดึงเข้า org_person สำเร็จ (5232 แถว)
+2026-11-27 11:23:50,391 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.พรุชิง)
+2026-11-27 11:23:50,449 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:50,574 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:50,791 [INFO] [PERSON] 09497: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:50,907 [INFO] [PERSON] 09497: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:50,986 [INFO] [PERSON] 09497: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:51,159 [INFO] [PERSON] 09497: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:51,317 [INFO] [PERSON] 09497: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:51,397 [INFO] [PERSON] 09497: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:51,578 [INFO] [PERSON] 09497: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:23:51,666 [INFO] [PERSON] 09497: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:23:51,870 [INFO] [PERSON] 09497: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:23:52,012 [INFO] [PERSON] 09497: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:23:52,185 [INFO] [PERSON] 09497: บันทึก 5500 แถวเข้า org_person
+2026-11-27 11:23:52,353 [INFO] [PERSON] 09497: บันทึก 6000 แถวเข้า org_person
+2026-11-27 11:23:52,559 [INFO] [PERSON] 09497: บันทึก 6500 แถวเข้า org_person
+2026-11-27 11:23:52,639 [INFO] [PERSON] 09497: บันทึก 6961 แถวเข้า org_person
+2026-11-27 11:23:52,639 [INFO] [PERSON] 09497: ดึงเข้า org_person สำเร็จ (6961 แถว)
+2026-11-27 11:23:52,649 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.วังใหญ่)
+2026-11-27 11:23:52,886 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:53,020 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:53,329 [INFO] [PERSON] 09498: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:53,573 [INFO] [PERSON] 09498: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:53,827 [INFO] [PERSON] 09498: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:54,090 [INFO] [PERSON] 09498: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:54,358 [INFO] [PERSON] 09498: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:54,624 [INFO] [PERSON] 09498: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:54,873 [INFO] [PERSON] 09498: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:23:55,133 [INFO] [PERSON] 09498: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:23:55,418 [INFO] [PERSON] 09498: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:23:55,638 [INFO] [PERSON] 09498: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:23:55,882 [INFO] [PERSON] 09498: บันทึก 5500 แถวเข้า org_person
+2026-11-27 11:23:56,057 [INFO] [PERSON] 09498: บันทึก 6000 แถวเข้า org_person
+2026-11-27 11:23:56,405 [INFO] [PERSON] 09498: บันทึก 6500 แถวเข้า org_person
+2026-11-27 11:23:56,753 [INFO] [PERSON] 09498: บันทึก 7000 แถวเข้า org_person
+2026-11-27 11:23:57,117 [INFO] [PERSON] 09498: บันทึก 7500 แถวเข้า org_person
+2026-11-27 11:23:57,442 [INFO] [PERSON] 09498: บันทึก 8000 แถวเข้า org_person
+2026-11-27 11:23:57,933 [INFO] [PERSON] 09498: บันทึก 8500 แถวเข้า org_person
+2026-11-27 11:23:57,938 [INFO] [PERSON] 09498: บันทึก 8545 แถวเข้า org_person
+2026-11-27 11:23:57,938 [INFO] [PERSON] 09498: ดึงเข้า org_person สำเร็จ (8545 แถว)
+2026-11-27 11:23:57,976 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าแมงลัก)
+2026-11-27 11:23:58,213 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:58,304 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:58,502 [INFO] [PERSON] 09500: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:58,657 [INFO] [PERSON] 09500: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:23:58,751 [INFO] [PERSON] 09500: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:23:58,878 [INFO] [PERSON] 09500: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:23:59,041 [INFO] [PERSON] 09500: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:23:59,182 [INFO] [PERSON] 09500: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:23:59,194 [INFO] [PERSON] 09500: บันทึก 3125 แถวเข้า org_person
+2026-11-27 11:23:59,195 [INFO] [PERSON] 09500: ดึงเข้า org_person สำเร็จ (3125 แถว)
+2026-11-27 11:23:59,231 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ทุ่งโดน)
+2026-11-27 11:23:59,473 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:23:59,605 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:23:59,799 [INFO] [PERSON] 11915: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:23:59,978 [INFO] [PERSON] 11915: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:24:00,113 [INFO] [PERSON] 11915: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:24:00,259 [INFO] [PERSON] 11915: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:24:00,392 [INFO] [PERSON] 11915: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:24:00,551 [INFO] [PERSON] 11915: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:24:00,682 [INFO] [PERSON] 11915: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:24:00,828 [INFO] [PERSON] 11915: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:24:01,080 [INFO] [PERSON] 11915: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:24:01,091 [INFO] [PERSON] 11915: บันทึก 4600 แถวเข้า org_person
+2026-11-27 11:24:01,091 [INFO] [PERSON] 11915: ดึงเข้า org_person สำเร็จ (4600 แถว)
+2026-11-27 11:24:01,128 [INFO] [PERSON] อ่าน SQL จาก JHCIS (เวช 2)
+2026-11-27 11:24:01,359 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:24:01,519 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:24:01,714 [INFO] [PERSON] 15107: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:24:01,825 [INFO] [PERSON] 15107: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:24:01,962 [INFO] [PERSON] 15107: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:24:02,101 [INFO] [PERSON] 15107: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:24:02,250 [INFO] [PERSON] 15107: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:24:02,386 [INFO] [PERSON] 15107: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:24:02,518 [INFO] [PERSON] 15107: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:24:02,640 [INFO] [PERSON] 15107: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:24:02,817 [INFO] [PERSON] 15107: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:24:02,948 [INFO] [PERSON] 15107: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:24:03,392 [INFO] [PERSON] 15107: บันทึก 5500 แถวเข้า org_person
+2026-11-27 11:24:03,546 [INFO] [PERSON] 15107: บันทึก 5595 แถวเข้า org_person
+2026-11-27 11:24:03,547 [INFO] [PERSON] 15107: ดึงเข้า org_person สำเร็จ (5595 แถว)
+2026-11-27 11:24:03,586 [INFO] [PERSON] อ่าน SQL จาก JHCIS (เวช 1)
+2026-11-27 11:24:03,903 [INFO] [PERSON] jhcis_extract_sql มี WHERE อยู่แล้ว → ดึงตาม SQL เดิม (ไม่ได้เพิ่ม Incremental filter)
+2026-11-27 11:24:04,016 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:24:04,258 [INFO] [PERSON] 15109: บันทึก 500 แถวเข้า org_person
+2026-11-27 11:24:04,441 [INFO] [PERSON] 15109: บันทึก 1000 แถวเข้า org_person
+2026-11-27 11:24:04,615 [INFO] [PERSON] 15109: บันทึก 1500 แถวเข้า org_person
+2026-11-27 11:24:05,324 [INFO] [PERSON] 15109: บันทึก 2000 แถวเข้า org_person
+2026-11-27 11:24:05,686 [INFO] [PERSON] 15109: บันทึก 2500 แถวเข้า org_person
+2026-11-27 11:24:05,981 [INFO] [PERSON] 15109: บันทึก 3000 แถวเข้า org_person
+2026-11-27 11:24:06,178 [INFO] [PERSON] 15109: บันทึก 3500 แถวเข้า org_person
+2026-11-27 11:24:06,532 [INFO] [PERSON] 15109: บันทึก 4000 แถวเข้า org_person
+2026-11-27 11:24:07,002 [INFO] [PERSON] 15109: บันทึก 4500 แถวเข้า org_person
+2026-11-27 11:24:07,206 [INFO] [PERSON] 15109: บันทึก 5000 แถวเข้า org_person
+2026-11-27 11:24:07,425 [INFO] [PERSON] 15109: บันทึก 5500 แถวเข้า org_person
+2026-11-27 11:24:07,908 [INFO] [PERSON] 15109: บันทึก 6000 แถวเข้า org_person
+2026-11-27 11:24:08,467 [INFO] [PERSON] 15109: บันทึก 6500 แถวเข้า org_person
+2026-11-27 11:24:08,641 [INFO] [PERSON] 15109: บันทึก 7000 แถวเข้า org_person
+2026-11-27 11:24:08,842 [INFO] [PERSON] 15109: บันทึก 7500 แถวเข้า org_person
+2026-11-27 11:24:09,019 [INFO] [PERSON] 15109: บันทึก 8000 แถวเข้า org_person
+2026-11-27 11:24:09,252 [INFO] [PERSON] 15109: บันทึก 8486 แถวเข้า org_person
+2026-11-27 11:24:09,252 [INFO] [PERSON] 15109: ดึงเข้า org_person สำเร็จ (8486 แถว)
+2026-11-27 11:25:33,553 [INFO] [Sync Options] บันทึก: โหมด Incremental | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-11-27 11:29:30,035 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-27 11:55:18,593 [INFO] package: mysql.connector.plugins
+2026-11-27 11:55:18,593 [INFO] plugin_name: caching_sha2_password
+2026-11-27 11:55:18,593 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-27 11:55:39,946 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 11:55:43,767 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-11-27 11:56:38,901 [INFO] package: mysql.connector.plugins
+2026-11-27 11:56:38,901 [INFO] plugin_name: mysql_native_password
+2026-11-27 11:56:38,903 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-11-27 11:56:57,874 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-11-27 11:56:59,503 [INFO] [PERSON] โหมด Incremental: ดึงเฉพาะ d_update ย้อนหลัง 3 วัน
+2026-11-27 11:56:59,534 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:56:59,541 [INFO] [PERSON] 09491: บันทึก 2 แถวเข้า org_person
+2026-11-27 11:56:59,541 [INFO] [PERSON] 09491: ดึงเข้า org_person สำเร็จ (2 แถว)
+2026-11-27 11:57:06,556 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-11-27 11:57:06,606 [INFO] [PERSON] โหมด: Incremental | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 2 รายการ
+2026-11-27 11:57:06,607 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 2 แถว)
+2026-11-27 11:57:06,769 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-11-27 11:57:06,827 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-11-27 11:57:06,863 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2/2)
+2026-11-27 11:57:06,865 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-11-27 11:57:06,923 [INFO] [PERSON] Step 4: merge สำเร็จ (2 แถว)
+2026-11-27 11:58:52,968 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-11-27 11:58:54,593 [INFO] [PERSON] โหมด Incremental: ดึงเฉพาะ d_update ย้อนหลัง 1 วัน
+2026-11-27 11:58:54,623 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 11:58:54,627 [INFO] [PERSON] 09491: บันทึก 2 แถวเข้า org_person
+2026-11-27 11:58:54,628 [INFO] [PERSON] 09491: ดึงเข้า org_person สำเร็จ (2 แถว)
+2026-11-27 11:59:02,120 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-11-27 11:59:02,392 [INFO] [PERSON] โหมด: Incremental | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 2 รายการ
+2026-11-27 11:59:02,394 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 2 แถว)
+2026-11-27 11:59:02,555 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-11-27 11:59:02,616 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-11-27 11:59:02,652 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2/2)
+2026-11-27 11:59:02,653 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-11-27 11:59:02,711 [INFO] [PERSON] Step 4: merge สำเร็จ (2 แถว)
+2026-11-27 12:01:18,015 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 12:01:23,900 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-11-27 12:02:23,722 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-27 12:25:56,634 [INFO] package: mysql.connector.plugins
+2026-11-27 12:25:56,635 [INFO] plugin_name: caching_sha2_password
+2026-11-27 12:25:56,635 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-27 12:26:27,039 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 12:26:33,260 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 12:26:33,313 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-11-27 12:26:33,326 [INFO] package: mysql.connector.plugins
+2026-11-27 12:26:33,328 [INFO] plugin_name: mysql_native_password
+2026-11-27 12:26:33,330 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-11-27 12:26:33,493 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:26:33,699 [INFO] [PERSON] 09491: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:26:33,767 [INFO] [PERSON] 09491: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:26:34,221 [INFO] [PERSON] 09491: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:26:34,578 [INFO] [PERSON] 09491: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:26:34,823 [INFO] [PERSON] 09491: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:26:34,973 [INFO] [PERSON] 09491: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:26:35,065 [INFO] [PERSON] 09491: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:26:35,132 [INFO] [PERSON] 09491: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:26:35,260 [INFO] [PERSON] 09491: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:26:35,376 [INFO] [PERSON] 09491: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:26:35,590 [INFO] [PERSON] 09491: บันทึก 5500 แถวเข้า org_person
+2026-11-27 12:26:35,664 [INFO] [PERSON] 09491: บันทึก 5805 แถวเข้า org_person
+2026-11-27 12:26:35,666 [INFO] [PERSON] 09491: ดึงเข้า org_person สำเร็จ (5805 แถว)
+2026-11-27 12:26:35,675 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.สะกอม)
+2026-11-27 12:26:36,031 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:26:36,277 [INFO] [PERSON] 09499: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:26:36,348 [INFO] [PERSON] 09499: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:26:36,485 [INFO] [PERSON] 09499: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:26:36,654 [INFO] [PERSON] 09499: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:26:36,780 [INFO] [PERSON] 09499: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:26:36,922 [INFO] [PERSON] 09499: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:26:37,036 [INFO] [PERSON] 09499: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:26:37,175 [INFO] [PERSON] 09499: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:26:37,616 [INFO] [PERSON] 09499: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:26:37,680 [INFO] [PERSON] 09499: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:26:37,774 [INFO] [PERSON] 09499: บันทึก 5500 แถวเข้า org_person
+2026-11-27 12:26:37,886 [INFO] [PERSON] 09499: บันทึก 5997 แถวเข้า org_person
+2026-11-27 12:26:37,888 [INFO] [PERSON] 09499: ดึงเข้า org_person สำเร็จ (5997 แถว)
+2026-11-27 12:26:37,929 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตาแปด)
+2026-11-27 12:26:38,036 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:26:38,170 [INFO] [PERSON] 09492: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:26:38,263 [INFO] [PERSON] 09492: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:26:38,372 [INFO] [PERSON] 09492: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:26:38,443 [INFO] [PERSON] 09492: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:26:38,513 [INFO] [PERSON] 09492: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:26:38,622 [INFO] [PERSON] 09492: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:26:38,742 [INFO] [PERSON] 09492: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:26:38,904 [INFO] [PERSON] 09492: บันทึก 3993 แถวเข้า org_person
+2026-11-27 12:26:38,907 [INFO] [PERSON] 09492: ดึงเข้า org_person สำเร็จ (3993 แถว)
+2026-11-27 12:26:38,916 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.เกาะสะบ้า)
+2026-11-27 12:26:39,291 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:26:39,539 [INFO] [PERSON] 09493: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:26:39,783 [INFO] [PERSON] 09493: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:26:39,958 [INFO] [PERSON] 09493: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:26:40,217 [INFO] [PERSON] 09493: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:26:40,413 [INFO] [PERSON] 09493: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:26:40,574 [INFO] [PERSON] 09493: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:26:40,801 [INFO] [PERSON] 09493: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:26:41,043 [INFO] [PERSON] 09493: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:26:41,332 [INFO] [PERSON] 09493: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:26:41,542 [INFO] [PERSON] 09493: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:26:41,746 [INFO] [PERSON] 09493: บันทึก 5500 แถวเข้า org_person
+2026-11-27 12:26:41,999 [INFO] [PERSON] 09493: บันทึก 6000 แถวเข้า org_person
+2026-11-27 12:26:42,181 [INFO] [PERSON] 09493: บันทึก 6500 แถวเข้า org_person
+2026-11-27 12:26:42,307 [INFO] [PERSON] 09493: บันทึก 7000 แถวเข้า org_person
+2026-11-27 12:26:42,479 [INFO] [PERSON] 09493: บันทึก 7500 แถวเข้า org_person
+2026-11-27 12:26:42,828 [INFO] [PERSON] 09493: บันทึก 7978 แถวเข้า org_person
+2026-11-27 12:26:42,828 [INFO] [PERSON] 09493: ดึงเข้า org_person สำเร็จ (7978 แถว)
+2026-11-27 12:26:42,866 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ลำไพล)
+2026-11-27 12:26:43,314 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:26:43,727 [INFO] [PERSON] 09494: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:26:44,177 [INFO] [PERSON] 09494: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:26:44,448 [INFO] [PERSON] 09494: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:26:44,657 [INFO] [PERSON] 09494: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:26:44,897 [INFO] [PERSON] 09494: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:26:45,281 [INFO] [PERSON] 09494: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:26:45,546 [INFO] [PERSON] 09494: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:26:45,797 [INFO] [PERSON] 09494: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:26:46,025 [INFO] [PERSON] 09494: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:26:46,291 [INFO] [PERSON] 09494: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:26:46,526 [INFO] [PERSON] 09494: บันทึก 5500 แถวเข้า org_person
+2026-11-27 12:26:46,786 [INFO] [PERSON] 09494: บันทึก 6000 แถวเข้า org_person
+2026-11-27 12:26:47,181 [INFO] [PERSON] 09494: บันทึก 6500 แถวเข้า org_person
+2026-11-27 12:26:47,544 [INFO] [PERSON] 09494: บันทึก 7000 แถวเข้า org_person
+2026-11-27 12:26:48,093 [INFO] [PERSON] 09494: บันทึก 7500 แถวเข้า org_person
+2026-11-27 12:26:48,360 [INFO] [PERSON] 09494: บันทึก 8000 แถวเข้า org_person
+2026-11-27 12:26:48,598 [INFO] [PERSON] 09494: บันทึก 8500 แถวเข้า org_person
+2026-11-27 12:26:48,846 [INFO] [PERSON] 09494: บันทึก 9000 แถวเข้า org_person
+2026-11-27 12:26:49,191 [INFO] [PERSON] 09494: บันทึก 9500 แถวเข้า org_person
+2026-11-27 12:26:49,442 [INFO] [PERSON] 09494: บันทึก 10000 แถวเข้า org_person
+2026-11-27 12:26:49,754 [INFO] [PERSON] 09494: บันทึก 10500 แถวเข้า org_person
+2026-11-27 12:26:50,425 [INFO] [PERSON] 09494: บันทึก 11000 แถวเข้า org_person
+2026-11-27 12:26:50,462 [INFO] [PERSON] 09494: บันทึก 11261 แถวเข้า org_person
+2026-11-27 12:26:50,463 [INFO] [PERSON] 09494: ดึงเข้า org_person สำเร็จ (11261 แถว)
+2026-11-27 12:26:50,501 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าไทร)
+2026-11-27 12:26:50,720 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:26:50,868 [INFO] [PERSON] 09495: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:26:51,024 [INFO] [PERSON] 09495: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:26:51,161 [INFO] [PERSON] 09495: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:26:51,362 [INFO] [PERSON] 09495: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:26:51,506 [INFO] [PERSON] 09495: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:26:51,671 [INFO] [PERSON] 09495: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:26:51,854 [INFO] [PERSON] 09495: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:26:52,037 [INFO] [PERSON] 09495: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:26:52,207 [INFO] [PERSON] 09495: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:26:52,785 [INFO] [PERSON] 09495: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:26:52,824 [INFO] [PERSON] 09495: บันทึก 5262 แถวเข้า org_person
+2026-11-27 12:26:52,825 [INFO] [PERSON] 09495: ดึงเข้า org_person สำเร็จ (5262 แถว)
+2026-11-27 12:26:52,837 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าม่วง)
+2026-11-27 12:26:53,209 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:26:53,436 [INFO] [PERSON] 09496: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:26:53,649 [INFO] [PERSON] 09496: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:26:53,750 [INFO] [PERSON] 09496: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:26:53,919 [INFO] [PERSON] 09496: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:26:54,094 [INFO] [PERSON] 09496: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:26:54,339 [INFO] [PERSON] 09496: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:26:54,565 [INFO] [PERSON] 09496: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:26:54,750 [INFO] [PERSON] 09496: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:26:54,959 [INFO] [PERSON] 09496: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:26:55,145 [INFO] [PERSON] 09496: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:26:55,223 [INFO] [PERSON] 09496: บันทึก 5232 แถวเข้า org_person
+2026-11-27 12:26:55,224 [INFO] [PERSON] 09496: ดึงเข้า org_person สำเร็จ (5232 แถว)
+2026-11-27 12:26:55,261 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.พรุชิง)
+2026-11-27 12:26:55,463 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:26:55,607 [INFO] [PERSON] 09497: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:26:55,712 [INFO] [PERSON] 09497: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:26:55,910 [INFO] [PERSON] 09497: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:26:56,096 [INFO] [PERSON] 09497: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:26:56,255 [INFO] [PERSON] 09497: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:26:56,425 [INFO] [PERSON] 09497: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:26:56,516 [INFO] [PERSON] 09497: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:26:56,618 [INFO] [PERSON] 09497: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:26:56,746 [INFO] [PERSON] 09497: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:26:56,866 [INFO] [PERSON] 09497: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:26:57,076 [INFO] [PERSON] 09497: บันทึก 5500 แถวเข้า org_person
+2026-11-27 12:26:57,248 [INFO] [PERSON] 09497: บันทึก 6000 แถวเข้า org_person
+2026-11-27 12:26:57,428 [INFO] [PERSON] 09497: บันทึก 6500 แถวเข้า org_person
+2026-11-27 12:26:57,624 [INFO] [PERSON] 09497: บันทึก 6961 แถวเข้า org_person
+2026-11-27 12:26:57,625 [INFO] [PERSON] 09497: ดึงเข้า org_person สำเร็จ (6961 แถว)
+2026-11-27 12:26:57,634 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.วังใหญ่)
+2026-11-27 12:26:58,002 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:26:58,320 [INFO] [PERSON] 09498: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:26:58,548 [INFO] [PERSON] 09498: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:26:58,819 [INFO] [PERSON] 09498: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:26:59,058 [INFO] [PERSON] 09498: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:26:59,347 [INFO] [PERSON] 09498: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:26:59,610 [INFO] [PERSON] 09498: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:26:59,856 [INFO] [PERSON] 09498: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:27:00,089 [INFO] [PERSON] 09498: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:27:00,384 [INFO] [PERSON] 09498: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:27:00,613 [INFO] [PERSON] 09498: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:27:00,857 [INFO] [PERSON] 09498: บันทึก 5500 แถวเข้า org_person
+2026-11-27 12:27:01,038 [INFO] [PERSON] 09498: บันทึก 6000 แถวเข้า org_person
+2026-11-27 12:27:01,352 [INFO] [PERSON] 09498: บันทึก 6500 แถวเข้า org_person
+2026-11-27 12:27:01,717 [INFO] [PERSON] 09498: บันทึก 7000 แถวเข้า org_person
+2026-11-27 12:27:02,103 [INFO] [PERSON] 09498: บันทึก 7500 แถวเข้า org_person
+2026-11-27 12:27:02,411 [INFO] [PERSON] 09498: บันทึก 8000 แถวเข้า org_person
+2026-11-27 12:27:02,912 [INFO] [PERSON] 09498: บันทึก 8500 แถวเข้า org_person
+2026-11-27 12:27:02,918 [INFO] [PERSON] 09498: บันทึก 8545 แถวเข้า org_person
+2026-11-27 12:27:02,920 [INFO] [PERSON] 09498: ดึงเข้า org_person สำเร็จ (8545 แถว)
+2026-11-27 12:27:02,962 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าแมงลัก)
+2026-11-27 12:27:03,292 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:27:03,540 [INFO] [PERSON] 09500: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:27:03,671 [INFO] [PERSON] 09500: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:27:03,772 [INFO] [PERSON] 09500: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:27:03,911 [INFO] [PERSON] 09500: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:27:04,036 [INFO] [PERSON] 09500: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:27:04,174 [INFO] [PERSON] 09500: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:27:04,197 [INFO] [PERSON] 09500: บันทึก 3125 แถวเข้า org_person
+2026-11-27 12:27:04,200 [INFO] [PERSON] 09500: ดึงเข้า org_person สำเร็จ (3125 แถว)
+2026-11-27 12:27:04,236 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ทุ่งโดน)
+2026-11-27 12:27:04,595 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:27:04,809 [INFO] [PERSON] 11915: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:27:04,983 [INFO] [PERSON] 11915: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:27:05,129 [INFO] [PERSON] 11915: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:27:05,264 [INFO] [PERSON] 11915: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:27:05,457 [INFO] [PERSON] 11915: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:27:05,553 [INFO] [PERSON] 11915: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:27:05,710 [INFO] [PERSON] 11915: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:27:05,883 [INFO] [PERSON] 11915: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:27:06,129 [INFO] [PERSON] 11915: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:27:06,140 [INFO] [PERSON] 11915: บันทึก 4600 แถวเข้า org_person
+2026-11-27 12:27:06,141 [INFO] [PERSON] 11915: ดึงเข้า org_person สำเร็จ (4600 แถว)
+2026-11-27 12:27:06,180 [INFO] [PERSON] อ่าน SQL จาก JHCIS (เวช 2)
+2026-11-27 12:27:06,656 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:27:06,881 [INFO] [PERSON] 15107: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:27:07,042 [INFO] [PERSON] 15107: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:27:07,221 [INFO] [PERSON] 15107: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:27:07,352 [INFO] [PERSON] 15107: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:27:07,526 [INFO] [PERSON] 15107: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:27:07,739 [INFO] [PERSON] 15107: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:27:07,911 [INFO] [PERSON] 15107: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:27:08,101 [INFO] [PERSON] 15107: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:27:08,259 [INFO] [PERSON] 15107: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:27:08,445 [INFO] [PERSON] 15107: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:27:08,888 [INFO] [PERSON] 15107: บันทึก 5500 แถวเข้า org_person
+2026-11-27 12:27:09,040 [INFO] [PERSON] 15107: บันทึก 5595 แถวเข้า org_person
+2026-11-27 12:27:09,040 [INFO] [PERSON] 15107: ดึงเข้า org_person สำเร็จ (5595 แถว)
+2026-11-27 12:27:09,088 [INFO] [PERSON] อ่าน SQL จาก JHCIS (เวช 1)
+2026-11-27 12:27:09,554 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 12:27:09,780 [INFO] [PERSON] 15109: บันทึก 500 แถวเข้า org_person
+2026-11-27 12:27:09,950 [INFO] [PERSON] 15109: บันทึก 1000 แถวเข้า org_person
+2026-11-27 12:27:10,104 [INFO] [PERSON] 15109: บันทึก 1500 แถวเข้า org_person
+2026-11-27 12:27:10,865 [INFO] [PERSON] 15109: บันทึก 2000 แถวเข้า org_person
+2026-11-27 12:27:11,173 [INFO] [PERSON] 15109: บันทึก 2500 แถวเข้า org_person
+2026-11-27 12:27:11,504 [INFO] [PERSON] 15109: บันทึก 3000 แถวเข้า org_person
+2026-11-27 12:27:11,690 [INFO] [PERSON] 15109: บันทึก 3500 แถวเข้า org_person
+2026-11-27 12:27:12,032 [INFO] [PERSON] 15109: บันทึก 4000 แถวเข้า org_person
+2026-11-27 12:27:12,496 [INFO] [PERSON] 15109: บันทึก 4500 แถวเข้า org_person
+2026-11-27 12:27:12,709 [INFO] [PERSON] 15109: บันทึก 5000 แถวเข้า org_person
+2026-11-27 12:27:12,951 [INFO] [PERSON] 15109: บันทึก 5500 แถวเข้า org_person
+2026-11-27 12:27:13,420 [INFO] [PERSON] 15109: บันทึก 6000 แถวเข้า org_person
+2026-11-27 12:27:14,002 [INFO] [PERSON] 15109: บันทึก 6500 แถวเข้า org_person
+2026-11-27 12:27:14,171 [INFO] [PERSON] 15109: บันทึก 7000 แถวเข้า org_person
+2026-11-27 12:27:14,337 [INFO] [PERSON] 15109: บันทึก 7500 แถวเข้า org_person
+2026-11-27 12:27:14,509 [INFO] [PERSON] 15109: บันทึก 8000 แถวเข้า org_person
+2026-11-27 12:27:14,778 [INFO] [PERSON] 15109: บันทึก 8488 แถวเข้า org_person
+2026-11-27 12:27:14,782 [INFO] [PERSON] 15109: ดึงเข้า org_person สำเร็จ (8488 แถว)
+2026-11-27 12:27:18,925 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 12:27:18,977 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-11-27 12:27:19,063 [INFO] [PERSON] โหมด: Full | ขอบเขต: ทั้งหมด -> พบข้อมูลต้องส่ง 82894 รายการ
+2026-11-27 12:27:19,076 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 82894 แถว)
+2026-11-27 12:27:19,507 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-11-27 12:27:19,628 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-11-27 12:27:19,855 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/82894)
+2026-11-27 12:27:20,230 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1000/82894)
+2026-11-27 12:27:20,373 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1500/82894)
+2026-11-27 12:27:20,533 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2000/82894)
+2026-11-27 12:27:20,670 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2500/82894)
+2026-11-27 12:27:20,807 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3000/82894)
+2026-11-27 12:27:20,954 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3500/82894)
+2026-11-27 12:27:21,081 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4000/82894)
+2026-11-27 12:27:21,219 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4500/82894)
+2026-11-27 12:27:22,572 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5000/82894)
+2026-11-27 12:27:22,719 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5500/82894)
+2026-11-27 12:27:22,857 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6000/82894)
+2026-11-27 12:27:22,992 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6500/82894)
+2026-11-27 12:27:23,129 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7000/82894)
+2026-11-27 12:27:23,273 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7500/82894)
+2026-11-27 12:27:23,393 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8000/82894)
+2026-11-27 12:27:23,487 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8500/82894)
+2026-11-27 12:27:23,598 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9000/82894)
+2026-11-27 12:27:23,691 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9500/82894)
+2026-11-27 12:27:23,792 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10000/82894)
+2026-11-27 12:27:23,908 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10500/82894)
+2026-11-27 12:27:24,006 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11000/82894)
+2026-11-27 12:27:24,136 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11500/82894)
+2026-11-27 12:27:24,250 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12000/82894)
+2026-11-27 12:27:24,357 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12500/82894)
+2026-11-27 12:27:24,450 [INFO] [PERSON] Step 3: ส่งเข้า store_person (13000/82894)
+2026-11-27 12:27:24,565 [INFO] [PERSON] Step 3: ส่งเข้า store_person (13500/82894)
+2026-11-27 12:27:24,667 [INFO] [PERSON] Step 3: ส่งเข้า store_person (14000/82894)
+2026-11-27 12:27:24,777 [INFO] [PERSON] Step 3: ส่งเข้า store_person (14500/82894)
+2026-11-27 12:27:24,884 [INFO] [PERSON] Step 3: ส่งเข้า store_person (15000/82894)
+2026-11-27 12:27:24,998 [INFO] [PERSON] Step 3: ส่งเข้า store_person (15500/82894)
+2026-11-27 12:27:25,094 [INFO] [PERSON] Step 3: ส่งเข้า store_person (16000/82894)
+2026-11-27 12:27:25,191 [INFO] [PERSON] Step 3: ส่งเข้า store_person (16500/82894)
+2026-11-27 12:27:25,292 [INFO] [PERSON] Step 3: ส่งเข้า store_person (17000/82894)
+2026-11-27 12:27:25,410 [INFO] [PERSON] Step 3: ส่งเข้า store_person (17500/82894)
+2026-11-27 12:27:25,525 [INFO] [PERSON] Step 3: ส่งเข้า store_person (18000/82894)
+2026-11-27 12:27:25,681 [INFO] [PERSON] Step 3: ส่งเข้า store_person (18500/82894)
+2026-11-27 12:27:25,805 [INFO] [PERSON] Step 3: ส่งเข้า store_person (19000/82894)
+2026-11-27 12:27:25,924 [INFO] [PERSON] Step 3: ส่งเข้า store_person (19500/82894)
+2026-11-27 12:27:26,053 [INFO] [PERSON] Step 3: ส่งเข้า store_person (20000/82894)
+2026-11-27 12:27:26,157 [INFO] [PERSON] Step 3: ส่งเข้า store_person (20500/82894)
+2026-11-27 12:27:26,264 [INFO] [PERSON] Step 3: ส่งเข้า store_person (21000/82894)
+2026-11-27 12:27:26,363 [INFO] [PERSON] Step 3: ส่งเข้า store_person (21500/82894)
+2026-11-27 12:27:26,475 [INFO] [PERSON] Step 3: ส่งเข้า store_person (22000/82894)
+2026-11-27 12:27:26,577 [INFO] [PERSON] Step 3: ส่งเข้า store_person (22500/82894)
+2026-11-27 12:27:26,674 [INFO] [PERSON] Step 3: ส่งเข้า store_person (23000/82894)
+2026-11-27 12:27:26,776 [INFO] [PERSON] Step 3: ส่งเข้า store_person (23500/82894)
+2026-11-27 12:27:26,885 [INFO] [PERSON] Step 3: ส่งเข้า store_person (24000/82894)
+2026-11-27 12:27:26,990 [INFO] [PERSON] Step 3: ส่งเข้า store_person (24500/82894)
+2026-11-27 12:27:27,089 [INFO] [PERSON] Step 3: ส่งเข้า store_person (25000/82894)
+2026-11-27 12:27:27,186 [INFO] [PERSON] Step 3: ส่งเข้า store_person (25500/82894)
+2026-11-27 12:27:27,275 [INFO] [PERSON] Step 3: ส่งเข้า store_person (26000/82894)
+2026-11-27 12:27:27,382 [INFO] [PERSON] Step 3: ส่งเข้า store_person (26500/82894)
+2026-11-27 12:27:27,489 [INFO] [PERSON] Step 3: ส่งเข้า store_person (27000/82894)
+2026-11-27 12:27:27,593 [INFO] [PERSON] Step 3: ส่งเข้า store_person (27500/82894)
+2026-11-27 12:27:27,686 [INFO] [PERSON] Step 3: ส่งเข้า store_person (28000/82894)
+2026-11-27 12:27:27,857 [INFO] [PERSON] Step 3: ส่งเข้า store_person (28500/82894)
+2026-11-27 12:27:28,001 [INFO] [PERSON] Step 3: ส่งเข้า store_person (29000/82894)
+2026-11-27 12:27:28,133 [INFO] [PERSON] Step 3: ส่งเข้า store_person (29500/82894)
+2026-11-27 12:27:28,225 [INFO] [PERSON] Step 3: ส่งเข้า store_person (30000/82894)
+2026-11-27 12:27:28,332 [INFO] [PERSON] Step 3: ส่งเข้า store_person (30500/82894)
+2026-11-27 12:27:28,468 [INFO] [PERSON] Step 3: ส่งเข้า store_person (31000/82894)
+2026-11-27 12:27:28,754 [INFO] [PERSON] Step 3: ส่งเข้า store_person (31500/82894)
+2026-11-27 12:27:28,928 [INFO] [PERSON] Step 3: ส่งเข้า store_person (32000/82894)
+2026-11-27 12:27:29,138 [INFO] [PERSON] Step 3: ส่งเข้า store_person (32500/82894)
+2026-11-27 12:27:29,231 [INFO] [PERSON] Step 3: ส่งเข้า store_person (33000/82894)
+2026-11-27 12:27:29,355 [INFO] [PERSON] Step 3: ส่งเข้า store_person (33500/82894)
+2026-11-27 12:27:29,444 [INFO] [PERSON] Step 3: ส่งเข้า store_person (34000/82894)
+2026-11-27 12:27:29,555 [INFO] [PERSON] Step 3: ส่งเข้า store_person (34500/82894)
+2026-11-27 12:27:29,661 [INFO] [PERSON] Step 3: ส่งเข้า store_person (35000/82894)
+2026-11-27 12:27:29,758 [INFO] [PERSON] Step 3: ส่งเข้า store_person (35500/82894)
+2026-11-27 12:27:29,873 [INFO] [PERSON] Step 3: ส่งเข้า store_person (36000/82894)
+2026-11-27 12:27:29,979 [INFO] [PERSON] Step 3: ส่งเข้า store_person (36500/82894)
+2026-11-27 12:27:30,073 [INFO] [PERSON] Step 3: ส่งเข้า store_person (37000/82894)
+2026-11-27 12:27:30,177 [INFO] [PERSON] Step 3: ส่งเข้า store_person (37500/82894)
+2026-11-27 12:27:30,304 [INFO] [PERSON] Step 3: ส่งเข้า store_person (38000/82894)
+2026-11-27 12:27:30,409 [INFO] [PERSON] Step 3: ส่งเข้า store_person (38500/82894)
+2026-11-27 12:27:30,517 [INFO] [PERSON] Step 3: ส่งเข้า store_person (39000/82894)
+2026-11-27 12:27:30,631 [INFO] [PERSON] Step 3: ส่งเข้า store_person (39500/82894)
+2026-11-27 12:27:30,733 [INFO] [PERSON] Step 3: ส่งเข้า store_person (40000/82894)
+2026-11-27 12:27:30,855 [INFO] [PERSON] Step 3: ส่งเข้า store_person (40500/82894)
+2026-11-27 12:27:30,950 [INFO] [PERSON] Step 3: ส่งเข้า store_person (41000/82894)
+2026-11-27 12:27:31,042 [INFO] [PERSON] Step 3: ส่งเข้า store_person (41500/82894)
+2026-11-27 12:27:31,163 [INFO] [PERSON] Step 3: ส่งเข้า store_person (42000/82894)
+2026-11-27 12:27:31,269 [INFO] [PERSON] Step 3: ส่งเข้า store_person (42500/82894)
+2026-11-27 12:27:31,383 [INFO] [PERSON] Step 3: ส่งเข้า store_person (43000/82894)
+2026-11-27 12:27:31,486 [INFO] [PERSON] Step 3: ส่งเข้า store_person (43500/82894)
+2026-11-27 12:27:31,577 [INFO] [PERSON] Step 3: ส่งเข้า store_person (44000/82894)
+2026-11-27 12:27:31,675 [INFO] [PERSON] Step 3: ส่งเข้า store_person (44500/82894)
+2026-11-27 12:27:31,789 [INFO] [PERSON] Step 3: ส่งเข้า store_person (45000/82894)
+2026-11-27 12:27:31,916 [INFO] [PERSON] Step 3: ส่งเข้า store_person (45500/82894)
+2026-11-27 12:27:32,047 [INFO] [PERSON] Step 3: ส่งเข้า store_person (46000/82894)
+2026-11-27 12:27:32,157 [INFO] [PERSON] Step 3: ส่งเข้า store_person (46500/82894)
+2026-11-27 12:27:32,270 [INFO] [PERSON] Step 3: ส่งเข้า store_person (47000/82894)
+2026-11-27 12:27:32,384 [INFO] [PERSON] Step 3: ส่งเข้า store_person (47500/82894)
+2026-11-27 12:27:32,499 [INFO] [PERSON] Step 3: ส่งเข้า store_person (48000/82894)
+2026-11-27 12:27:32,603 [INFO] [PERSON] Step 3: ส่งเข้า store_person (48500/82894)
+2026-11-27 12:27:32,701 [INFO] [PERSON] Step 3: ส่งเข้า store_person (49000/82894)
+2026-11-27 12:27:32,826 [INFO] [PERSON] Step 3: ส่งเข้า store_person (49500/82894)
+2026-11-27 12:27:32,925 [INFO] [PERSON] Step 3: ส่งเข้า store_person (50000/82894)
+2026-11-27 12:27:33,028 [INFO] [PERSON] Step 3: ส่งเข้า store_person (50500/82894)
+2026-11-27 12:27:33,138 [INFO] [PERSON] Step 3: ส่งเข้า store_person (51000/82894)
+2026-11-27 12:27:33,239 [INFO] [PERSON] Step 3: ส่งเข้า store_person (51500/82894)
+2026-11-27 12:27:33,352 [INFO] [PERSON] Step 3: ส่งเข้า store_person (52000/82894)
+2026-11-27 12:27:33,450 [INFO] [PERSON] Step 3: ส่งเข้า store_person (52500/82894)
+2026-11-27 12:27:33,554 [INFO] [PERSON] Step 3: ส่งเข้า store_person (53000/82894)
+2026-11-27 12:27:33,680 [INFO] [PERSON] Step 3: ส่งเข้า store_person (53500/82894)
+2026-11-27 12:27:33,800 [INFO] [PERSON] Step 3: ส่งเข้า store_person (54000/82894)
+2026-11-27 12:27:33,907 [INFO] [PERSON] Step 3: ส่งเข้า store_person (54500/82894)
+2026-11-27 12:27:34,017 [INFO] [PERSON] Step 3: ส่งเข้า store_person (55000/82894)
+2026-11-27 12:27:34,113 [INFO] [PERSON] Step 3: ส่งเข้า store_person (55500/82894)
+2026-11-27 12:27:34,230 [INFO] [PERSON] Step 3: ส่งเข้า store_person (56000/82894)
+2026-11-27 12:27:34,340 [INFO] [PERSON] Step 3: ส่งเข้า store_person (56500/82894)
+2026-11-27 12:27:34,447 [INFO] [PERSON] Step 3: ส่งเข้า store_person (57000/82894)
+2026-11-27 12:27:34,554 [INFO] [PERSON] Step 3: ส่งเข้า store_person (57500/82894)
+2026-11-27 12:27:34,658 [INFO] [PERSON] Step 3: ส่งเข้า store_person (58000/82894)
+2026-11-27 12:27:34,768 [INFO] [PERSON] Step 3: ส่งเข้า store_person (58500/82894)
+2026-11-27 12:27:34,866 [INFO] [PERSON] Step 3: ส่งเข้า store_person (59000/82894)
+2026-11-27 12:27:34,955 [INFO] [PERSON] Step 3: ส่งเข้า store_person (59500/82894)
+2026-11-27 12:27:35,049 [INFO] [PERSON] Step 3: ส่งเข้า store_person (60000/82894)
+2026-11-27 12:27:35,163 [INFO] [PERSON] Step 3: ส่งเข้า store_person (60500/82894)
+2026-11-27 12:27:35,273 [INFO] [PERSON] Step 3: ส่งเข้า store_person (61000/82894)
+2026-11-27 12:27:35,381 [INFO] [PERSON] Step 3: ส่งเข้า store_person (61500/82894)
+2026-11-27 12:27:35,510 [INFO] [PERSON] Step 3: ส่งเข้า store_person (62000/82894)
+2026-11-27 12:27:35,630 [INFO] [PERSON] Step 3: ส่งเข้า store_person (62500/82894)
+2026-11-27 12:27:35,762 [INFO] [PERSON] Step 3: ส่งเข้า store_person (63000/82894)
+2026-11-27 12:27:35,868 [INFO] [PERSON] Step 3: ส่งเข้า store_person (63500/82894)
+2026-11-27 12:27:35,985 [INFO] [PERSON] Step 3: ส่งเข้า store_person (64000/82894)
+2026-11-27 12:27:36,083 [INFO] [PERSON] Step 3: ส่งเข้า store_person (64500/82894)
+2026-11-27 12:27:36,188 [INFO] [PERSON] Step 3: ส่งเข้า store_person (65000/82894)
+2026-11-27 12:27:36,305 [INFO] [PERSON] Step 3: ส่งเข้า store_person (65500/82894)
+2026-11-27 12:27:36,404 [INFO] [PERSON] Step 3: ส่งเข้า store_person (66000/82894)
+2026-11-27 12:27:36,518 [INFO] [PERSON] Step 3: ส่งเข้า store_person (66500/82894)
+2026-11-27 12:27:36,635 [INFO] [PERSON] Step 3: ส่งเข้า store_person (67000/82894)
+2026-11-27 12:27:36,744 [INFO] [PERSON] Step 3: ส่งเข้า store_person (67500/82894)
+2026-11-27 12:27:36,867 [INFO] [PERSON] Step 3: ส่งเข้า store_person (68000/82894)
+2026-11-27 12:27:36,977 [INFO] [PERSON] Step 3: ส่งเข้า store_person (68500/82894)
+2026-11-27 12:27:37,089 [INFO] [PERSON] Step 3: ส่งเข้า store_person (69000/82894)
+2026-11-27 12:27:37,200 [INFO] [PERSON] Step 3: ส่งเข้า store_person (69500/82894)
+2026-11-27 12:27:37,310 [INFO] [PERSON] Step 3: ส่งเข้า store_person (70000/82894)
+2026-11-27 12:27:37,417 [INFO] [PERSON] Step 3: ส่งเข้า store_person (70500/82894)
+2026-11-27 12:27:37,525 [INFO] [PERSON] Step 3: ส่งเข้า store_person (71000/82894)
+2026-11-27 12:27:37,639 [INFO] [PERSON] Step 3: ส่งเข้า store_person (71500/82894)
+2026-11-27 12:27:37,749 [INFO] [PERSON] Step 3: ส่งเข้า store_person (72000/82894)
+2026-11-27 12:27:37,857 [INFO] [PERSON] Step 3: ส่งเข้า store_person (72500/82894)
+2026-11-27 12:27:37,973 [INFO] [PERSON] Step 3: ส่งเข้า store_person (73000/82894)
+2026-11-27 12:27:38,077 [INFO] [PERSON] Step 3: ส่งเข้า store_person (73500/82894)
+2026-11-27 12:27:38,178 [INFO] [PERSON] Step 3: ส่งเข้า store_person (74000/82894)
+2026-11-27 12:27:38,295 [INFO] [PERSON] Step 3: ส่งเข้า store_person (74500/82894)
+2026-11-27 12:27:38,408 [INFO] [PERSON] Step 3: ส่งเข้า store_person (75000/82894)
+2026-11-27 12:27:38,522 [INFO] [PERSON] Step 3: ส่งเข้า store_person (75500/82894)
+2026-11-27 12:27:38,634 [INFO] [PERSON] Step 3: ส่งเข้า store_person (76000/82894)
+2026-11-27 12:27:38,750 [INFO] [PERSON] Step 3: ส่งเข้า store_person (76500/82894)
+2026-11-27 12:27:38,859 [INFO] [PERSON] Step 3: ส่งเข้า store_person (77000/82894)
+2026-11-27 12:27:38,971 [INFO] [PERSON] Step 3: ส่งเข้า store_person (77500/82894)
+2026-11-27 12:27:39,084 [INFO] [PERSON] Step 3: ส่งเข้า store_person (78000/82894)
+2026-11-27 12:27:39,189 [INFO] [PERSON] Step 3: ส่งเข้า store_person (78500/82894)
+2026-11-27 12:27:39,294 [INFO] [PERSON] Step 3: ส่งเข้า store_person (79000/82894)
+2026-11-27 12:27:39,403 [INFO] [PERSON] Step 3: ส่งเข้า store_person (79500/82894)
+2026-11-27 12:27:39,507 [INFO] [PERSON] Step 3: ส่งเข้า store_person (80000/82894)
+2026-11-27 12:27:39,622 [INFO] [PERSON] Step 3: ส่งเข้า store_person (80500/82894)
+2026-11-27 12:27:39,730 [INFO] [PERSON] Step 3: ส่งเข้า store_person (81000/82894)
+2026-11-27 12:27:39,838 [INFO] [PERSON] Step 3: ส่งเข้า store_person (81500/82894)
+2026-11-27 12:27:39,951 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82000/82894)
+2026-11-27 12:27:40,077 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82500/82894)
+2026-11-27 12:27:40,161 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82894/82894)
+2026-11-27 12:27:40,162 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-11-27 12:27:42,680 [INFO] [PERSON] Step 4: merge สำเร็จ (82894 แถว)
+2026-11-27 12:30:45,076 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-27 12:55:43,792 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-11-27 13:36:35,971 [INFO] package: mysql.connector.plugins
+2026-11-27 13:36:35,971 [INFO] plugin_name: caching_sha2_password
+2026-11-27 13:36:35,971 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-11-27 13:37:13,518 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-11-27 13:37:23,974 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 13:37:52,665 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต ทั้งหมด
+2026-11-27 13:37:52,733 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-11-27 13:37:52,753 [INFO] package: mysql.connector.plugins
+2026-11-27 13:37:52,755 [INFO] plugin_name: mysql_native_password
+2026-11-27 13:37:52,768 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-11-27 13:37:52,945 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:37:53,157 [INFO] [PERSON] 09491: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:37:53,241 [INFO] [PERSON] 09491: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:37:53,319 [INFO] [PERSON] 09491: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:37:53,383 [INFO] [PERSON] 09491: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:37:53,754 [INFO] [PERSON] 09491: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:37:53,923 [INFO] [PERSON] 09491: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:37:53,999 [INFO] [PERSON] 09491: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:37:54,073 [INFO] [PERSON] 09491: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:37:54,190 [INFO] [PERSON] 09491: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:37:54,328 [INFO] [PERSON] 09491: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:37:54,527 [INFO] [PERSON] 09491: บันทึก 5500 แถวเข้า org_person
+2026-11-27 13:37:54,610 [INFO] [PERSON] 09491: บันทึก 5805 แถวเข้า org_person
+2026-11-27 13:37:54,614 [INFO] [PERSON] 09491: ดึงเข้า org_person สำเร็จ (5805 แถว)
+2026-11-27 13:37:54,623 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.สะกอม)
+2026-11-27 13:37:54,985 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:37:55,163 [INFO] [PERSON] 09499: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:37:55,314 [INFO] [PERSON] 09499: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:37:55,440 [INFO] [PERSON] 09499: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:37:55,648 [INFO] [PERSON] 09499: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:37:55,739 [INFO] [PERSON] 09499: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:37:55,851 [INFO] [PERSON] 09499: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:37:56,012 [INFO] [PERSON] 09499: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:37:56,131 [INFO] [PERSON] 09499: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:37:56,478 [INFO] [PERSON] 09499: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:37:56,697 [INFO] [PERSON] 09499: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:37:56,853 [INFO] [PERSON] 09499: บันทึก 5500 แถวเข้า org_person
+2026-11-27 13:37:56,972 [INFO] [PERSON] 09499: บันทึก 5997 แถวเข้า org_person
+2026-11-27 13:37:56,973 [INFO] [PERSON] 09499: ดึงเข้า org_person สำเร็จ (5997 แถว)
+2026-11-27 13:37:57,010 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตาแปด)
+2026-11-27 13:37:57,141 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:37:57,277 [INFO] [PERSON] 09492: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:37:57,356 [INFO] [PERSON] 09492: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:37:57,422 [INFO] [PERSON] 09492: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:37:57,525 [INFO] [PERSON] 09492: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:37:57,610 [INFO] [PERSON] 09492: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:37:57,753 [INFO] [PERSON] 09492: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:37:57,854 [INFO] [PERSON] 09492: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:37:58,005 [INFO] [PERSON] 09492: บันทึก 3993 แถวเข้า org_person
+2026-11-27 13:37:58,006 [INFO] [PERSON] 09492: ดึงเข้า org_person สำเร็จ (3993 แถว)
+2026-11-27 13:37:58,016 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.เกาะสะบ้า)
+2026-11-27 13:37:58,384 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:37:58,660 [INFO] [PERSON] 09493: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:37:58,876 [INFO] [PERSON] 09493: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:37:59,055 [INFO] [PERSON] 09493: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:37:59,327 [INFO] [PERSON] 09493: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:37:59,548 [INFO] [PERSON] 09493: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:37:59,684 [INFO] [PERSON] 09493: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:37:59,910 [INFO] [PERSON] 09493: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:38:00,135 [INFO] [PERSON] 09493: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:38:00,404 [INFO] [PERSON] 09493: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:38:00,657 [INFO] [PERSON] 09493: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:38:00,860 [INFO] [PERSON] 09493: บันทึก 5500 แถวเข้า org_person
+2026-11-27 13:38:01,120 [INFO] [PERSON] 09493: บันทึก 6000 แถวเข้า org_person
+2026-11-27 13:38:01,292 [INFO] [PERSON] 09493: บันทึก 6500 แถวเข้า org_person
+2026-11-27 13:38:01,431 [INFO] [PERSON] 09493: บันทึก 7000 แถวเข้า org_person
+2026-11-27 13:38:01,593 [INFO] [PERSON] 09493: บันทึก 7500 แถวเข้า org_person
+2026-11-27 13:38:01,922 [INFO] [PERSON] 09493: บันทึก 7978 แถวเข้า org_person
+2026-11-27 13:38:01,923 [INFO] [PERSON] 09493: ดึงเข้า org_person สำเร็จ (7978 แถว)
+2026-11-27 13:38:01,957 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ลำไพล)
+2026-11-27 13:38:02,414 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:38:02,939 [INFO] [PERSON] 09494: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:38:03,289 [INFO] [PERSON] 09494: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:38:03,503 [INFO] [PERSON] 09494: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:38:03,732 [INFO] [PERSON] 09494: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:38:03,971 [INFO] [PERSON] 09494: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:38:04,339 [INFO] [PERSON] 09494: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:38:04,628 [INFO] [PERSON] 09494: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:38:04,846 [INFO] [PERSON] 09494: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:38:05,119 [INFO] [PERSON] 09494: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:38:05,356 [INFO] [PERSON] 09494: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:38:05,586 [INFO] [PERSON] 09494: บันทึก 5500 แถวเข้า org_person
+2026-11-27 13:38:05,836 [INFO] [PERSON] 09494: บันทึก 6000 แถวเข้า org_person
+2026-11-27 13:38:06,236 [INFO] [PERSON] 09494: บันทึก 6500 แถวเข้า org_person
+2026-11-27 13:38:06,633 [INFO] [PERSON] 09494: บันทึก 7000 แถวเข้า org_person
+2026-11-27 13:38:07,135 [INFO] [PERSON] 09494: บันทึก 7500 แถวเข้า org_person
+2026-11-27 13:38:07,405 [INFO] [PERSON] 09494: บันทึก 8000 แถวเข้า org_person
+2026-11-27 13:38:07,673 [INFO] [PERSON] 09494: บันทึก 8500 แถวเข้า org_person
+2026-11-27 13:38:07,917 [INFO] [PERSON] 09494: บันทึก 9000 แถวเข้า org_person
+2026-11-27 13:38:08,287 [INFO] [PERSON] 09494: บันทึก 9500 แถวเข้า org_person
+2026-11-27 13:38:08,599 [INFO] [PERSON] 09494: บันทึก 10000 แถวเข้า org_person
+2026-11-27 13:38:08,814 [INFO] [PERSON] 09494: บันทึก 10500 แถวเข้า org_person
+2026-11-27 13:38:09,181 [INFO] [PERSON] 09494: บันทึก 11000 แถวเข้า org_person
+2026-11-27 13:38:09,287 [INFO] [PERSON] 09494: บันทึก 11261 แถวเข้า org_person
+2026-11-27 13:38:09,288 [INFO] [PERSON] 09494: ดึงเข้า org_person สำเร็จ (11261 แถว)
+2026-11-27 13:38:09,327 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าไทร)
+2026-11-27 13:38:09,542 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:38:09,690 [INFO] [PERSON] 09495: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:38:09,839 [INFO] [PERSON] 09495: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:38:09,980 [INFO] [PERSON] 09495: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:38:10,166 [INFO] [PERSON] 09495: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:38:10,318 [INFO] [PERSON] 09495: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:38:10,486 [INFO] [PERSON] 09495: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:38:10,775 [INFO] [PERSON] 09495: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:38:10,854 [INFO] [PERSON] 09495: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:38:11,024 [INFO] [PERSON] 09495: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:38:11,273 [INFO] [PERSON] 09495: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:38:11,391 [INFO] [PERSON] 09495: บันทึก 5262 แถวเข้า org_person
+2026-11-27 13:38:11,391 [INFO] [PERSON] 09495: ดึงเข้า org_person สำเร็จ (5262 แถว)
+2026-11-27 13:38:11,403 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าม่วง)
+2026-11-27 13:38:11,791 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:38:12,004 [INFO] [PERSON] 09496: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:38:12,185 [INFO] [PERSON] 09496: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:38:12,314 [INFO] [PERSON] 09496: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:38:12,530 [INFO] [PERSON] 09496: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:38:12,668 [INFO] [PERSON] 09496: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:38:12,915 [INFO] [PERSON] 09496: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:38:13,138 [INFO] [PERSON] 09496: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:38:13,349 [INFO] [PERSON] 09496: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:38:13,551 [INFO] [PERSON] 09496: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:38:13,732 [INFO] [PERSON] 09496: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:38:13,789 [INFO] [PERSON] 09496: บันทึก 5232 แถวเข้า org_person
+2026-11-27 13:38:13,790 [INFO] [PERSON] 09496: ดึงเข้า org_person สำเร็จ (5232 แถว)
+2026-11-27 13:38:13,835 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.พรุชิง)
+2026-11-27 13:38:13,985 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:38:14,233 [INFO] [PERSON] 09497: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:38:14,480 [INFO] [PERSON] 09497: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:38:14,585 [INFO] [PERSON] 09497: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:38:14,784 [INFO] [PERSON] 09497: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:38:14,967 [INFO] [PERSON] 09497: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:38:15,075 [INFO] [PERSON] 09497: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:38:15,163 [INFO] [PERSON] 09497: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:38:15,282 [INFO] [PERSON] 09497: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:38:15,431 [INFO] [PERSON] 09497: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:38:15,535 [INFO] [PERSON] 09497: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:38:15,741 [INFO] [PERSON] 09497: บันทึก 5500 แถวเข้า org_person
+2026-11-27 13:38:16,025 [INFO] [PERSON] 09497: บันทึก 6000 แถวเข้า org_person
+2026-11-27 13:38:16,204 [INFO] [PERSON] 09497: บันทึก 6500 แถวเข้า org_person
+2026-11-27 13:38:16,320 [INFO] [PERSON] 09497: บันทึก 6961 แถวเข้า org_person
+2026-11-27 13:38:16,331 [INFO] [PERSON] 09497: ดึงเข้า org_person สำเร็จ (6961 แถว)
+2026-11-27 13:38:16,354 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.วังใหญ่)
+2026-11-27 13:38:16,722 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:38:17,103 [INFO] [PERSON] 09498: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:38:17,276 [INFO] [PERSON] 09498: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:38:17,536 [INFO] [PERSON] 09498: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:38:17,799 [INFO] [PERSON] 09498: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:38:18,074 [INFO] [PERSON] 09498: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:38:18,330 [INFO] [PERSON] 09498: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:38:18,585 [INFO] [PERSON] 09498: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:38:18,818 [INFO] [PERSON] 09498: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:38:19,109 [INFO] [PERSON] 09498: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:38:19,352 [INFO] [PERSON] 09498: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:38:19,605 [INFO] [PERSON] 09498: บันทึก 5500 แถวเข้า org_person
+2026-11-27 13:38:19,767 [INFO] [PERSON] 09498: บันทึก 6000 แถวเข้า org_person
+2026-11-27 13:38:20,098 [INFO] [PERSON] 09498: บันทึก 6500 แถวเข้า org_person
+2026-11-27 13:38:20,451 [INFO] [PERSON] 09498: บันทึก 7000 แถวเข้า org_person
+2026-11-27 13:38:20,828 [INFO] [PERSON] 09498: บันทึก 7500 แถวเข้า org_person
+2026-11-27 13:38:21,185 [INFO] [PERSON] 09498: บันทึก 8000 แถวเข้า org_person
+2026-11-27 13:38:21,641 [INFO] [PERSON] 09498: บันทึก 8500 แถวเข้า org_person
+2026-11-27 13:38:21,668 [INFO] [PERSON] 09498: บันทึก 8545 แถวเข้า org_person
+2026-11-27 13:38:21,680 [INFO] [PERSON] 09498: ดึงเข้า org_person สำเร็จ (8545 แถว)
+2026-11-27 13:38:21,732 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ท่าแมงลัก)
+2026-11-27 13:38:22,087 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:38:22,309 [INFO] [PERSON] 09500: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:38:22,458 [INFO] [PERSON] 09500: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:38:22,589 [INFO] [PERSON] 09500: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:38:22,719 [INFO] [PERSON] 09500: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:38:22,843 [INFO] [PERSON] 09500: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:38:23,003 [INFO] [PERSON] 09500: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:38:23,026 [INFO] [PERSON] 09500: บันทึก 3125 แถวเข้า org_person
+2026-11-27 13:38:23,031 [INFO] [PERSON] 09500: ดึงเข้า org_person สำเร็จ (3125 แถว)
+2026-11-27 13:38:23,067 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ทุ่งโดน)
+2026-11-27 13:38:23,435 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:38:23,700 [INFO] [PERSON] 11915: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:38:23,819 [INFO] [PERSON] 11915: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:38:23,962 [INFO] [PERSON] 11915: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:38:24,110 [INFO] [PERSON] 11915: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:38:24,253 [INFO] [PERSON] 11915: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:38:24,445 [INFO] [PERSON] 11915: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:38:24,583 [INFO] [PERSON] 11915: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:38:24,690 [INFO] [PERSON] 11915: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:38:24,968 [INFO] [PERSON] 11915: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:38:24,993 [INFO] [PERSON] 11915: บันทึก 4600 แถวเข้า org_person
+2026-11-27 13:38:24,994 [INFO] [PERSON] 11915: ดึงเข้า org_person สำเร็จ (4600 แถว)
+2026-11-27 13:38:25,033 [INFO] [PERSON] อ่าน SQL จาก JHCIS (เวช 2)
+2026-11-27 13:38:25,505 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:38:25,748 [INFO] [PERSON] 15107: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:38:25,998 [INFO] [PERSON] 15107: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:38:26,139 [INFO] [PERSON] 15107: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:38:26,233 [INFO] [PERSON] 15107: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:38:26,415 [INFO] [PERSON] 15107: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:38:26,623 [INFO] [PERSON] 15107: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:38:26,799 [INFO] [PERSON] 15107: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:38:27,046 [INFO] [PERSON] 15107: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:38:27,170 [INFO] [PERSON] 15107: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:38:27,420 [INFO] [PERSON] 15107: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:38:27,875 [INFO] [PERSON] 15107: บันทึก 5500 แถวเข้า org_person
+2026-11-27 13:38:27,969 [INFO] [PERSON] 15107: บันทึก 5595 แถวเข้า org_person
+2026-11-27 13:38:27,971 [INFO] [PERSON] 15107: ดึงเข้า org_person สำเร็จ (5595 แถว)
+2026-11-27 13:38:28,030 [INFO] [PERSON] อ่าน SQL จาก JHCIS (เวช 1)
+2026-11-27 13:38:28,475 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:38:28,712 [INFO] [PERSON] 15109: บันทึก 500 แถวเข้า org_person
+2026-11-27 13:38:28,885 [INFO] [PERSON] 15109: บันทึก 1000 แถวเข้า org_person
+2026-11-27 13:38:29,146 [INFO] [PERSON] 15109: บันทึก 1500 แถวเข้า org_person
+2026-11-27 13:38:29,755 [INFO] [PERSON] 15109: บันทึก 2000 แถวเข้า org_person
+2026-11-27 13:38:30,137 [INFO] [PERSON] 15109: บันทึก 2500 แถวเข้า org_person
+2026-11-27 13:38:30,366 [INFO] [PERSON] 15109: บันทึก 3000 แถวเข้า org_person
+2026-11-27 13:38:30,582 [INFO] [PERSON] 15109: บันทึก 3500 แถวเข้า org_person
+2026-11-27 13:38:30,918 [INFO] [PERSON] 15109: บันทึก 4000 แถวเข้า org_person
+2026-11-27 13:38:31,302 [INFO] [PERSON] 15109: บันทึก 4500 แถวเข้า org_person
+2026-11-27 13:38:31,540 [INFO] [PERSON] 15109: บันทึก 5000 แถวเข้า org_person
+2026-11-27 13:38:31,796 [INFO] [PERSON] 15109: บันทึก 5500 แถวเข้า org_person
+2026-11-27 13:38:32,180 [INFO] [PERSON] 15109: บันทึก 6000 แถวเข้า org_person
+2026-11-27 13:38:32,780 [INFO] [PERSON] 15109: บันทึก 6500 แถวเข้า org_person
+2026-11-27 13:38:32,907 [INFO] [PERSON] 15109: บันทึก 7000 แถวเข้า org_person
+2026-11-27 13:38:33,079 [INFO] [PERSON] 15109: บันทึก 7500 แถวเข้า org_person
+2026-11-27 13:38:33,240 [INFO] [PERSON] 15109: บันทึก 8000 แถวเข้า org_person
+2026-11-27 13:38:33,519 [INFO] [PERSON] 15109: บันทึก 8488 แถวเข้า org_person
+2026-11-27 13:38:33,522 [INFO] [PERSON] 15109: ดึงเข้า org_person สำเร็จ (8488 แถว)
+2026-11-27 13:38:33,569 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-11-27 13:38:33,650 [INFO] [PERSON] โหมด: Full | ขอบเขต: ทั้งหมด -> พบข้อมูลต้องส่ง 82894 รายการ
+2026-11-27 13:38:33,651 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 82894 แถว)
+2026-11-27 13:38:33,829 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-11-27 13:38:33,886 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-11-27 13:38:34,089 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/82894)
+2026-11-27 13:38:34,249 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1000/82894)
+2026-11-27 13:38:34,637 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1500/82894)
+2026-11-27 13:38:35,408 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2000/82894)
+2026-11-27 13:38:35,715 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2500/82894)
+2026-11-27 13:38:35,817 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3000/82894)
+2026-11-27 13:38:35,923 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3500/82894)
+2026-11-27 13:38:36,051 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4000/82894)
+2026-11-27 13:38:36,191 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4500/82894)
+2026-11-27 13:38:36,373 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5000/82894)
+2026-11-27 13:38:36,495 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5500/82894)
+2026-11-27 13:38:36,608 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6000/82894)
+2026-11-27 13:38:36,733 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6500/82894)
+2026-11-27 13:38:36,904 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7000/82894)
+2026-11-27 13:38:37,017 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7500/82894)
+2026-11-27 13:38:37,145 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8000/82894)
+2026-11-27 13:38:37,267 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8500/82894)
+2026-11-27 13:38:37,375 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9000/82894)
+2026-11-27 13:38:37,505 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9500/82894)
+2026-11-27 13:38:37,634 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10000/82894)
+2026-11-27 13:38:37,776 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10500/82894)
+2026-11-27 13:38:37,931 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11000/82894)
+2026-11-27 13:38:38,055 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11500/82894)
+2026-11-27 13:38:38,180 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12000/82894)
+2026-11-27 13:38:38,338 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12500/82894)
+2026-11-27 13:38:38,479 [INFO] [PERSON] Step 3: ส่งเข้า store_person (13000/82894)
+2026-11-27 13:38:38,614 [INFO] [PERSON] Step 3: ส่งเข้า store_person (13500/82894)
+2026-11-27 13:38:38,735 [INFO] [PERSON] Step 3: ส่งเข้า store_person (14000/82894)
+2026-11-27 13:38:38,904 [INFO] [PERSON] Step 3: ส่งเข้า store_person (14500/82894)
+2026-11-27 13:38:39,034 [INFO] [PERSON] Step 3: ส่งเข้า store_person (15000/82894)
+2026-11-27 13:38:39,209 [INFO] [PERSON] Step 3: ส่งเข้า store_person (15500/82894)
+2026-11-27 13:38:39,336 [INFO] [PERSON] Step 3: ส่งเข้า store_person (16000/82894)
+2026-11-27 13:38:39,469 [INFO] [PERSON] Step 3: ส่งเข้า store_person (16500/82894)
+2026-11-27 13:38:39,586 [INFO] [PERSON] Step 3: ส่งเข้า store_person (17000/82894)
+2026-11-27 13:38:39,689 [INFO] [PERSON] Step 3: ส่งเข้า store_person (17500/82894)
+2026-11-27 13:38:39,809 [INFO] [PERSON] Step 3: ส่งเข้า store_person (18000/82894)
+2026-11-27 13:38:39,939 [INFO] [PERSON] Step 3: ส่งเข้า store_person (18500/82894)
+2026-11-27 13:38:40,054 [INFO] [PERSON] Step 3: ส่งเข้า store_person (19000/82894)
+2026-11-27 13:38:40,181 [INFO] [PERSON] Step 3: ส่งเข้า store_person (19500/82894)
+2026-11-27 13:38:40,313 [INFO] [PERSON] Step 3: ส่งเข้า store_person (20000/82894)
+2026-11-27 13:38:40,429 [INFO] [PERSON] Step 3: ส่งเข้า store_person (20500/82894)
+2026-11-27 13:38:40,545 [INFO] [PERSON] Step 3: ส่งเข้า store_person (21000/82894)
+2026-11-27 13:38:40,649 [INFO] [PERSON] Step 3: ส่งเข้า store_person (21500/82894)
+2026-11-27 13:38:40,765 [INFO] [PERSON] Step 3: ส่งเข้า store_person (22000/82894)
+2026-11-27 13:38:40,899 [INFO] [PERSON] Step 3: ส่งเข้า store_person (22500/82894)
+2026-11-27 13:38:41,015 [INFO] [PERSON] Step 3: ส่งเข้า store_person (23000/82894)
+2026-11-27 13:38:41,129 [INFO] [PERSON] Step 3: ส่งเข้า store_person (23500/82894)
+2026-11-27 13:38:41,269 [INFO] [PERSON] Step 3: ส่งเข้า store_person (24000/82894)
+2026-11-27 13:38:41,407 [INFO] [PERSON] Step 3: ส่งเข้า store_person (24500/82894)
+2026-11-27 13:38:41,527 [INFO] [PERSON] Step 3: ส่งเข้า store_person (25000/82894)
+2026-11-27 13:38:41,653 [INFO] [PERSON] Step 3: ส่งเข้า store_person (25500/82894)
+2026-11-27 13:38:41,772 [INFO] [PERSON] Step 3: ส่งเข้า store_person (26000/82894)
+2026-11-27 13:38:41,892 [INFO] [PERSON] Step 3: ส่งเข้า store_person (26500/82894)
+2026-11-27 13:38:42,006 [INFO] [PERSON] Step 3: ส่งเข้า store_person (27000/82894)
+2026-11-27 13:38:42,108 [INFO] [PERSON] Step 3: ส่งเข้า store_person (27500/82894)
+2026-11-27 13:38:42,233 [INFO] [PERSON] Step 3: ส่งเข้า store_person (28000/82894)
+2026-11-27 13:38:42,366 [INFO] [PERSON] Step 3: ส่งเข้า store_person (28500/82894)
+2026-11-27 13:38:42,480 [INFO] [PERSON] Step 3: ส่งเข้า store_person (29000/82894)
+2026-11-27 13:38:42,598 [INFO] [PERSON] Step 3: ส่งเข้า store_person (29500/82894)
+2026-11-27 13:38:42,721 [INFO] [PERSON] Step 3: ส่งเข้า store_person (30000/82894)
+2026-11-27 13:38:42,826 [INFO] [PERSON] Step 3: ส่งเข้า store_person (30500/82894)
+2026-11-27 13:38:42,949 [INFO] [PERSON] Step 3: ส่งเข้า store_person (31000/82894)
+2026-11-27 13:38:43,072 [INFO] [PERSON] Step 3: ส่งเข้า store_person (31500/82894)
+2026-11-27 13:38:43,218 [INFO] [PERSON] Step 3: ส่งเข้า store_person (32000/82894)
+2026-11-27 13:38:43,338 [INFO] [PERSON] Step 3: ส่งเข้า store_person (32500/82894)
+2026-11-27 13:38:43,455 [INFO] [PERSON] Step 3: ส่งเข้า store_person (33000/82894)
+2026-11-27 13:38:43,583 [INFO] [PERSON] Step 3: ส่งเข้า store_person (33500/82894)
+2026-11-27 13:38:43,699 [INFO] [PERSON] Step 3: ส่งเข้า store_person (34000/82894)
+2026-11-27 13:38:43,814 [INFO] [PERSON] Step 3: ส่งเข้า store_person (34500/82894)
+2026-11-27 13:38:43,920 [INFO] [PERSON] Step 3: ส่งเข้า store_person (35000/82894)
+2026-11-27 13:38:44,018 [INFO] [PERSON] Step 3: ส่งเข้า store_person (35500/82894)
+2026-11-27 13:38:44,130 [INFO] [PERSON] Step 3: ส่งเข้า store_person (36000/82894)
+2026-11-27 13:38:44,252 [INFO] [PERSON] Step 3: ส่งเข้า store_person (36500/82894)
+2026-11-27 13:38:44,406 [INFO] [PERSON] Step 3: ส่งเข้า store_person (37000/82894)
+2026-11-27 13:38:44,540 [INFO] [PERSON] Step 3: ส่งเข้า store_person (37500/82894)
+2026-11-27 13:38:44,653 [INFO] [PERSON] Step 3: ส่งเข้า store_person (38000/82894)
+2026-11-27 13:38:44,765 [INFO] [PERSON] Step 3: ส่งเข้า store_person (38500/82894)
+2026-11-27 13:38:44,874 [INFO] [PERSON] Step 3: ส่งเข้า store_person (39000/82894)
+2026-11-27 13:38:44,999 [INFO] [PERSON] Step 3: ส่งเข้า store_person (39500/82894)
+2026-11-27 13:38:45,105 [INFO] [PERSON] Step 3: ส่งเข้า store_person (40000/82894)
+2026-11-27 13:38:45,210 [INFO] [PERSON] Step 3: ส่งเข้า store_person (40500/82894)
+2026-11-27 13:38:45,335 [INFO] [PERSON] Step 3: ส่งเข้า store_person (41000/82894)
+2026-11-27 13:38:45,458 [INFO] [PERSON] Step 3: ส่งเข้า store_person (41500/82894)
+2026-11-27 13:38:45,569 [INFO] [PERSON] Step 3: ส่งเข้า store_person (42000/82894)
+2026-11-27 13:38:45,719 [INFO] [PERSON] Step 3: ส่งเข้า store_person (42500/82894)
+2026-11-27 13:38:45,863 [INFO] [PERSON] Step 3: ส่งเข้า store_person (43000/82894)
+2026-11-27 13:38:45,978 [INFO] [PERSON] Step 3: ส่งเข้า store_person (43500/82894)
+2026-11-27 13:38:46,093 [INFO] [PERSON] Step 3: ส่งเข้า store_person (44000/82894)
+2026-11-27 13:38:46,211 [INFO] [PERSON] Step 3: ส่งเข้า store_person (44500/82894)
+2026-11-27 13:38:46,321 [INFO] [PERSON] Step 3: ส่งเข้า store_person (45000/82894)
+2026-11-27 13:38:46,434 [INFO] [PERSON] Step 3: ส่งเข้า store_person (45500/82894)
+2026-11-27 13:38:46,750 [INFO] [PERSON] Step 3: ส่งเข้า store_person (46000/82894)
+2026-11-27 13:38:46,873 [INFO] [PERSON] Step 3: ส่งเข้า store_person (46500/82894)
+2026-11-27 13:38:46,972 [INFO] [PERSON] Step 3: ส่งเข้า store_person (47000/82894)
+2026-11-27 13:38:47,072 [INFO] [PERSON] Step 3: ส่งเข้า store_person (47500/82894)
+2026-11-27 13:38:47,185 [INFO] [PERSON] Step 3: ส่งเข้า store_person (48000/82894)
+2026-11-27 13:38:47,300 [INFO] [PERSON] Step 3: ส่งเข้า store_person (48500/82894)
+2026-11-27 13:38:47,412 [INFO] [PERSON] Step 3: ส่งเข้า store_person (49000/82894)
+2026-11-27 13:38:47,521 [INFO] [PERSON] Step 3: ส่งเข้า store_person (49500/82894)
+2026-11-27 13:38:47,623 [INFO] [PERSON] Step 3: ส่งเข้า store_person (50000/82894)
+2026-11-27 13:38:47,728 [INFO] [PERSON] Step 3: ส่งเข้า store_person (50500/82894)
+2026-11-27 13:38:47,848 [INFO] [PERSON] Step 3: ส่งเข้า store_person (51000/82894)
+2026-11-27 13:38:47,966 [INFO] [PERSON] Step 3: ส่งเข้า store_person (51500/82894)
+2026-11-27 13:38:48,080 [INFO] [PERSON] Step 3: ส่งเข้า store_person (52000/82894)
+2026-11-27 13:38:48,203 [INFO] [PERSON] Step 3: ส่งเข้า store_person (52500/82894)
+2026-11-27 13:38:48,314 [INFO] [PERSON] Step 3: ส่งเข้า store_person (53000/82894)
+2026-11-27 13:38:48,422 [INFO] [PERSON] Step 3: ส่งเข้า store_person (53500/82894)
+2026-11-27 13:38:48,534 [INFO] [PERSON] Step 3: ส่งเข้า store_person (54000/82894)
+2026-11-27 13:38:48,642 [INFO] [PERSON] Step 3: ส่งเข้า store_person (54500/82894)
+2026-11-27 13:38:48,773 [INFO] [PERSON] Step 3: ส่งเข้า store_person (55000/82894)
+2026-11-27 13:38:48,880 [INFO] [PERSON] Step 3: ส่งเข้า store_person (55500/82894)
+2026-11-27 13:38:48,992 [INFO] [PERSON] Step 3: ส่งเข้า store_person (56000/82894)
+2026-11-27 13:38:49,105 [INFO] [PERSON] Step 3: ส่งเข้า store_person (56500/82894)
+2026-11-27 13:38:49,217 [INFO] [PERSON] Step 3: ส่งเข้า store_person (57000/82894)
+2026-11-27 13:38:49,329 [INFO] [PERSON] Step 3: ส่งเข้า store_person (57500/82894)
+2026-11-27 13:38:49,434 [INFO] [PERSON] Step 3: ส่งเข้า store_person (58000/82894)
+2026-11-27 13:38:49,544 [INFO] [PERSON] Step 3: ส่งเข้า store_person (58500/82894)
+2026-11-27 13:38:49,669 [INFO] [PERSON] Step 3: ส่งเข้า store_person (59000/82894)
+2026-11-27 13:38:49,785 [INFO] [PERSON] Step 3: ส่งเข้า store_person (59500/82894)
+2026-11-27 13:38:49,924 [INFO] [PERSON] Step 3: ส่งเข้า store_person (60000/82894)
+2026-11-27 13:38:50,041 [INFO] [PERSON] Step 3: ส่งเข้า store_person (60500/82894)
+2026-11-27 13:38:50,163 [INFO] [PERSON] Step 3: ส่งเข้า store_person (61000/82894)
+2026-11-27 13:38:50,278 [INFO] [PERSON] Step 3: ส่งเข้า store_person (61500/82894)
+2026-11-27 13:38:50,403 [INFO] [PERSON] Step 3: ส่งเข้า store_person (62000/82894)
+2026-11-27 13:38:50,510 [INFO] [PERSON] Step 3: ส่งเข้า store_person (62500/82894)
+2026-11-27 13:38:50,609 [INFO] [PERSON] Step 3: ส่งเข้า store_person (63000/82894)
+2026-11-27 13:38:50,715 [INFO] [PERSON] Step 3: ส่งเข้า store_person (63500/82894)
+2026-11-27 13:38:50,820 [INFO] [PERSON] Step 3: ส่งเข้า store_person (64000/82894)
+2026-11-27 13:38:50,928 [INFO] [PERSON] Step 3: ส่งเข้า store_person (64500/82894)
+2026-11-27 13:38:51,036 [INFO] [PERSON] Step 3: ส่งเข้า store_person (65000/82894)
+2026-11-27 13:38:51,149 [INFO] [PERSON] Step 3: ส่งเข้า store_person (65500/82894)
+2026-11-27 13:38:51,263 [INFO] [PERSON] Step 3: ส่งเข้า store_person (66000/82894)
+2026-11-27 13:38:51,402 [INFO] [PERSON] Step 3: ส่งเข้า store_person (66500/82894)
+2026-11-27 13:38:51,522 [INFO] [PERSON] Step 3: ส่งเข้า store_person (67000/82894)
+2026-11-27 13:38:51,636 [INFO] [PERSON] Step 3: ส่งเข้า store_person (67500/82894)
+2026-11-27 13:38:51,768 [INFO] [PERSON] Step 3: ส่งเข้า store_person (68000/82894)
+2026-11-27 13:38:51,874 [INFO] [PERSON] Step 3: ส่งเข้า store_person (68500/82894)
+2026-11-27 13:38:51,991 [INFO] [PERSON] Step 3: ส่งเข้า store_person (69000/82894)
+2026-11-27 13:38:52,099 [INFO] [PERSON] Step 3: ส่งเข้า store_person (69500/82894)
+2026-11-27 13:38:52,197 [INFO] [PERSON] Step 3: ส่งเข้า store_person (70000/82894)
+2026-11-27 13:38:52,292 [INFO] [PERSON] Step 3: ส่งเข้า store_person (70500/82894)
+2026-11-27 13:38:52,412 [INFO] [PERSON] Step 3: ส่งเข้า store_person (71000/82894)
+2026-11-27 13:38:52,523 [INFO] [PERSON] Step 3: ส่งเข้า store_person (71500/82894)
+2026-11-27 13:38:52,636 [INFO] [PERSON] Step 3: ส่งเข้า store_person (72000/82894)
+2026-11-27 13:38:52,748 [INFO] [PERSON] Step 3: ส่งเข้า store_person (72500/82894)
+2026-11-27 13:38:52,860 [INFO] [PERSON] Step 3: ส่งเข้า store_person (73000/82894)
+2026-11-27 13:38:52,970 [INFO] [PERSON] Step 3: ส่งเข้า store_person (73500/82894)
+2026-11-27 13:38:53,081 [INFO] [PERSON] Step 3: ส่งเข้า store_person (74000/82894)
+2026-11-27 13:38:53,189 [INFO] [PERSON] Step 3: ส่งเข้า store_person (74500/82894)
+2026-11-27 13:38:53,298 [INFO] [PERSON] Step 3: ส่งเข้า store_person (75000/82894)
+2026-11-27 13:38:53,413 [INFO] [PERSON] Step 3: ส่งเข้า store_person (75500/82894)
+2026-11-27 13:38:53,520 [INFO] [PERSON] Step 3: ส่งเข้า store_person (76000/82894)
+2026-11-27 13:38:53,629 [INFO] [PERSON] Step 3: ส่งเข้า store_person (76500/82894)
+2026-11-27 13:38:53,743 [INFO] [PERSON] Step 3: ส่งเข้า store_person (77000/82894)
+2026-11-27 13:38:53,846 [INFO] [PERSON] Step 3: ส่งเข้า store_person (77500/82894)
+2026-11-27 13:38:53,958 [INFO] [PERSON] Step 3: ส่งเข้า store_person (78000/82894)
+2026-11-27 13:38:54,066 [INFO] [PERSON] Step 3: ส่งเข้า store_person (78500/82894)
+2026-11-27 13:38:54,193 [INFO] [PERSON] Step 3: ส่งเข้า store_person (79000/82894)
+2026-11-27 13:38:54,306 [INFO] [PERSON] Step 3: ส่งเข้า store_person (79500/82894)
+2026-11-27 13:38:54,430 [INFO] [PERSON] Step 3: ส่งเข้า store_person (80000/82894)
+2026-11-27 13:38:54,559 [INFO] [PERSON] Step 3: ส่งเข้า store_person (80500/82894)
+2026-11-27 13:38:54,672 [INFO] [PERSON] Step 3: ส่งเข้า store_person (81000/82894)
+2026-11-27 13:38:54,829 [INFO] [PERSON] Step 3: ส่งเข้า store_person (81500/82894)
+2026-11-27 13:38:54,942 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82000/82894)
+2026-11-27 13:38:55,059 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82500/82894)
+2026-11-27 13:38:55,182 [INFO] [PERSON] Step 3: ส่งเข้า store_person (82894/82894)
+2026-11-27 13:38:55,185 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-11-27 13:38:57,509 [INFO] [PERSON] Step 4: merge สำเร็จ (82894 แถว)
+2026-11-27 13:38:57,560 [INFO] [Notifier] ไม่มีช่องทางแจ้งเตือนใดถูกเปิดใช้งานหรือกรอกข้อมูลไม่ครบ
+2026-11-27 13:39:23,458 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-11-27 13:39:25,152 [INFO] [PERSON] โหมด Incremental: ดึงเฉพาะ d_update ย้อนหลัง 1 วัน
+2026-11-27 13:39:25,172 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-11-27 13:39:25,175 [INFO] [PERSON] 09491: บันทึก 2 แถวเข้า org_person
+2026-11-27 13:39:25,175 [INFO] [PERSON] 09491: ดึงเข้า org_person สำเร็จ (2 แถว)
+2026-11-27 13:39:32,931 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-11-27 13:39:32,979 [INFO] [PERSON] โหมด: Incremental | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 2 รายการ
+2026-11-27 13:39:32,980 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 2 แถว)
+2026-11-27 13:39:33,131 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-11-27 13:39:33,213 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-11-27 13:39:33,250 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2/2)
+2026-11-27 13:39:33,252 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-11-27 13:39:33,303 [INFO] [PERSON] Step 4: merge สำเร็จ (2 แถว)
+2026-11-27 13:39:46,807 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-11-27 13:39:46,875 [INFO] [PERSON] โหมด: Incremental | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 2 รายการ
+2026-11-27 13:39:46,883 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 2 แถว)
+2026-11-27 13:39:47,035 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-11-27 13:39:47,089 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-11-27 13:39:47,124 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2/2)
+2026-11-27 13:39:47,139 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-11-27 13:39:47,192 [INFO] [PERSON] Step 4: merge สำเร็จ (2 แถว)
+2026-11-27 13:40:33,149 [INFO] หยุด Auto-Scheduler แล้ว
+2026-11-29 09:03:18,202 [INFO] หยุด Auto-Scheduler แล้ว

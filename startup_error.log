@@ -1,0 +1,13 @@
+Startup error at 2026-11-27 12:12:36.708782:
+Traceback (most recent call last):
+  File "D:\xampp\htdocs\www\bypass\main.py", line 5018, in <module>
+    main()
+  File "D:\xampp\htdocs\www\bypass\main.py", line 5012, in main
+    app = JHCISPersonSyncApp(root)
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\xampp\htdocs\www\bypass\main.py", line 207, in __init__
+    self._setup_ui()
+  File "D:\xampp\htdocs\www\bypass\main.py", line 588, in _setup_ui
+    self.btn_open_incremental = create_orange_button(
+                                ^^^^^^^^^^^^^^^^^^^^
+NameError: name 'create_orange_button' is not defined

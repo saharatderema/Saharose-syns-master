@@ -1,5 +1,12 @@
 {
   "app_version": "1.0.0",
+  "setup_completed": false,
+  "appearance_mode": "light",
+  "sync_options": {
+    "sync_mode": "full",
+    "incremental_days": 3,
+    "hospital_scope": "selected_only"
+  },
   "district_db": {
     "host": "",
     "port": 3306,

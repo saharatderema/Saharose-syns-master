@@ -1,0 +1,534 @@
+﻿2026-11-27 15:40:02.862   Log opened. (Time zone: UTC+07:00)
+2026-11-27 15:40:02.862   Setup version: Inno Setup version 6.3.0
+2026-11-27 15:40:02.862   Original Setup EXE: D:\xampp\htdocs\www\bypass\innosetup.exe
+2026-11-27 15:40:02.862   Setup command line: /SL5="$2306B6,4239235,776192,D:\xampp\htdocs\www\bypass\innosetup.exe" /SPAWNWND=$4A09F0 /NOTIFYWND=$4B105C /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=innosetup_install.log
+2026-11-27 15:40:02.862   Compatibility mode: Yes (Installer)
+2026-11-27 15:40:02.862   Windows version: 10.0.26300
+2026-11-27 15:40:02.862   Windows architecture: x64 (64-bit)
+2026-11-27 15:40:02.862   Machine types supported by system: x86 x64
+2026-11-27 15:40:02.862   User privileges: Administrative
+2026-11-27 15:40:02.865   Administrative install mode: Yes
+2026-11-27 15:40:02.865   Install mode root key: HKEY_LOCAL_MACHINE
+2026-11-27 15:40:02.865   64-bit install mode: No
+2026-11-27 15:40:02.865   Created protected temporary directory: C:\Users\acer\AppData\Local\Temp\is-60EMG.tmp
+2026-11-27 15:40:03.016   Extracting temporary file: C:\Users\acer\AppData\Local\Temp\is-60EMG.tmp\iscrypt.ico
+2026-11-27 15:40:03.042   Found 19 files to register with RestartManager.
+2026-11-27 15:40:03.042   Calling RestartManager's RmGetList.
+2026-11-27 15:40:03.049   RmGetList finished successfully.
+2026-11-27 15:40:03.049   RestartManager found no applications using one of our files.
+2026-11-27 15:40:03.057   Starting the installation process.
+2026-11-27 15:40:03.061   Creating directory: C:\Program Files (x86)\Inno Setup 6
+2026-11-27 15:40:03.061   Directory for uninstall files: C:\Program Files (x86)\Inno Setup 6
+2026-11-27 15:40:03.061   Creating new uninstall log: C:\Program Files (x86)\Inno Setup 6\unins000.dat
+2026-11-27 15:40:03.065   -- File entry --
+2026-11-27 15:40:03.065   Dest filename: C:\Program Files (x86)\Inno Setup 6\unins000.exe
+2026-11-27 15:40:03.070   Time stamp of our file: 2026-11-27 15:40:02.646
+2026-11-27 15:40:03.070   Installing the file.
+2026-11-27 15:40:03.074   Successfully installed the file.
+2026-11-27 15:40:03.075   -- File entry --
+2026-11-27 15:40:03.075   Dest filename: C:\Program Files (x86)\Inno Setup 6\license.txt
+2026-11-27 15:40:03.075   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.075   Installing the file.
+2026-11-27 15:40:03.076   Successfully installed the file.
+2026-11-27 15:40:03.076   -- File entry --
+2026-11-27 15:40:03.076   Dest filename: C:\Program Files (x86)\Inno Setup 6\ISetup.chm
+2026-11-27 15:40:03.076   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.076   Installing the file.
+2026-11-27 15:40:03.084   Successfully installed the file.
+2026-11-27 15:40:03.084   -- File entry --
+2026-11-27 15:40:03.084   Dest filename: C:\Program Files (x86)\Inno Setup 6\Compil32.exe
+2026-11-27 15:40:03.084   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.084   Installing the file.
+2026-11-27 15:40:03.170   Successfully installed the file.
+2026-11-27 15:40:03.171   -- File entry --
+2026-11-27 15:40:03.171   Dest filename: C:\Program Files (x86)\Inno Setup 6\isscint.dll
+2026-11-27 15:40:03.171   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.171   Installing the file.
+2026-11-27 15:40:03.180   Successfully installed the file.
+2026-11-27 15:40:03.180   -- File entry --
+2026-11-27 15:40:03.180   Dest filename: C:\Program Files (x86)\Inno Setup 6\ISCC.exe
+2026-11-27 15:40:03.181   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.181   Installing the file.
+2026-11-27 15:40:03.191   Successfully installed the file.
+2026-11-27 15:40:03.191   -- File entry --
+2026-11-27 15:40:03.191   Dest filename: C:\Program Files (x86)\Inno Setup 6\ISCmplr.dll
+2026-11-27 15:40:03.191   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.191   Installing the file.
+2026-11-27 15:40:03.215   Successfully installed the file.
+2026-11-27 15:40:03.215   -- File entry --
+2026-11-27 15:40:03.215   Dest filename: C:\Program Files (x86)\Inno Setup 6\Setup.e32
+2026-11-27 15:40:03.215   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.215   Installing the file.
+2026-11-27 15:40:03.255   Successfully installed the file.
+2026-11-27 15:40:03.256   -- File entry --
+2026-11-27 15:40:03.256   Dest filename: C:\Program Files (x86)\Inno Setup 6\SetupLdr.e32
+2026-11-27 15:40:03.256   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.256   Installing the file.
+2026-11-27 15:40:03.264   Successfully installed the file.
+2026-11-27 15:40:03.264   -- File entry --
+2026-11-27 15:40:03.264   Dest filename: C:\Program Files (x86)\Inno Setup 6\Default.isl
+2026-11-27 15:40:03.265   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.265   Installing the file.
+2026-11-27 15:40:03.266   Successfully installed the file.
+2026-11-27 15:40:03.266   -- File entry --
+2026-11-27 15:40:03.266   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Armenian.isl
+2026-11-27 15:40:03.266   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.266   Installing the file.
+2026-11-27 15:40:03.266   Creating directory: C:\Program Files (x86)\Inno Setup 6\Languages
+2026-11-27 15:40:03.267   Successfully installed the file.
+2026-11-27 15:40:03.267   -- File entry --
+2026-11-27 15:40:03.267   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\BrazilianPortuguese.isl
+2026-11-27 15:40:03.268   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.268   Installing the file.
+2026-11-27 15:40:03.269   Successfully installed the file.
+2026-11-27 15:40:03.269   -- File entry --
+2026-11-27 15:40:03.269   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Bulgarian.isl
+2026-11-27 15:40:03.269   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.269   Installing the file.
+2026-11-27 15:40:03.271   Successfully installed the file.
+2026-11-27 15:40:03.271   -- File entry --
+2026-11-27 15:40:03.271   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Catalan.isl
+2026-11-27 15:40:03.271   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.271   Installing the file.
+2026-11-27 15:40:03.273   Successfully installed the file.
+2026-11-27 15:40:03.273   -- File entry --
+2026-11-27 15:40:03.273   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Corsican.isl
+2026-11-27 15:40:03.273   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.273   Installing the file.
+2026-11-27 15:40:03.274   Successfully installed the file.
+2026-11-27 15:40:03.274   -- File entry --
+2026-11-27 15:40:03.274   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Czech.isl
+2026-11-27 15:40:03.274   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.274   Installing the file.
+2026-11-27 15:40:03.275   Successfully installed the file.
+2026-11-27 15:40:03.275   -- File entry --
+2026-11-27 15:40:03.275   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Danish.isl
+2026-11-27 15:40:03.275   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.275   Installing the file.
+2026-11-27 15:40:03.276   Successfully installed the file.
+2026-11-27 15:40:03.276   -- File entry --
+2026-11-27 15:40:03.276   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Dutch.isl
+2026-11-27 15:40:03.276   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.276   Installing the file.
+2026-11-27 15:40:03.278   Successfully installed the file.
+2026-11-27 15:40:03.278   -- File entry --
+2026-11-27 15:40:03.278   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Finnish.isl
+2026-11-27 15:40:03.278   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.278   Installing the file.
+2026-11-27 15:40:03.279   Successfully installed the file.
+2026-11-27 15:40:03.279   -- File entry --
+2026-11-27 15:40:03.279   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\French.isl
+2026-11-27 15:40:03.279   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.279   Installing the file.
+2026-11-27 15:40:03.280   Successfully installed the file.
+2026-11-27 15:40:03.280   -- File entry --
+2026-11-27 15:40:03.280   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\German.isl
+2026-11-27 15:40:03.280   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.280   Installing the file.
+2026-11-27 15:40:03.282   Successfully installed the file.
+2026-11-27 15:40:03.282   -- File entry --
+2026-11-27 15:40:03.282   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Hebrew.isl
+2026-11-27 15:40:03.282   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.282   Installing the file.
+2026-11-27 15:40:03.283   Successfully installed the file.
+2026-11-27 15:40:03.283   -- File entry --
+2026-11-27 15:40:03.283   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Hungarian.isl
+2026-11-27 15:40:03.283   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.283   Installing the file.
+2026-11-27 15:40:03.284   Successfully installed the file.
+2026-11-27 15:40:03.284   -- File entry --
+2026-11-27 15:40:03.284   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Icelandic.isl
+2026-11-27 15:40:03.284   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.284   Installing the file.
+2026-11-27 15:40:03.286   Successfully installed the file.
+2026-11-27 15:40:03.286   -- File entry --
+2026-11-27 15:40:03.286   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Italian.isl
+2026-11-27 15:40:03.286   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.286   Installing the file.
+2026-11-27 15:40:03.287   Successfully installed the file.
+2026-11-27 15:40:03.287   -- File entry --
+2026-11-27 15:40:03.287   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Japanese.isl
+2026-11-27 15:40:03.287   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.287   Installing the file.
+2026-11-27 15:40:03.288   Successfully installed the file.
+2026-11-27 15:40:03.288   -- File entry --
+2026-11-27 15:40:03.289   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Korean.isl
+2026-11-27 15:40:03.289   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.289   Installing the file.
+2026-11-27 15:40:03.290   Successfully installed the file.
+2026-11-27 15:40:03.290   -- File entry --
+2026-11-27 15:40:03.290   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Norwegian.isl
+2026-11-27 15:40:03.290   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.290   Installing the file.
+2026-11-27 15:40:03.291   Successfully installed the file.
+2026-11-27 15:40:03.291   -- File entry --
+2026-11-27 15:40:03.291   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Polish.isl
+2026-11-27 15:40:03.291   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.291   Installing the file.
+2026-11-27 15:40:03.292   Successfully installed the file.
+2026-11-27 15:40:03.292   -- File entry --
+2026-11-27 15:40:03.292   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Portuguese.isl
+2026-11-27 15:40:03.292   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.292   Installing the file.
+2026-11-27 15:40:03.293   Successfully installed the file.
+2026-11-27 15:40:03.293   -- File entry --
+2026-11-27 15:40:03.293   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Russian.isl
+2026-11-27 15:40:03.294   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.294   Installing the file.
+2026-11-27 15:40:03.294   Successfully installed the file.
+2026-11-27 15:40:03.294   -- File entry --
+2026-11-27 15:40:03.294   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Slovak.isl
+2026-11-27 15:40:03.294   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.294   Installing the file.
+2026-11-27 15:40:03.296   Successfully installed the file.
+2026-11-27 15:40:03.296   -- File entry --
+2026-11-27 15:40:03.296   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Slovenian.isl
+2026-11-27 15:40:03.297   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.297   Installing the file.
+2026-11-27 15:40:03.297   Successfully installed the file.
+2026-11-27 15:40:03.297   -- File entry --
+2026-11-27 15:40:03.297   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Spanish.isl
+2026-11-27 15:40:03.297   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.297   Installing the file.
+2026-11-27 15:40:03.298   Successfully installed the file.
+2026-11-27 15:40:03.298   -- File entry --
+2026-11-27 15:40:03.298   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Turkish.isl
+2026-11-27 15:40:03.298   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.298   Installing the file.
+2026-11-27 15:40:03.300   Successfully installed the file.
+2026-11-27 15:40:03.300   -- File entry --
+2026-11-27 15:40:03.300   Dest filename: C:\Program Files (x86)\Inno Setup 6\Languages\Ukrainian.isl
+2026-11-27 15:40:03.300   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.300   Installing the file.
+2026-11-27 15:40:03.301   Successfully installed the file.
+2026-11-27 15:40:03.301   -- File entry --
+2026-11-27 15:40:03.301   Dest filename: C:\Program Files (x86)\Inno Setup 6\SetupClassicIcon.ico
+2026-11-27 15:40:03.301   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.301   Installing the file.
+2026-11-27 15:40:03.302   Successfully installed the file.
+2026-11-27 15:40:03.302   -- File entry --
+2026-11-27 15:40:03.302   Dest filename: C:\Program Files (x86)\Inno Setup 6\WizClassicImage.bmp
+2026-11-27 15:40:03.303   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.303   Installing the file.
+2026-11-27 15:40:03.303   Successfully installed the file.
+2026-11-27 15:40:03.304   -- File entry --
+2026-11-27 15:40:03.304   Dest filename: C:\Program Files (x86)\Inno Setup 6\WizClassicImage-IS.bmp
+2026-11-27 15:40:03.304   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.304   Installing the file.
+2026-11-27 15:40:03.306   Successfully installed the file.
+2026-11-27 15:40:03.306   -- File entry --
+2026-11-27 15:40:03.306   Dest filename: C:\Program Files (x86)\Inno Setup 6\WizClassicSmallImage.bmp
+2026-11-27 15:40:03.306   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.306   Installing the file.
+2026-11-27 15:40:03.307   Successfully installed the file.
+2026-11-27 15:40:03.307   -- File entry --
+2026-11-27 15:40:03.307   Dest filename: C:\Program Files (x86)\Inno Setup 6\WizClassicSmallImage-IS.bmp
+2026-11-27 15:40:03.307   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.307   Installing the file.
+2026-11-27 15:40:03.308   Successfully installed the file.
+2026-11-27 15:40:03.308   -- File entry --
+2026-11-27 15:40:03.308   Dest filename: C:\Program Files (x86)\Inno Setup 6\iszlib.dll
+2026-11-27 15:40:03.308   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.308   Installing the file.
+2026-11-27 15:40:03.310   Successfully installed the file.
+2026-11-27 15:40:03.310   -- File entry --
+2026-11-27 15:40:03.311   Dest filename: C:\Program Files (x86)\Inno Setup 6\isunzlib.dll
+2026-11-27 15:40:03.311   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.311   Installing the file.
+2026-11-27 15:40:03.312   Successfully installed the file.
+2026-11-27 15:40:03.312   -- File entry --
+2026-11-27 15:40:03.312   Dest filename: C:\Program Files (x86)\Inno Setup 6\isbzip.dll
+2026-11-27 15:40:03.312   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.312   Installing the file.
+2026-11-27 15:40:03.314   Successfully installed the file.
+2026-11-27 15:40:03.314   -- File entry --
+2026-11-27 15:40:03.314   Dest filename: C:\Program Files (x86)\Inno Setup 6\isbunzip.dll
+2026-11-27 15:40:03.314   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.314   Installing the file.
+2026-11-27 15:40:03.315   Successfully installed the file.
+2026-11-27 15:40:03.315   -- File entry --
+2026-11-27 15:40:03.315   Dest filename: C:\Program Files (x86)\Inno Setup 6\islzma.dll
+2026-11-27 15:40:03.316   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.316   Installing the file.
+2026-11-27 15:40:03.319   Successfully installed the file.
+2026-11-27 15:40:03.319   -- File entry --
+2026-11-27 15:40:03.320   Dest filename: C:\Program Files (x86)\Inno Setup 6\islzma32.exe
+2026-11-27 15:40:03.320   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.320   Installing the file.
+2026-11-27 15:40:03.322   Successfully installed the file.
+2026-11-27 15:40:03.322   -- File entry --
+2026-11-27 15:40:03.323   Dest filename: C:\Program Files (x86)\Inno Setup 6\islzma64.exe
+2026-11-27 15:40:03.323   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.323   Installing the file.
+2026-11-27 15:40:03.326   Successfully installed the file.
+2026-11-27 15:40:03.326   -- File entry --
+2026-11-27 15:40:03.326   Dest filename: C:\Program Files (x86)\Inno Setup 6\whatsnew.htm
+2026-11-27 15:40:03.326   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.326   Installing the file.
+2026-11-27 15:40:03.327   Successfully installed the file.
+2026-11-27 15:40:03.327   -- File entry --
+2026-11-27 15:40:03.327   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\64Bit.iss
+2026-11-27 15:40:03.328   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.328   Installing the file.
+2026-11-27 15:40:03.328   Creating directory: C:\Program Files (x86)\Inno Setup 6\Examples
+2026-11-27 15:40:03.328   Successfully installed the file.
+2026-11-27 15:40:03.329   -- File entry --
+2026-11-27 15:40:03.329   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\64BitTwoArch.iss
+2026-11-27 15:40:03.329   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.329   Installing the file.
+2026-11-27 15:40:03.330   Successfully installed the file.
+2026-11-27 15:40:03.330   -- File entry --
+2026-11-27 15:40:03.330   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\64BitThreeArch.iss
+2026-11-27 15:40:03.330   Time stamp of our file: 2024-04-26 07:00:00.000
+2026-11-27 15:40:03.330   Installing the file.
+2026-11-27 15:40:03.330   Successfully installed the file.
+2026-11-27 15:40:03.330   -- File entry --
+2026-11-27 15:40:03.330   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\AllPagesExample.iss
+2026-11-27 15:40:03.330   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.330   Installing the file.
+2026-11-27 15:40:03.333   Successfully installed the file.
+2026-11-27 15:40:03.333   -- File entry --
+2026-11-27 15:40:03.333   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\CodeAutomation.iss
+2026-11-27 15:40:03.333   Time stamp of our file: 2024-06-06 07:00:00.000
+2026-11-27 15:40:03.333   Installing the file.
+2026-11-27 15:40:03.334   Successfully installed the file.
+2026-11-27 15:40:03.335   -- File entry --
+2026-11-27 15:40:03.335   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\CodeAutomation2.iss
+2026-11-27 15:40:03.335   Time stamp of our file: 2024-06-06 07:00:00.000
+2026-11-27 15:40:03.335   Installing the file.
+2026-11-27 15:40:03.336   Successfully installed the file.
+2026-11-27 15:40:03.337   -- File entry --
+2026-11-27 15:40:03.337   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\CodeClasses.iss
+2026-11-27 15:40:03.337   Time stamp of our file: 2024-05-10 07:00:00.000
+2026-11-27 15:40:03.337   Installing the file.
+2026-11-27 15:40:03.338   Successfully installed the file.
+2026-11-27 15:40:03.338   -- File entry --
+2026-11-27 15:40:03.338   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\CodeDlg.iss
+2026-11-27 15:40:03.338   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.338   Installing the file.
+2026-11-27 15:40:03.339   Successfully installed the file.
+2026-11-27 15:40:03.339   -- File entry --
+2026-11-27 15:40:03.339   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\CodeDll.iss
+2026-11-27 15:40:03.339   Time stamp of our file: 2024-05-28 07:00:00.000
+2026-11-27 15:40:03.339   Installing the file.
+2026-11-27 15:40:03.340   Successfully installed the file.
+2026-11-27 15:40:03.340   -- File entry --
+2026-11-27 15:40:03.340   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\CodeDownloadFiles.iss
+2026-11-27 15:40:03.341   Time stamp of our file: 2024-05-22 07:00:00.000
+2026-11-27 15:40:03.341   Installing the file.
+2026-11-27 15:40:03.341   Successfully installed the file.
+2026-11-27 15:40:03.341   -- File entry --
+2026-11-27 15:40:03.341   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\CodeExample1.iss
+2026-11-27 15:40:03.341   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.341   Installing the file.
+2026-11-27 15:40:03.343   Successfully installed the file.
+2026-11-27 15:40:03.343   -- File entry --
+2026-11-27 15:40:03.343   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\CodePrepareToInstall.iss
+2026-11-27 15:40:03.343   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.343   Installing the file.
+2026-11-27 15:40:03.344   Successfully installed the file.
+2026-11-27 15:40:03.344   -- File entry --
+2026-11-27 15:40:03.344   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\Components.iss
+2026-11-27 15:40:03.344   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.344   Installing the file.
+2026-11-27 15:40:03.345   Successfully installed the file.
+2026-11-27 15:40:03.345   -- File entry --
+2026-11-27 15:40:03.345   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\Example1.iss
+2026-11-27 15:40:03.345   Time stamp of our file: 2024-05-26 07:00:00.000
+2026-11-27 15:40:03.345   Installing the file.
+2026-11-27 15:40:03.346   Successfully installed the file.
+2026-11-27 15:40:03.346   -- File entry --
+2026-11-27 15:40:03.346   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\Example2.iss
+2026-11-27 15:40:03.346   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.346   Installing the file.
+2026-11-27 15:40:03.347   Successfully installed the file.
+2026-11-27 15:40:03.347   -- File entry --
+2026-11-27 15:40:03.347   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\Example3.iss
+2026-11-27 15:40:03.347   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.347   Installing the file.
+2026-11-27 15:40:03.348   Successfully installed the file.
+2026-11-27 15:40:03.348   -- File entry --
+2026-11-27 15:40:03.348   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\ISPPExample1.iss
+2026-11-27 15:40:03.348   Time stamp of our file: 2024-05-19 07:00:00.000
+2026-11-27 15:40:03.348   Installing the file.
+2026-11-27 15:40:03.349   Successfully installed the file.
+2026-11-27 15:40:03.349   -- File entry --
+2026-11-27 15:40:03.349   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\ISPPExample1License.txt
+2026-11-27 15:40:03.349   Time stamp of our file: 2012-10-29 07:00:00.000
+2026-11-27 15:40:03.349   Installing the file.
+2026-11-27 15:40:03.350   Successfully installed the file.
+2026-11-27 15:40:03.350   -- File entry --
+2026-11-27 15:40:03.350   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\License.txt
+2026-11-27 15:40:03.350   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.350   Installing the file.
+2026-11-27 15:40:03.351   Successfully installed the file.
+2026-11-27 15:40:03.351   -- File entry --
+2026-11-27 15:40:03.351   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\Languages.iss
+2026-11-27 15:40:03.351   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.351   Installing the file.
+2026-11-27 15:40:03.352   Successfully installed the file.
+2026-11-27 15:40:03.352   -- File entry --
+2026-11-27 15:40:03.352   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll.dll
+2026-11-27 15:40:03.353   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.353   Installing the file.
+2026-11-27 15:40:03.354   Successfully installed the file.
+2026-11-27 15:40:03.354   -- File entry --
+2026-11-27 15:40:03.354   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyProg.chm
+2026-11-27 15:40:03.354   Time stamp of our file: 2016-02-07 07:00:00.000
+2026-11-27 15:40:03.354   Installing the file.
+2026-11-27 15:40:03.356   Successfully installed the file.
+2026-11-27 15:40:03.356   -- File entry --
+2026-11-27 15:40:03.356   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyProg.exe
+2026-11-27 15:40:03.356   Time stamp of our file: 2024-05-05 07:00:00.000
+2026-11-27 15:40:03.356   Installing the file.
+2026-11-27 15:40:03.358   Successfully installed the file.
+2026-11-27 15:40:03.358   -- File entry --
+2026-11-27 15:40:03.358   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyProg-Arm64.exe
+2026-11-27 15:40:03.359   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.359   Installing the file.
+2026-11-27 15:40:03.361   Successfully installed the file.
+2026-11-27 15:40:03.361   -- File entry --
+2026-11-27 15:40:03.361   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyProg-x64.exe
+2026-11-27 15:40:03.361   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.361   Installing the file.
+2026-11-27 15:40:03.362   Successfully installed the file.
+2026-11-27 15:40:03.363   -- File entry --
+2026-11-27 15:40:03.363   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\PowerShell.iss
+2026-11-27 15:40:03.363   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.363   Installing the file.
+2026-11-27 15:40:03.364   Successfully installed the file.
+2026-11-27 15:40:03.364   -- File entry --
+2026-11-27 15:40:03.364   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\Readme.txt
+2026-11-27 15:40:03.364   Time stamp of our file: 2024-04-03 07:00:00.000
+2026-11-27 15:40:03.364   Installing the file.
+2026-11-27 15:40:03.365   Successfully installed the file.
+2026-11-27 15:40:03.365   -- File entry --
+2026-11-27 15:40:03.365   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\Readme-Dutch.txt
+2026-11-27 15:40:03.365   Time stamp of our file: 2012-10-29 07:00:00.000
+2026-11-27 15:40:03.365   Installing the file.
+2026-11-27 15:40:03.367   Successfully installed the file.
+2026-11-27 15:40:03.367   -- File entry --
+2026-11-27 15:40:03.367   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\Readme-German.txt
+2026-11-27 15:40:03.367   Time stamp of our file: 2012-10-29 07:00:00.000
+2026-11-27 15:40:03.367   Installing the file.
+2026-11-27 15:40:03.368   Successfully installed the file.
+2026-11-27 15:40:03.368   -- File entry --
+2026-11-27 15:40:03.368   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\UnicodeExample1.iss
+2026-11-27 15:40:03.368   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.368   Installing the file.
+2026-11-27 15:40:03.369   Successfully installed the file.
+2026-11-27 15:40:03.369   -- File entry --
+2026-11-27 15:40:03.369   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\UninstallCodeExample1.iss
+2026-11-27 15:40:03.369   Time stamp of our file: 2024-04-18 07:00:00.000
+2026-11-27 15:40:03.369   Installing the file.
+2026-11-27 15:40:03.370   Successfully installed the file.
+2026-11-27 15:40:03.370   -- File entry --
+2026-11-27 15:40:03.370   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C\MyDll.c
+2026-11-27 15:40:03.371   Time stamp of our file: 2016-02-07 07:00:00.000
+2026-11-27 15:40:03.371   Installing the file.
+2026-11-27 15:40:03.371   Creating directory: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll
+2026-11-27 15:40:03.371   Creating directory: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C
+2026-11-27 15:40:03.372   Successfully installed the file.
+2026-11-27 15:40:03.372   -- File entry --
+2026-11-27 15:40:03.372   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C\MyDll.def
+2026-11-27 15:40:03.372   Time stamp of our file: 2016-02-07 07:00:00.000
+2026-11-27 15:40:03.372   Installing the file.
+2026-11-27 15:40:03.372   Successfully installed the file.
+2026-11-27 15:40:03.372   -- File entry --
+2026-11-27 15:40:03.374   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C\MyDll.dsp
+2026-11-27 15:40:03.374   Time stamp of our file: 2016-02-07 07:00:00.000
+2026-11-27 15:40:03.374   Installing the file.
+2026-11-27 15:40:03.374   Successfully installed the file.
+2026-11-27 15:40:03.374   -- File entry --
+2026-11-27 15:40:03.374   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C#\MyDll.cs
+2026-11-27 15:40:03.374   Time stamp of our file: 2016-02-07 07:00:00.000
+2026-11-27 15:40:03.374   Installing the file.
+2026-11-27 15:40:03.375   Creating directory: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C#
+2026-11-27 15:40:03.375   Successfully installed the file.
+2026-11-27 15:40:03.375   -- File entry --
+2026-11-27 15:40:03.375   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C#\MyDll.csproj
+2026-11-27 15:40:03.375   Time stamp of our file: 2016-02-07 07:00:00.000
+2026-11-27 15:40:03.375   Installing the file.
+2026-11-27 15:40:03.377   Successfully installed the file.
+2026-11-27 15:40:03.377   -- File entry --
+2026-11-27 15:40:03.377   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C#\MyDll.sln
+2026-11-27 15:40:03.377   Time stamp of our file: 2016-02-07 07:00:00.000
+2026-11-27 15:40:03.377   Installing the file.
+2026-11-27 15:40:03.377   Successfully installed the file.
+2026-11-27 15:40:03.377   -- File entry --
+2026-11-27 15:40:03.377   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C#\packages.config
+2026-11-27 15:40:03.378   Time stamp of our file: 2016-02-07 07:00:00.000
+2026-11-27 15:40:03.378   Installing the file.
+2026-11-27 15:40:03.378   Successfully installed the file.
+2026-11-27 15:40:03.378   -- File entry --
+2026-11-27 15:40:03.378   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C#\Properties\AssemblyInfo.cs
+2026-11-27 15:40:03.378   Time stamp of our file: 2016-02-07 07:00:00.000
+2026-11-27 15:40:03.378   Installing the file.
+2026-11-27 15:40:03.378   Creating directory: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\C#\Properties
+2026-11-27 15:40:03.380   Successfully installed the file.
+2026-11-27 15:40:03.380   -- File entry --
+2026-11-27 15:40:03.380   Dest filename: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\Delphi\MyDll.dpr
+2026-11-27 15:40:03.381   Time stamp of our file: 2012-10-29 07:00:00.000
+2026-11-27 15:40:03.381   Installing the file.
+2026-11-27 15:40:03.381   Creating directory: C:\Program Files (x86)\Inno Setup 6\Examples\MyDll\Delphi
+2026-11-27 15:40:03.382   Successfully installed the file.
+2026-11-27 15:40:03.382   -- File entry --
+2026-11-27 15:40:03.382   Dest filename: C:\Program Files (x86)\Inno Setup 6\ISPP.chm
+2026-11-27 15:40:03.382   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.382   Installing the file.
+2026-11-27 15:40:03.387   Successfully installed the file.
+2026-11-27 15:40:03.387   -- File entry --
+2026-11-27 15:40:03.388   Dest filename: C:\Program Files (x86)\Inno Setup 6\ISPP.dll
+2026-11-27 15:40:03.388   Time stamp of our file: 2024-06-09 07:00:00.000
+2026-11-27 15:40:03.388   Installing the file.
+2026-11-27 15:40:03.401   Successfully installed the file.
+2026-11-27 15:40:03.402   -- File entry --
+2026-11-27 15:40:03.402   Dest filename: C:\Program Files (x86)\Inno Setup 6\ISPPBuiltins.iss
+2026-11-27 15:40:03.402   Time stamp of our file: 2024-05-10 07:00:00.000
+2026-11-27 15:40:03.402   Installing the file.
+2026-11-27 15:40:03.403   Successfully installed the file.
+2026-11-27 15:40:03.403   -- Icon entry --
+2026-11-27 15:40:03.403   Dest filename: C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Inno Setup 6\Inno Setup Compiler.lnk
+2026-11-27 15:40:03.404   Creating directory: C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Inno Setup 6
+2026-11-27 15:40:03.421   Creating the icon.
+2026-11-27 15:40:03.542   Successfully created the icon.
+2026-11-27 15:40:03.547   -- Icon entry --
+2026-11-27 15:40:03.547   Dest filename: C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Inno Setup 6\Inno Setup Documentation.lnk
+2026-11-27 15:40:03.548   Creating the icon.
+2026-11-27 15:40:03.552   Successfully created the icon.
+2026-11-27 15:40:03.557   -- Icon entry --
+2026-11-27 15:40:03.557   Dest filename: C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Inno Setup 6\Inno Setup Example Scripts.lnk
+2026-11-27 15:40:03.558   Creating the icon.
+2026-11-27 15:40:03.561   Successfully created the icon.
+2026-11-27 15:40:03.566   -- Icon entry --
+2026-11-27 15:40:03.566   Dest filename: C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Inno Setup 6\Inno Setup FAQ.lnk
+2026-11-27 15:40:03.567   Creating the icon.
+2026-11-27 15:40:03.569   Successfully created the icon.
+2026-11-27 15:40:03.575   -- Icon entry --
+2026-11-27 15:40:03.575   Dest filename: C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Inno Setup 6\Inno Setup Revision History.lnk
+2026-11-27 15:40:03.577   Creating the icon.
+2026-11-27 15:40:03.579   Successfully created the icon.
+2026-11-27 15:40:03.586   -- INI entry --
+2026-11-27 15:40:03.586   Dest filename: C:\Program Files (x86)\Inno Setup 6\isfaq.url
+2026-11-27 15:40:03.586   Section: InternetShortcut
+2026-11-27 15:40:03.586   Entry: URL
+2026-11-27 15:40:03.586   Value: https://jrsoftware.org/isfaq.php
+2026-11-27 15:40:03.587   Updating the .INI file.
+2026-11-27 15:40:03.588   Successfully updated the .INI file.
+2026-11-27 15:40:03.588   Saving uninstall information.
+2026-11-27 15:40:03.588   Writing uninstaller messages: C:\Program Files (x86)\Inno Setup 6\unins000.msg
+2026-11-27 15:40:03.589   Creating new uninstall key: HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1
+2026-11-27 15:40:03.592   Writing uninstall key values.
+2026-11-27 15:40:03.593   Detected previous non administrative install? Yes
+2026-11-27 15:40:03.593   Detected previous administrative 64-bit install? No
+2026-11-27 15:40:03.593   Marked uninstall display name to avoid duplicate entries. New display name: Inno Setup version 6.3.0 (All users)
+2026-11-27 15:40:03.597   Installation process succeeded.
+2026-11-27 15:40:03.603   -- Run entry --
+2026-11-27 15:40:03.603   Run as: Current user
+2026-11-27 15:40:03.603   Type: Exec
+2026-11-27 15:40:03.603   Filename: C:\Program Files (x86)\Inno Setup 6\Compil32.exe
+2026-11-27 15:40:03.603   Parameters: /ASSOC
+2026-11-27 15:40:03.818   Process exit code: 0
+2026-11-27 15:40:03.820   Need to restart Windows? No
+2026-11-27 15:40:03.824   Deinitializing Setup.
+2026-11-27 15:40:03.834   Log closed.
