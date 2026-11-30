@@ -27,7 +27,7 @@ SYNC_SNAPSHOT_TABLE = "app_sync_row_snapshot"
 SYNC_BASELINE_TABLE = "app_sync_baseline"
 SYNC_MODES = {"all", "new", "updated"}
 
-# ตัวเลือกประหยัดแบนด์วิดท์สำหรับการซิงค์สองชั้น (JHCIS→District→HostAtom)
+# ตัวเลือกประหยัดแบนด์วิดท์สำหรับการซิงค์สองชั้น (JHCIS→District→Host DB)
 SYNC_OPTION_MODES = {"incremental", "full"}
 HOSPITAL_SCOPES = {"selected_only", "all"}
 DEFAULT_INCREMENTAL_DAYS = 3
@@ -77,6 +77,60 @@ def log_error(msg):
         print(msg, file=sys.stderr)
 
 
+def _repair_hospital_name_encoding(name):
+    prefix = "\u0e40\u0e18\u0e03\u0e40\u0e18"
+    repeated_marker = "\u0e40\u0e18"
+    if (
+        not isinstance(name, str)
+        or (
+            not name.startswith(prefix)
+            and name.count(repeated_marker) < 2
+        )
+    ):
+        return name
+
+    cp874_bytes = {}
+    for byte_value in range(256):
+        try:
+            character = bytes((byte_value,)).decode("cp874")
+        except UnicodeDecodeError:
+            continue
+        cp874_bytes.setdefault(character, byte_value)
+
+    recovered_bytes = bytearray()
+    for character in name:
+        codepoint = ord(character)
+        if 0x80 <= codepoint <= 0x9F:
+            recovered_bytes.append(codepoint)
+        elif character in cp874_bytes:
+            recovered_bytes.append(cp874_bytes[character])
+        else:
+            return name
+
+    try:
+        recovered = recovered_bytes.decode("utf-8")
+    except UnicodeDecodeError:
+        return name
+    if not any("\u0e00" <= character <= "\u0e7f" for character in recovered):
+        return name
+    if any(ord(character) < 0x20 or 0x7F <= ord(character) <= 0x9F for character in recovered):
+        return name
+    return recovered
+
+
+def _repair_hospital_names(config):
+    if not isinstance(config, dict):
+        return config
+    hospitals = config.get("hospitals", [])
+    if isinstance(hospitals, list):
+        for hospital in hospitals:
+            if isinstance(hospital, dict):
+                hospital["name"] = _repair_hospital_name_encoding(
+                    hospital.get("name")
+                )
+    return config
+
+
 def load_config():
     """อ่านการตั้งค่าจาก config.json (UTF-8)"""
     if not os.path.exists(CONFIG_FILE):
@@ -88,7 +142,7 @@ def load_config():
                 config = json.load(template_file)
             with open(CONFIG_FILE, "x", encoding="utf-8") as config_file:
                 json.dump(config, config_file, ensure_ascii=False, indent=2)
-            return config
+            return _repair_hospital_names(config)
         except FileExistsError:
             pass
         except (json.JSONDecodeError, OSError) as error:
@@ -96,7 +150,7 @@ def load_config():
             return {}
     try:
         with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-            return json.load(f)
+            return _repair_hospital_names(json.load(f))
     except (json.JSONDecodeError, OSError) as e:
         log_error(f"ไม่สามารถอ่าน config.json ได้: {str(e)}")
         return {}
@@ -156,6 +210,7 @@ def get_jhcis_connection(hospital, jhcis_default):
         database=database,
         user=user,
         use_pure=True,
+        charset="utf8mb4",
         password=password,
         connect_timeout=10,
         autocommit=True
@@ -164,7 +219,7 @@ def get_jhcis_connection(hospital, jhcis_default):
 
 def get_hostatom_connection(hostatom_db):
     """
-    สร้างการเชื่อมต่อ MySQL บน HostAtom (Web Hosting)
+    สร้างการเชื่อมต่อ MySQL บน Host DB (Web Hosting)
     กำหนด connect_timeout=15 เพื่อรองรับความหน่วงของอินเทอร์เน็ต
     """
     return mysql.connector.connect(
@@ -173,6 +228,7 @@ def get_hostatom_connection(hostatom_db):
         database=hostatom_db["database"],
         user=hostatom_db["user"],
         use_pure=True,
+        charset="utf8mb4",
         password=hostatom_db["password"],
         connect_timeout=15,
         autocommit=True
@@ -181,7 +237,7 @@ def get_hostatom_connection(hostatom_db):
 
 def test_hostatom_connection(hostatom_db):
     """
-    ทดสอบการเชื่อมต่อ HostAtom และตรวจสอบว่ามีตาราง central_person อยู่หรือไม่
+    ทดสอบการเชื่อมต่อ Host DB และตรวจสอบว่ามีตาราง central_person อยู่หรือไม่
     คืนค่า (สำเร็จไหม, ข้อความแจ้ง)
     """
     try:
@@ -425,7 +481,7 @@ def inspect_jhcis_select_columns(hospital, jhcis_default, query):
 
 def upsert_person_to_hostatom(conn, rows, batch_size=500):
     """
-    ส่งข้อมูลขึ้น HostAtom แบบ Batch Upsert (ON DUPLICATE KEY UPDATE)
+    ส่งข้อมูลขึ้น Host DB แบบ Batch Upsert (ON DUPLICATE KEY UPDATE)
     แยกเป็นก้อนย่อยตาม batch_size เพื่อป้องกัน max_allowed_packet และ gone away
     """
     if not rows:
@@ -480,7 +536,7 @@ def upsert_person_to_hostatom(conn, rows, batch_size=500):
 def sync_hospital(hospital, jhcis_default, hostatom_db, batch_size=500, sync_options=None):
     """
     ซิงค์ข้อมูล person ของโรงพยาบาลแห่งเดียว
-    ขั้นตอน: เช็ก VPN -> ดึงจาก JHCIS -> ส่งขึ้น HostAtom แบบ Upsert
+    ขั้นตอน: เช็ก VPN -> ดึงจาก JHCIS -> ส่งขึ้น Host DB แบบ Upsert
     """
     sync_options = normalize_sync_options(sync_options)
     result = {
@@ -513,7 +569,7 @@ def sync_hospital(hospital, jhcis_default, hostatom_db, batch_size=500, sync_opt
             log_info(f"[{hospital['code']}] {hospital['name']} - {result['message']}")
             return result
 
-        # ขั้นที่ 3: ส่งขึ้น HostAtom แบบ Batch Upsert
+        # ขั้นที่ 3: ส่งขึ้น Host DB แบบ Batch Upsert
         conn_hostatom = get_hostatom_connection(hostatom_db)
         count = upsert_person_to_hostatom(conn_hostatom, rows, batch_size)
         conn_hostatom.close()
@@ -720,6 +776,7 @@ def get_district_connection(district_db):
         database=database,
         user=user,
         use_pure=True,
+        charset="utf8mb4",
         password=str(district_db["password"]),
         connect_timeout=5,
         autocommit=False
@@ -731,16 +788,17 @@ def get_district_sync_hostatom_connection(hostatom_db):
     database = str(hostatom_db.get("database", "")).strip()
     user = str(hostatom_db.get("user", "")).strip()
     if not host or not database or not user:
-        raise ValueError("กรุณาตั้งค่า Host, Database และ User ของ HostAtom")
+        raise ValueError("กรุณาตั้งค่า Host, Database และ User ของ Host DB")
     port = int(hostatom_db.get("port", 3306))
     if not 1 <= port <= 65535:
-        raise ValueError("Port ของ HostAtom ต้องอยู่ระหว่าง 1 ถึง 65535")
+        raise ValueError("Port ของ Host DB ต้องอยู่ระหว่าง 1 ถึง 65535")
     return mysql.connector.connect(
         host=host,
         port=port,
         database=database,
         user=user,
         use_pure=True,
+        charset="utf8mb4",
         password=str(hostatom_db.get("password", "")),
         connect_timeout=15,
         autocommit=False
@@ -771,7 +829,7 @@ def test_district_sync_hostatom_connection(hostatom_db):
         cursor.execute("SELECT 1")
         cursor.fetchone()
         cursor.close()
-        return True, "เชื่อมต่อ HostAtom Port 3306 สำเร็จ"
+        return True, "เชื่อมต่อ Host DB Port 3306 สำเร็จ"
     except (Error, TypeError, ValueError) as error:
         return False, str(error)
     finally:
@@ -787,7 +845,8 @@ def get_sql_mappings(district_db):
             """
             SELECT id, task_code, task_name, jhcis_extract_sql,
                    district_table AS local_source_table, host_staging_table,
-                   host_procedure_name, is_active, sort_order, updated_at
+                   host_procedure_name, f43_filename, is_active, sort_order,
+                   updated_at
             FROM sql_mapping
             ORDER BY sort_order, id
             """
@@ -812,6 +871,11 @@ def save_sql_mapping(district_db, mapping):
     host_procedure_name = _validate_dynamic_identifier(
         mapping.get("host_procedure_name"), "host_procedure_name"
     )
+    f43_filename = str(mapping.get("f43_filename") or "").strip() or None
+    if f43_filename and (
+        len(f43_filename) > 100 or "/" in f43_filename or "\\" in f43_filename
+    ):
+        raise ValueError("f43_filename ต้องเป็นชื่อแฟ้มไม่เกิน 100 ตัวอักษร")
     values = (
         task_code,
         task_name,
@@ -821,6 +885,7 @@ def save_sql_mapping(district_db, mapping):
         local_source_table,
         host_staging_table,
         host_procedure_name,
+        f43_filename,
         1 if mapping.get("is_active", True) else 0,
         int(mapping.get("sort_order", 0)),
     )
@@ -833,7 +898,8 @@ def save_sql_mapping(district_db, mapping):
                 UPDATE sql_mapping
                 SET task_code=%s, task_name=%s, jhcis_extract_sql=%s,
                     district_table=%s, host_staging_table=%s,
-                    host_procedure_name=%s, is_active=%s, sort_order=%s
+                    host_procedure_name=%s, f43_filename=%s,
+                    is_active=%s, sort_order=%s
                 WHERE id=%s
                 """,
                 values + (int(mapping["id"]),)
@@ -843,14 +909,16 @@ def save_sql_mapping(district_db, mapping):
                 """
                 INSERT INTO sql_mapping (
                     task_code, task_name, jhcis_extract_sql, district_table,
-                    host_staging_table, host_procedure_name, is_active, sort_order
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                    host_staging_table, host_procedure_name, f43_filename,
+                    is_active, sort_order
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 ON DUPLICATE KEY UPDATE
                     task_name=VALUES(task_name),
                     jhcis_extract_sql=VALUES(jhcis_extract_sql),
                     district_table=VALUES(district_table),
                     host_staging_table=VALUES(host_staging_table),
                     host_procedure_name=VALUES(host_procedure_name),
+                    f43_filename=VALUES(f43_filename),
                     is_active=VALUES(is_active),
                     sort_order=VALUES(sort_order)
                 """,
@@ -1210,7 +1278,14 @@ def sync_jhcis_to_district(
             f"VALUES ({', '.join(['%s'] * len(insert_columns))}) "
             f"ON DUPLICATE KEY UPDATE "
             + ", ".join(
-                f"{_quote_dynamic_identifier(column)}=VALUES({_quote_dynamic_identifier(column)})"
+                (
+                    f"{_quote_dynamic_identifier(column)}="
+                    f"COALESCE(NULLIF(NULLIF(VALUES({_quote_dynamic_identifier(column)}), 0), ''), "
+                    f"{_quote_dynamic_identifier(column)})"
+                    if column.lower() in ("xgis", "ygis")
+                    else
+                    f"{_quote_dynamic_identifier(column)}=VALUES({_quote_dynamic_identifier(column)})"
+                )
                 for column in insert_columns
             )
         )
@@ -1360,7 +1435,8 @@ def count_jhcis_incremental(task_row, hospital, jhcis_default, sync_options=None
 
 
 def run_sync_task(task_row, config=None, progress_callback=None,
-                  sync_options=None, selected_hospcodes=None, cutoff=None):
+                  sync_options=None, selected_hospcodes=None, cutoff=None,
+                  source_filter=None):
     config = config or load_config()
     district_db = get_district_db_config(config)
     hostatom_db = config.get("hostatom_db", {})
@@ -1451,6 +1527,46 @@ def run_sync_task(task_row, config=None, progress_callback=None,
                 )
                 where_params.extend(valid_codes)
                 scope_text = "เฉพาะที่เลือก"
+
+        if source_filter is not None:
+            filter_columns = source_filter.get("columns") or []
+            filter_keys = source_filter.get("keys") or []
+            if not filter_columns or not filter_keys:
+                raise ValueError("ตัวกรองแถวที่นำเข้าต้องมีคอลัมน์และ Primary Key")
+            resolved_columns = []
+            for column in filter_columns:
+                safe_column = _validate_dynamic_identifier(
+                    column, "คอลัมน์ Primary Key"
+                )
+                resolved = source_by_lower.get(safe_column.lower())
+                if resolved is None:
+                    raise ValueError(
+                        f"ไม่พบคอลัมน์ Primary Key {safe_column} ใน {source_table}"
+                    )
+                resolved_columns.append(resolved)
+            normalized_keys = []
+            seen_keys = set()
+            for key in filter_keys:
+                key = tuple(key)
+                if len(key) != len(resolved_columns) or any(
+                    value is None for value in key
+                ):
+                    raise ValueError("รูปแบบ Primary Key ของรายการนำเข้าไม่ถูกต้อง")
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    normalized_keys.append(key)
+            column_sql = ", ".join(
+                _quote_dynamic_identifier(column) for column in resolved_columns
+            )
+            key_sql = ", ".join(
+                "(" + ", ".join(["%s"] * len(resolved_columns)) + ")"
+                for _ in normalized_keys
+            )
+            where_clauses.append(f"({column_sql}) IN ({key_sql})")
+            where_params.extend(
+                value for key in normalized_keys for value in key
+            )
+            scope_text += " | เฉพาะ Primary Key ที่นำเข้า"
 
         # โหมดข้อมูล: Incremental กรองเฉพาะรายการที่เพิ่งอัปเดต
         if sync_options["sync_mode"] == "incremental":
@@ -1648,7 +1764,7 @@ def run_sync_task(task_row, config=None, progress_callback=None,
             try:
                 hostatom_connection.rollback()
             except Error as rollback_error:
-                log_error(f"[{task_code}] rollback HostAtom ล้มเหลว: {rollback_error}")
+                log_error(f"[{task_code}] rollback Host DB ล้มเหลว: {rollback_error}")
         log_error(f"[{task_code}] Pipeline ล้มเหลว: {error}")
         raise
     finally:
@@ -1737,34 +1853,67 @@ def preview_incremental_counts(selected_hospitals, days_back, progress_callback=
     })
     mappings = _load_active_mappings(district_db)
     counts = {}
+    errors = []
     total_jhcis = 0
     total_district = 0
     for hospital in selected_hospitals:
         code = str(hospital.get("code", "")).strip()
         jhcis_count = 0
         district_count = 0
+        hospital_errors = []
         for mapping in mappings:
             task_code = str(mapping.get("task_code", "")).strip()
+            if not str(mapping.get("jhcis_extract_sql") or "").strip():
+                _report_progress(
+                    progress_callback,
+                    f"[{code}] / {task_code}: ข้าม JHCIS "
+                    "เพราะยังไม่มี jhcis_extract_sql",
+                )
+                try:
+                    district_count += _count_district_updated(
+                        mapping, district_db, code, opts, cutoff
+                    )
+                except Exception as error:
+                    message = (
+                        f"{code} / {task_code}: เช็คฐานอำเภอล้มเหลว - {error}"
+                    )
+                    hospital_errors.append(message)
+                    errors.append(message)
+                    _report_progress(
+                        progress_callback,
+                        message,
+                    )
+                continue
             try:
                 result = count_jhcis_incremental(
                     mapping, hospital, jhcis_default, opts, cutoff
                 )
                 jhcis_count += result["count"]
             except Exception as error:
+                message = f"{code} / {task_code}: เช็ค JHCIS ล้มเหลว - {error}"
+                hospital_errors.append(message)
+                errors.append(message)
                 _report_progress(
                     progress_callback,
-                    f"[{code}] / {task_code}: เช็ค JHCIS ล้มเหลว - {error}",
+                    message,
                 )
             try:
                 district_count += _count_district_updated(
                     mapping, district_db, code, opts, cutoff
                 )
             except Exception as error:
+                message = (
+                    f"{code} / {task_code}: เช็คฐานอำเภอล้มเหลว - {error}"
+                )
+                hospital_errors.append(message)
+                errors.append(message)
                 _report_progress(
                     progress_callback,
-                    f"[{code}] / {task_code}: เช็คฐานอำเภอล้มเหลว - {error}",
+                    message,
                 )
         counts[code] = {"jhcis": jhcis_count, "district": district_count}
+        if hospital_errors:
+            counts[code]["errors"] = hospital_errors
         total_jhcis += jhcis_count
         total_district += district_count
         _report_progress(
@@ -1776,6 +1925,7 @@ def preview_incremental_counts(selected_hospitals, days_back, progress_callback=
         "counts": counts,
         "total_jhcis": total_jhcis,
         "total_district": total_district,
+        "errors": errors,
     }
 def sync_incremental_to_district(selected_hospitals, days_back, progress_callback=None,
                                  cutoff=None, config=None):
@@ -1804,6 +1954,16 @@ def sync_incremental_to_district(selected_hospitals, days_back, progress_callbac
         messages = []
         for mapping in mappings:
             task_code = str(mapping.get("task_code", "")).strip()
+            if not str(mapping.get("jhcis_extract_sql") or "").strip():
+                messages.append(
+                    f"{task_code}: ข้าม JHCIS (ยังไม่มี jhcis_extract_sql)"
+                )
+                _report_progress(
+                    progress_callback,
+                    f"[{code}] / {task_code}: ข้ามการดึง JHCIS "
+                    "เพราะยังไม่มี jhcis_extract_sql",
+                )
+                continue
             try:
                 _report = lambda m, c=0, t=0: _report_progress(progress_callback, f"[{code}] {m}")  # noqa: E731
                 result = sync_jhcis_to_district(

@@ -28,12 +28,16 @@ echo Running PyInstaller...
     --clean ^
     --onedir ^
     --windowed ^
+    --icon "%CD%\app_icon.ico" ^
     --collect-all customtkinter ^
     --collect-all mysql.connector ^
+    --exclude-module _mysql_connector ^
+    --exclude-module libmysql ^
     --hidden-import=mysql.connector ^
     --hidden-import=mysql.connector.plugins.mysql_native_password ^
     --hidden-import=mysql.connector.plugins.caching_sha2_password ^
     --hidden-import=mysql.connector.plugins.sha256_password ^
+    --add-data "%CD%\app_icon.ico;." ^
     --add-data "%CD%\config.example.json;." ^
     --add-data "%CD%\sql;sql" ^
     --add-data "%CD%\setup_district_db.sql;." ^

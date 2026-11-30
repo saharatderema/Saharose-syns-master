@@ -276,8 +276,6 @@ def setup_default_fonts(root: tk.Tk) -> str:
         ),
         default_mono,
     )
-    sql_mono_family = installed_fonts.get("consolas", mono_family)
-
     FONTS.clear()
     FONTS.update({
         name: ctk.CTkFont(family=family, size=size, weight=weight)
@@ -289,7 +287,7 @@ def setup_default_fonts(root: tk.Tk) -> str:
         "MONO": ctk.CTkFont(family=mono_family, size=14, weight="normal"),
         "MONO_CAPTION": ctk.CTkFont(family=mono_family, size=12, weight="normal"),
         "SQL": ctk.CTkFont(
-            family=sql_mono_family, size=13, weight="normal"
+            family=family, size=13, weight="normal"
         ),
     })
 

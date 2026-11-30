@@ -2,7 +2,7 @@
 """
 incremental_window.py - แผง "ส่งเฉพาะที่อัปเดต (ราย รพ.สต.)" ที่ฝังอยู่ในแท็บของหน้าควบคุม
 
-ลำดับการทำงาน 3 ขั้นตอน: ตรวจเช็ก/นับ → ส่งเข้าฐานอำเภอ → ส่งขึ้น Cloud DB (HostAtom)
+ลำดับการทำงาน 3 ขั้นตอน: ตรวจเช็ก/นับ → ส่งเข้าฐานอำเภอ → ส่งขึ้น Cloud DB (Host DB)
 ข้อความความคืบหน้าทั้งหมดส่งไปแสดงที่กล่องประมวลผลร่วมด้านล่างของหน้าควบคุม
 """
 import threading
@@ -134,7 +134,7 @@ class IncrementalSyncPanel:
         self.btn_cloud.pack(side=tk.LEFT, fill=tk.X, expand=True)
         add_tooltip(self.btn_preview, "นับเรคคอร์ดที่เปลี่ยนแปลง ยังไม่ย้ายข้อมูล")
         add_tooltip(self.btn_district, "ดึงเฉพาะเรคคอร์ดใหม่จาก JHCIS เข้าฐานอำเภอ")
-        add_tooltip(self.btn_cloud, "ส่งเรคคอร์ดใหม่ของ รพ.สต. ที่เลือกขึ้น HostAtom")
+        add_tooltip(self.btn_cloud, "ส่งเรคคอร์ดใหม่ของ รพ.สต. ที่เลือกขึ้น Host DB")
         create_muted_label(card, textvariable=self.summary_var).pack(
             anchor=tk.W, pady=(VSpacing.XS, 0)
         )
@@ -375,6 +375,27 @@ class IncrementalSyncPanel:
         except (tk.TclError, RuntimeError):
             pass
 
+    def _notify_result(self, title, summary, details, success):
+        if self._closed:
+            return
+        try:
+            self.frame.after(
+                0,
+                self.app._show_sync_result_popup,
+                title,
+                summary,
+                details,
+                success,
+            )
+        except (tk.TclError, RuntimeError) as error:
+            self._log(f"แสดง Popup สรุปผลไม่สำเร็จ: {error}", error=True)
+
+    def _report_setup_failure(self, task_label, error):
+        summary = f"เตรียม{task_label}ไม่สำเร็จ: {error}"
+        self._set_summary(summary)
+        self._log(summary, error=True)
+        self._notify_result(f"ผล{task_label}", summary, [str(error)], False)
+
     def _set_busy(self, state):
         def _apply():
             new_state = tk.DISABLED if state else tk.NORMAL
@@ -391,22 +412,29 @@ class IncrementalSyncPanel:
         except (tk.TclError, RuntimeError):
             pass
 
-    def _begin_task(self, worker, use_lock=True):
+    def _begin_task(self, worker, use_lock=True, task_label="การซิงค์"):
         """เริ่มงานเบื้องหลังแบบปลอดภัย: กันกดซ้ำ ใช้ล็อกร่วมกับแอป และคืนล็อกเสมอ."""
         if not self._selected_hospitals():
-            self._log("กรุณาเลือกสถานบริการอย่างน้อย 1 แห่ง", error=True)
-            try:
-                self.app.toast_manager.show(
-                    "กรุณาเลือกสถานบริการอย่างน้อย 1 แห่ง", "warning"
-                )
-            except Exception:
-                pass
+            message = "กรุณาเลือกสถานบริการอย่างน้อย 1 แห่ง"
+            self._log(message, error=True)
+            self._notify_result(
+                f"ไม่สามารถเริ่ม{task_label}", message, [message], False
+            )
             return False
         with self._state_lock:
             if self._busy:
+                message = "มีงานในแท็บนี้กำลังทำงาน กรุณารอให้เสร็จก่อน"
+                self._log(message, error=True)
+                self._notify_result(
+                    f"ไม่สามารถเริ่ม{task_label}", message, [message], False
+                )
                 return False
             if use_lock and not self.app.sync_lock.acquire(blocking=False):
-                self._log("มีงานซิงค์อื่นทำงานอยู่ กรุณารอให้เสร็จก่อน", error=True)
+                message = "มีงานซิงค์อื่นทำงานอยู่ กรุณารอให้เสร็จก่อน"
+                self._log(message, error=True)
+                self._notify_result(
+                    f"ไม่สามารถเริ่ม{task_label}", message, [message], False
+                )
                 return False
             self._busy = True
 
@@ -425,6 +453,12 @@ class IncrementalSyncPanel:
                 worker()
             except Exception as error:
                 self._log(f"เกิดข้อผิดพลาด: {error}", error=True)
+                self._notify_result(
+                    f"ผล{task_label}",
+                    f"{task_label} ล้มเหลว: {error}",
+                    [str(error)],
+                    False,
+                )
             finally:
                 _release()
 
@@ -434,6 +468,12 @@ class IncrementalSyncPanel:
         except RuntimeError as error:
             _release()
             self._log(f"เริ่มงานไม่สำเร็จ: {error}", error=True)
+            self._notify_result(
+                f"เริ่ม{task_label}ไม่สำเร็จ",
+                f"เริ่ม{task_label}ไม่สำเร็จ: {error}",
+                [str(error)],
+                False,
+            )
             return False
         return True
 
@@ -441,11 +481,15 @@ class IncrementalSyncPanel:
     # ขั้นที่ 1: ตรวจเช็กข้อมูลใหม่ (อ่านอย่างเดียว ไม่ใช้ sync_lock)
     # ------------------------------------------------------------------
     def _run_preview(self):
-        selected = self._selected_hospitals()
-        cutoff = self._compute_cutoff()
-        days_back = self._current_days_back()
-        label = self._mode_label()
-        config = load_config()
+        try:
+            selected = self._selected_hospitals()
+            cutoff = self._compute_cutoff()
+            days_back = self._current_days_back()
+            label = self._mode_label()
+            config = load_config()
+        except Exception as error:
+            self._report_setup_failure("ตรวจเช็กข้อมูลอัปเดต", error)
+            return
 
         def _worker():
             self._log(
@@ -468,8 +512,20 @@ class IncrementalSyncPanel:
                     self._set_cell_by_code(code, COL_JHCIS, "VPN ออฟไลน์")
                     self._log(f"[{code}] VPN ออฟไลน์ ข้ามการตรวจเช็ก", error=True)
             if not online:
-                self._set_summary("ไม่มี รพ.สต. ที่ VPN ออนไลน์ — ตรวจเช็กไม่ได้")
-                self._log("ไม่มี รพ.สต. ที่ VPN ออนไลน์", error=True)
+                summary = "ไม่มี รพ.สต. ที่ VPN ออนไลน์ — ตรวจเช็กไม่ได้"
+                details = [
+                    f"{hospital.get('code', '')} / {hospital.get('name', '')}: "
+                    "VPN ออฟไลน์ จึงไม่ได้ตรวจเช็กข้อมูล"
+                    for hospital in selected
+                ]
+                self._set_summary(summary)
+                self._log(summary, error=True)
+                self._notify_result(
+                    "ผลการตรวจเช็กข้อมูลอัปเดต",
+                    summary,
+                    details,
+                    False,
+                )
                 return
             result = preview_incremental_counts(
                 online, days_back, progress_callback=self._log,
@@ -482,20 +538,58 @@ class IncrementalSyncPanel:
                 f"พบใหม่ใน JHCIS {result['total_jhcis']:,} เรคคอร์ด | "
                 f"รอส่งขึ้น Cloud {result['total_district']:,} เรคคอร์ด"
             )
+            online_codes = {
+                str(hospital.get("code", "")).strip() for hospital in online
+            }
+            details = [
+                f"ช่วงข้อมูล: {label} (ตั้งแต่ {cutoff.strftime('%Y-%m-%d %H:%M')})"
+            ]
+            for hospital in selected:
+                code = str(hospital.get("code", "")).strip()
+                name = hospital.get("name", code)
+                if code not in online_codes:
+                    details.append(
+                        f"{code} / {name}: VPN ออฟไลน์ — ข้ามการตรวจเช็ก"
+                    )
+                    continue
+                counts = result["counts"].get(
+                    code, {"jhcis": 0, "district": 0}
+                )
+                details.append(
+                    f"{code} / {name}: JHCIS ใหม่={counts['jhcis']:,}; "
+                    f"รอส่งขึ้น Cloud={counts['district']:,}"
+                )
+            details.extend(result.get("errors", []))
+            if result.get("errors"):
+                summary += f"; ตรวจพบข้อผิดพลาด {len(result['errors'])} รายการ"
+            if len(online) < len(selected):
+                summary += f"; VPN ออฟไลน์ {len(selected) - len(online)} แห่ง"
             self._set_summary(summary)
             self._log(f"✅ สรุป: {summary}")
+            self._notify_result(
+                "ผลการตรวจเช็กข้อมูลอัปเดต",
+                summary,
+                details,
+                not result.get("errors") and len(online) == len(selected),
+            )
 
-        self._begin_task(_worker, use_lock=False)
+        self._begin_task(
+            _worker, use_lock=False, task_label="ตรวจเช็กข้อมูลอัปเดต"
+        )
 
     # ------------------------------------------------------------------
     # ขั้นที่ 2: ส่งเข้าฐานอำเภอ
     # ------------------------------------------------------------------
     def _run_district(self):
-        selected = self._selected_hospitals()
-        cutoff = self._compute_cutoff()
-        days_back = self._current_days_back()
-        label = self._mode_label()
-        config = load_config()
+        try:
+            selected = self._selected_hospitals()
+            cutoff = self._compute_cutoff()
+            days_back = self._current_days_back()
+            label = self._mode_label()
+            config = load_config()
+        except Exception as error:
+            self._report_setup_failure("ส่งข้อมูลเข้าฐานอำเภอ", error)
+            return
 
         def _worker():
             self._log(f"📥 เริ่มส่งเข้าฐานอำเภอ ({label})")
@@ -511,21 +605,51 @@ class IncrementalSyncPanel:
                     f"✅ สำเร็จ {item['sent']:,} แถว" if item["ok"]
                     else f"❌ {item['msg']}",
                 )
-            summary = f"ส่งเข้าฐานอำเภอแล้วรวม {result['total_sent']:,} แถว"
+            completed = sum(
+                bool(item.get("ok")) for item in result["results"].values()
+            )
+            total = len(result["results"])
+            success = completed == total
+            summary = (
+                f"ส่งเข้าฐานอำเภอสำเร็จ {completed}/{total} แห่ง "
+                f"รวม {result['total_sent']:,} แถว"
+            )
+            if not success:
+                summary += " (มีรายการล้มเหลว)"
+            names = {
+                str(hospital.get("code", "")).strip(): hospital.get("name", "")
+                for hospital in selected
+            }
+            details = [
+                f"{code} / {names.get(code, '')}: "
+                f"{'สำเร็จ' if item.get('ok') else 'ล้มเหลว'} "
+                f"{item.get('sent', 0):,} แถว — {item.get('msg', '')}"
+                for code, item in result["results"].items()
+            ]
             self._set_summary(summary)
             self._log(f"✅ สรุป: {summary}")
+            self._notify_result(
+                "ผลการส่งข้อมูลเข้าฐานอำเภอ",
+                summary,
+                details,
+                success,
+            )
 
-        self._begin_task(_worker)
+        self._begin_task(_worker, task_label="ส่งข้อมูลเข้าฐานอำเภอ")
 
     # ------------------------------------------------------------------
     # ขั้นที่ 3: ส่งจากอำเภอเข้า Cloud DB
     # ------------------------------------------------------------------
     def _run_cloud(self):
-        selected = self._selected_hospitals()
-        cutoff = self._compute_cutoff()
-        days_back = self._current_days_back()
-        label = self._mode_label()
-        config = load_config()
+        try:
+            selected = self._selected_hospitals()
+            cutoff = self._compute_cutoff()
+            days_back = self._current_days_back()
+            label = self._mode_label()
+            config = load_config()
+        except Exception as error:
+            self._report_setup_failure("ส่งข้อมูลขึ้น Cloud DB", error)
+            return
 
         def _worker():
             self._log(f"☁️ เริ่มส่งขึ้น Cloud DB เฉพาะที่เลือก ({label})")
@@ -544,6 +668,16 @@ class IncrementalSyncPanel:
                 self._set_cell_by_code(
                     code, COL_CLOUD_STATUS, ("✅ " if item["ok"] else "❌ ") + item["msg"]
                 )
+            names = {
+                str(hospital.get("code", "")).strip(): hospital.get("name", "")
+                for hospital in selected
+            }
+            details = [
+                f"{code} / {names.get(code, '')}: "
+                f"{'สำเร็จ' if item.get('ok') else 'ล้มเหลว'} — "
+                f"{item.get('msg', '')}"
+                for code, item in result["results"].items()
+            ]
             if result["all_ok"]:
                 summary = f"ส่งขึ้น Cloud DB สำเร็จรวม {result['total_sent']:,} แถว"
                 self._set_summary(summary)
@@ -553,8 +687,18 @@ class IncrementalSyncPanel:
                 except (tk.TclError, RuntimeError):
                     pass
             else:
-                self._set_summary("ส่งขึ้น Cloud DB ไม่สำเร็จบางงาน — ดูกล่องประมวลผลด้านล่าง")
+                summary = (
+                    "ส่งขึ้น Cloud DB ไม่สำเร็จบางงาน "
+                    f"(ส่งได้รวม {result['total_sent']:,} แถว)"
+                )
+                self._set_summary(summary)
                 self._log("ส่งขึ้น Cloud DB ไม่สำเร็จบางงาน", error=True)
+            self._notify_result(
+                "ผลการส่งข้อมูลขึ้น Cloud DB",
+                summary,
+                details,
+                result["all_ok"],
+            )
 
-        self._begin_task(_worker)
+        self._begin_task(_worker, task_label="ส่งข้อมูลขึ้น Cloud DB")
 

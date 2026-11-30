@@ -6,7 +6,7 @@ main.py - หน้าต่างหลักของโปรแกรม SAH
 """
 
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import filedialog, messagebox, simpledialog
 import customtkinter as ctk
 import copy
 import json
@@ -49,6 +49,11 @@ from sync_engine import (
     run_sync_task, sync_jhcis_to_district, count_jhcis_incremental,
     normalize_sync_options, log_info, log_error, setup_logging
 )
+from file_importer_43 import (
+    scan_import_files, validate_import_entries, import_selected_files,
+)
+from f43_standard_registry import F43_FILES, STANDARD_VERSION
+from schema_provisioner import inspect_43_tables, provision_43_tables
 from ddl_generator import (
     SUPPORTED_COLUMN_TYPES, generate_mapping_scripts, suggested_column_type
 )
@@ -91,6 +96,12 @@ PERSON_MAPPING_FIELDS = (
 STARTUP_REGISTRY_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 STARTUP_REGISTRY_VALUE = "SAHARose Sync Master"
 DATABASE_STATUS_REFRESH_INTERVAL_MS = 60 * 1000
+
+
+class _F43UploadError(RuntimeError):
+    def __init__(self, uploaded_count, cause):
+        self.uploaded_count = uploaded_count
+        super().__init__(str(cause))
 
 
 class _ProcessMonitorHandler(logging.Handler):
@@ -203,6 +214,16 @@ class JHCISPersonSyncApp:
         self._process_monitor_queue = queue.Queue()
         self._process_monitor_handler = None
         self._process_monitor_after_id = None
+        self.import_entries = []
+        self.import_busy = False
+        self.import_event_queue = queue.Queue()
+        self._import_event_after_id = None
+        self.f43_setup_frame = None
+        self.f43_setup_selection = set()
+        self.f43_setup_status = {}
+        self.f43_setup_busy = False
+        self.f43_setup_status_loading = False
+        self.f43_setup_status_loaded = False
 
         self._setup_styles()
         self._setup_ui()
@@ -293,13 +314,15 @@ class JHCISPersonSyncApp:
         mapping_tab = ttk.Frame(self.content_notebook)
         # เฟรมธรรมดา (ไม่เลื่อน) เพื่อให้กล่องประมวลผลยึดติดส่วนล่างและเห็นตลอด
         control_tab = ttk.Frame(self.content_notebook)
+        import_tab = ttk.Frame(self.content_notebook)
         settings_tab = ttk.Frame(self.content_notebook)
         developer_tab = ttk.Frame(self.content_notebook)
         self.settings_tab = settings_tab
         pages = (
             (hospitals_tab, "ภาพรวม"),
             (mapping_tab, "Mapping"),
-            (control_tab, "ควบคุมการทำงาน"),
+            (control_tab, "ระบบนำเข้า Direct sync"),
+            (import_tab, "📂 ระบบนำเข้า 43 แฟ้ม"),
             (settings_tab, "การตั้งค่า"),
             (developer_tab, "ผู้พัฒนา"),
         )
@@ -311,7 +334,8 @@ class JHCISPersonSyncApp:
             (
                 ("🏠", "ภาพรวม", hospitals_tab),
                 ("🔗", "Mapping", mapping_tab),
-                ("🔄", "ควบคุมการทำงาน", control_tab),
+                ("🔄", "ระบบนำเข้า Direct sync", control_tab),
+                ("📂", "ระบบนำเข้า 43 แฟ้ม", import_tab),
                 ("⚙️", "การตั้งค่า", settings_tab),
                 ("ℹ️", "ผู้พัฒนา", developer_tab),
             ),
@@ -405,7 +429,7 @@ class JHCISPersonSyncApp:
         ).pack(fill=tk.X, padx=6, pady=(1, 0))
 
         hostatom_frame = ttk.LabelFrame(
-            top_frame, text="2️⃣ ตั้งค่าฐานข้อมูล Cloud DB (HostAtom) — ขั้นที่สอง", padding=5
+            top_frame, text="2️⃣ ตั้งค่าฐานข้อมูล Cloud DB (Host DB) — ขั้นที่สอง", padding=5
         )
         hostatom_frame.pack(fill=tk.X, pady=2)
         hostatom_fields_frame = ttk.Frame(hostatom_frame)
@@ -454,7 +478,7 @@ class JHCISPersonSyncApp:
             hostatom_frame, textvariable=self.hostatom_db_status_var, anchor=tk.W
         ).pack(fill=tk.X, padx=6, pady=(1, 0))
 
-        # === หน้าควบคุมการทำงาน: 2 แท็บ + กล่องประมวลผลร่วมด้านล่าง ===
+        # === ระบบนำเข้า Direct sync: 2 แท็บ + กล่องประมวลผลร่วมด้านล่าง ===
         sync_opts = normalize_sync_options(self.config.get("sync_options", {}))
         # โหมด Full Sync ถูกกำหนดตายตัว (ไม่มีให้เลือกในหน้านี้)
         self.sync_mode_var = tk.StringVar(value="full")
@@ -506,7 +530,7 @@ class JHCISPersonSyncApp:
 
         self.process_monitor_text = ttk.Text(
             monitor_frame, height=4, wrap=tk.WORD,
-            font=FONTS["MONO"], state=tk.DISABLED,
+            font=FONTS["BODY"], state=tk.DISABLED,
         )
         self.process_monitor_text.grid(row=1, column=0, sticky=tk.NSEW)
 
@@ -562,6 +586,7 @@ class JHCISPersonSyncApp:
 
         self.tree.bind("<Button-1>", self._on_tree_click)
         self._setup_sql_mapping_tab(mapping_tab)
+        self._setup_43_import_tab(import_tab)
         self.content_notebook.bind(
             "<<NotebookTabChanged>>", self._on_main_notebook_tab_changed, add="+"
         )
@@ -816,14 +841,32 @@ class JHCISPersonSyncApp:
         self.mapping_form_id = None
         self.mapping_form_dirty = False
         self.mapping_form_loading = False
+        self.mapping_f43_filename = None
         self.mapping_autofill_values = {}
         self.mapping_save_in_progress = False
 
-        toolbar = ttk.Frame(tab)
-        toolbar.pack(fill=tk.X, padx=Spacing.MD, pady=(Spacing.SM, Spacing.XS))
+        self.mapping_management_tabs = TabbedPages(
+            tab, on_change=self._on_mapping_management_tab_changed
+        )
+        self.mapping_management_tabs.pack(
+            fill=tk.BOTH, expand=True, padx=Spacing.MD, pady=Spacing.SM
+        )
+        direct_page = self.mapping_management_tabs.add(
+            "direct", "🔗 Mapping Direct", accent=Colors.PRIMARY
+        )
+        setup_page = self.mapping_management_tabs.add(
+            "setup_f43", "🧩 Setup F43", accent=Colors.SUCCESS
+        )
+        self._setup_f43_tab(setup_page)
+
+        toolbar = ttk.Frame(direct_page)
+        toolbar.pack(fill=tk.X, pady=(0, Spacing.XS))
         create_muted_label(
             toolbar,
-            text="SQL Mapping และตัวสร้างสคริปต์ฐานข้อมูล"
+            text=(
+                "Mapping Direct — สร้าง SQL ข้อมูลเฉพาะจาก JHCIS "
+                "และกำหนดตารางส่งต่อ District → Host DB"
+            )
         ).pack(side=tk.LEFT, fill=tk.X, expand=True)
         self.sql_mapping_status_var = tk.StringVar(value="ยังไม่ได้โหลดรายการ Mapping")
         create_muted_label(toolbar, textvariable=self.sql_mapping_status_var).pack(
@@ -835,8 +878,8 @@ class JHCISPersonSyncApp:
         )
         self.btn_refresh_sql_mappings.pack(side=tk.RIGHT, padx=Spacing.SM)
 
-        workspace = ttk.Frame(tab)
-        workspace.pack(fill=tk.BOTH, expand=True, padx=Spacing.MD, pady=(0, Spacing.SM))
+        workspace = ttk.Frame(direct_page)
+        workspace.pack(fill=tk.BOTH, expand=True)
         workspace.grid_rowconfigure(0, weight=1)
         workspace.grid_columnconfigure(0, weight=3, uniform="sql_mapping_columns")
         workspace.grid_columnconfigure(1, weight=7, uniform="sql_mapping_columns")
@@ -928,6 +971,260 @@ class JHCISPersonSyncApp:
         self._build_mapping_form(self.mapping_work_area)
         self._reset_sql_mapping_form()
 
+    def _setup_f43_tab(self, tab):
+        self.f43_setup_frame = tab
+        self.f43_setup_selection = set()
+        self.f43_setup_status = {}
+
+        container = ttk.Frame(tab)
+        container.pack(fill=tk.BOTH, expand=True, padx=Spacing.XS, pady=Spacing.XS)
+        container.columnconfigure(0, weight=1)
+        container.rowconfigure(1, weight=1)
+
+        header = ttk.Frame(container)
+        header.grid(row=0, column=0, sticky=tk.EW, pady=(0, Spacing.XS))
+        header.columnconfigure(0, weight=1)
+        create_muted_label(
+            header,
+            text=(
+                f"จัดการโครงสร้างมาตรฐาน 43 แฟ้ม v{STANDARD_VERSION} "
+                "สำหรับนำเข้า ZIP; สร้างตารางที่ยังไม่มีทั้งฐานอำเภอและ Host DB "
+                "ได้แม้ ZIP ปัจจุบันไม่มีแฟ้มนั้น"
+            ),
+        ).grid(row=0, column=0, sticky=tk.W)
+        self.btn_f43_refresh_status = create_secondary_button(
+            header,
+            text=f"{Icons.REFRESH} ตรวจสอบสถานะ",
+            command=self._refresh_43_setup_status,
+        )
+        self.btn_f43_refresh_status.grid(row=0, column=1, sticky=tk.E, padx=(Spacing.SM, 0))
+
+        table_frame = ttk.Frame(container)
+        table_frame.grid(row=1, column=0, sticky=tk.NSEW)
+        table_frame.rowconfigure(0, weight=1)
+        table_frame.columnconfigure(0, weight=1)
+        columns = ("selected", "number", "filename", "thai_name", "status")
+        self.f43_setup_tree = ttk.Treeview(
+            table_frame, columns=columns, show="headings", selectmode="browse"
+        )
+        for column, title, width in (
+            ("selected", "เลือก", 55),
+            ("number", "ลำดับ", 55),
+            ("filename", "แฟ้ม", 170),
+            ("thai_name", "ชื่อ/คำอธิบายภาษาไทย", 470),
+            ("status", "สถานะ District / Host DB", 245),
+        ):
+            self.f43_setup_tree.heading(column, text=title)
+            self.f43_setup_tree.column(
+                column,
+                width=width,
+                minwidth=45,
+                anchor=tk.CENTER if column in ("selected", "number") else tk.W,
+            )
+        y_scroll = ttk.Scrollbar(
+            table_frame, orient=tk.VERTICAL, command=self.f43_setup_tree.yview
+        )
+        self.f43_setup_tree.configure(yscrollcommand=y_scroll.set)
+        self.f43_setup_tree.grid(row=0, column=0, sticky=tk.NSEW)
+        y_scroll.grid(row=0, column=1, sticky=tk.NS)
+        self.f43_setup_tree.bind("<Button-1>", self._toggle_43_setup_selection)
+        for definition in F43_FILES:
+            self.f43_setup_tree.insert(
+                "",
+                tk.END,
+                iid=definition["code"],
+                values=(
+                    "☐",
+                    definition["number"],
+                    definition["filename"],
+                    definition["thai_name"],
+                    "กำลังตรวจสอบ...",
+                ),
+            )
+
+        options = ttk.Frame(container)
+        options.grid(row=2, column=0, sticky=tk.EW, pady=(Spacing.SM, 0))
+        self.f43_create_district_var = tk.BooleanVar(value=True)
+        self.f43_create_hostatom_var = tk.BooleanVar(value=True)
+        ttk.Checkbutton(
+            options,
+            text="สร้าง/ตรวจสอบตารางฐานอำเภอ",
+            variable=self.f43_create_district_var,
+        ).pack(side=tk.LEFT, padx=(0, Spacing.MD))
+        ttk.Checkbutton(
+            options,
+            text="สร้าง/ตรวจสอบตารางและ Stored Procedure Host DB",
+            variable=self.f43_create_hostatom_var,
+        ).pack(side=tk.LEFT)
+
+        self.f43_setup_status_var = tk.StringVar(
+            value="เลือกแฟ้มที่ต้องการติดตั้ง แล้วตรวจสอบสถานะฐานข้อมูล"
+        )
+        create_muted_label(
+            container, textvariable=self.f43_setup_status_var
+        ).grid(row=3, column=0, sticky=tk.W, pady=(Spacing.XS, 0))
+        self.f43_setup_progress = create_progressbar(
+            container, mode="determinate", maximum=len(F43_FILES)
+        )
+        self.f43_setup_progress.grid(
+            row=4, column=0, sticky=tk.EW, pady=(Spacing.XS, 0)
+        )
+
+        actions = ttk.Frame(container)
+        actions.grid(row=5, column=0, sticky=tk.EW, pady=(Spacing.SM, 0))
+        self.btn_f43_select_all = create_secondary_button(
+            actions,
+            text="เลือกทั้งหมด 43 แฟ้ม",
+            command=self._toggle_all_43_setup_selection,
+        )
+        self.btn_f43_select_all.pack(side=tk.LEFT, padx=(0, Spacing.SM))
+        self.btn_f43_provision = create_success_button(
+            actions,
+            text="สร้างตารางและลงทะเบียน Mapping",
+            command=self._start_43_provision,
+        )
+        self.btn_f43_provision.pack(side=tk.LEFT)
+
+    def _on_mapping_management_tab_changed(self, tab_key):
+        if tab_key == "setup_f43" and not self.f43_setup_status_loaded:
+            self._load_43_setup_status()
+
+    def _refresh_43_setup_status(self):
+        self.f43_setup_status_loaded = False
+        self._load_43_setup_status()
+
+    def _toggle_43_setup_selection(self, event):
+        if self.f43_setup_busy:
+            return "break"
+        row_id = self.f43_setup_tree.identify_row(event.y)
+        if not row_id or self.f43_setup_tree.identify_column(event.x) != "#1":
+            return
+        if row_id in self.f43_setup_selection:
+            self.f43_setup_selection.remove(row_id)
+        else:
+            self.f43_setup_selection.add(row_id)
+        self._render_43_setup_rows()
+        return "break"
+
+    def _toggle_all_43_setup_selection(self):
+        if self.f43_setup_busy:
+            return
+        codes = {entry["code"] for entry in F43_FILES}
+        if self.f43_setup_selection == codes:
+            self.f43_setup_selection.clear()
+        else:
+            self.f43_setup_selection = codes
+        self._render_43_setup_rows()
+
+    def _render_43_setup_rows(self):
+        if self.f43_setup_frame is None:
+            return
+        for definition in F43_FILES:
+            code = definition["code"]
+            status = self.f43_setup_status.get(code, {})
+            if not status:
+                status_text = "ยังไม่ได้ตรวจสอบ"
+            else:
+                district = (
+                    "พร้อม" if status["district_ready"]
+                    else "schema ไม่ตรง" if status["district_exists"]
+                    else "ยังไม่มี"
+                )
+                host = "พร้อม" if status["host_ready"] else "ยังไม่มี/ไม่ตรง"
+                status_text = f"District: {district} | Host DB: {host}"
+            values = (
+                "☑" if code in self.f43_setup_selection else "☐",
+                definition["number"],
+                definition["filename"],
+                definition["thai_name"],
+                status_text,
+            )
+            if self.f43_setup_tree.exists(code):
+                self.f43_setup_tree.item(code, values=values)
+
+    def _load_43_setup_status(self):
+        if self.f43_setup_busy or self.f43_setup_status_loading:
+            return
+        self.f43_setup_status_loading = True
+        self.btn_f43_refresh_status.configure(state=tk.DISABLED)
+        self.f43_setup_status_var.set("กำลังตรวจสอบตารางและ Stored Procedure...")
+
+        def worker():
+            try:
+                status = inspect_43_tables(config=copy.deepcopy(self.config))
+                self.import_event_queue.put(("provision_status_done", status, None))
+            except Exception as error:
+                self.import_event_queue.put(("provision_status_done", None, error))
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self.f43_setup_status_loading = False
+            self.btn_f43_refresh_status.configure(state=tk.NORMAL)
+            self.f43_setup_status_var.set(f"เริ่มตรวจสอบไม่สำเร็จ: {error}")
+            log_error(f"เริ่มตรวจสอบ schema 43 แฟ้มไม่สำเร็จ: {error}")
+
+    def _start_43_provision(self):
+        if self.f43_setup_busy or self.import_busy:
+            return
+        selected = [
+            code for code in (entry["code"] for entry in F43_FILES)
+            if code in self.f43_setup_selection
+        ]
+        if not selected:
+            messagebox.showwarning(
+                "ยังไม่ได้เลือกแฟ้ม",
+                "กรุณาเลือกแฟ้มอย่างน้อย 1 แฟ้ม",
+                parent=self.root,
+            )
+            return
+        create_district = self.f43_create_district_var.get()
+        create_hostatom = self.f43_create_hostatom_var.get()
+        if not create_district and not create_hostatom:
+            messagebox.showwarning(
+                "ยังไม่ได้เลือกฐานข้อมูล",
+                "เลือกสร้างตารางอย่างน้อยหนึ่งฐานข้อมูล",
+                parent=self.root,
+            )
+            return
+
+        self.f43_setup_busy = True
+        self.btn_f43_provision.configure(state=tk.DISABLED)
+        self.btn_f43_select_all.configure(state=tk.DISABLED)
+        self.f43_setup_progress.configure(
+            maximum=len(selected), value=0
+        )
+        self.f43_setup_status_var.set(
+            f"กำลังติดตั้ง {len(selected)} แฟ้ม..."
+        )
+
+        def report(message, current, total):
+            self.import_event_queue.put((
+                "provision_progress", message, current, total
+            ))
+
+        def worker():
+            try:
+                result = provision_43_tables(
+                    selected,
+                    create_on_district=create_district,
+                    create_on_hostatom=create_hostatom,
+                    progress_callback=report,
+                    config=copy.deepcopy(self.config),
+                )
+                self.import_event_queue.put(("provision_done", result, None))
+            except Exception as error:
+                self.import_event_queue.put(("provision_done", None, error))
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self.f43_setup_busy = False
+            self.btn_f43_provision.configure(state=tk.NORMAL)
+            self.btn_f43_select_all.configure(state=tk.NORMAL)
+            self.f43_setup_status_var.set(f"เริ่มติดตั้งไม่สำเร็จ: {error}")
+            log_error(f"เริ่มติดตั้ง schema 43 แฟ้มไม่สำเร็จ: {error}")
+
     def _build_mapping_form(self, parent):
         form_card = create_card_section(
             parent, title="1. ข้อมูลตั้งค่า Mapping",
@@ -978,7 +1275,7 @@ class JHCISPersonSyncApp:
             font=FONTS["BODY"],
             command=self._on_mapping_form_changed,
         ).grid(
-            row=6, column=0, columnspan=2, sticky=tk.W,
+            row=8, column=0, columnspan=2, sticky=tk.W,
             padx=Spacing.XS, pady=Spacing.XS
         )
         self.mapping_form_status_var = tk.StringVar(value="เลือกรายการหรือเพิ่ม Mapping ใหม่")
@@ -989,13 +1286,13 @@ class JHCISPersonSyncApp:
             text_color=Colors.TEXT_SECONDARY,
             anchor="w",
         ).grid(
-            row=6, column=2, columnspan=2, sticky=tk.EW,
+            row=8, column=2, columnspan=2, sticky=tk.EW,
             padx=Spacing.XS, pady=Spacing.XS
         )
 
         form_buttons = ctk.CTkFrame(form_card, fg_color="transparent")
         form_buttons.grid(
-            row=7, column=0, columnspan=4, sticky=tk.EW,
+            row=9, column=0, columnspan=4, sticky=tk.EW,
             padx=Spacing.XS, pady=(0, Spacing.XS)
         )
         self.btn_save_sql_mapping = create_primary_button(
@@ -1011,7 +1308,7 @@ class JHCISPersonSyncApp:
 
         sql_card = create_card_section(
             parent,
-            title="2. SQL ดึงข้อมูล JHCIS และโครงสร้างคอลัมน์",
+            title="2. SQL ดึงข้อมูลเฉพาะจาก JHCIS และโครงสร้างคอลัมน์",
             padding=(Spacing.XS, Spacing.SM),
         )
         sql_card.pack(fill=tk.X, padx=Spacing.XS, pady=(0, Spacing.XS))
@@ -1158,12 +1455,1117 @@ class JHCISPersonSyncApp:
             anchor="w",
         ).grid(row=1, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XS))
 
+    def _setup_43_import_tab(self, tab):
+        root = ttk.Frame(tab)
+        root.pack(fill=tk.BOTH, expand=True, padx=Spacing.MD, pady=Spacing.SM)
+        root.columnconfigure(0, weight=1)
+        root.rowconfigure(1, weight=3)
+        root.rowconfigure(2, weight=2)
+        root.rowconfigure(3, weight=1)
+
+        toolbar = ttk.Frame(root)
+        toolbar.grid(row=0, column=0, sticky=tk.EW, pady=(0, Spacing.XS))
+        self.btn_choose_43_files = create_primary_button(
+            toolbar,
+            text="📦 เลือกไฟล์ 43 แฟ้ม (.zip / .txt / .csv)",
+            command=self._choose_43_files,
+        )
+        self.btn_choose_43_files.pack(side=tk.LEFT, padx=(0, Spacing.XS))
+        self.btn_clear_43_files = create_ghost_button(
+            toolbar, text="🧹 ล้างรายการ", command=self._clear_43_files
+        )
+        self.btn_clear_43_files.pack(side=tk.LEFT, padx=Spacing.XS)
+        self.import_status_var = tk.StringVar(
+            value="เลือกไฟล์เพื่อสแกนและตรวจสอบก่อนนำเข้า"
+        )
+        create_muted_label(
+            toolbar, textvariable=self.import_status_var, anchor=tk.E
+        ).pack(side=tk.RIGHT, fill=tk.X, expand=True)
+
+        list_card = create_card_section(
+            root, title="รายการไฟล์ที่ตรวจพบ", padding=Spacing.XS
+        )
+        list_card.grid(row=1, column=0, sticky=tk.NSEW, pady=(0, Spacing.XS))
+        list_card.rowconfigure(0, weight=1)
+        list_card.columnconfigure(0, weight=1)
+        columns = ("selected", "filename", "feed", "hospcode", "table", "count", "status")
+        self.import_tree = ttk.Treeview(
+            list_card, columns=columns, show="headings", selectmode="browse", height=7
+        )
+        for column, title, width in (
+            ("selected", "เลือก", 55),
+            ("filename", "ไฟล์ต้นทาง / รายการใน ZIP", 260),
+            ("feed", "แฟ้มที่พบ", 120),
+            ("hospcode", "HOSPCODE", 100),
+            ("table", "ตารางอำเภอ", 130),
+            ("count", "เรคคอร์ด", 80),
+            ("status", "สถานะ", 210),
+        ):
+            self.import_tree.heading(column, text=title)
+            self.import_tree.column(
+                column, width=width, minwidth=45,
+                anchor=tk.CENTER if column in ("selected", "count") else tk.W,
+            )
+        import_tree_scroll = ttk.Scrollbar(
+            list_card, orient=tk.VERTICAL, command=self.import_tree.yview
+        )
+        self.import_tree.configure(yscrollcommand=import_tree_scroll.set)
+        self.import_tree.grid(row=0, column=0, sticky=tk.NSEW)
+        import_tree_scroll.grid(row=0, column=1, sticky=tk.NS)
+        self.import_tree.bind("<Button-1>", self._toggle_43_entry_selection)
+        self.import_tree.bind("<<TreeviewSelect>>", self._on_43_import_selection)
+
+        preview_card = create_card_section(
+            root, title="Preview (10 แถวแรก)", padding=Spacing.XS
+        )
+        preview_card.grid(row=2, column=0, sticky=tk.NSEW, pady=(0, Spacing.XS))
+        preview_card.rowconfigure(0, weight=1)
+        preview_card.columnconfigure(0, weight=1)
+        self.import_preview_tree = ttk.Treeview(
+            preview_card, show="headings", height=5
+        )
+        preview_y_scroll = ttk.Scrollbar(
+            preview_card, orient=tk.VERTICAL, command=self.import_preview_tree.yview
+        )
+        preview_x_scroll = ttk.Scrollbar(
+            preview_card, orient=tk.HORIZONTAL, command=self.import_preview_tree.xview
+        )
+        self.import_preview_tree.configure(
+            yscrollcommand=preview_y_scroll.set,
+            xscrollcommand=preview_x_scroll.set,
+        )
+        self.import_preview_tree.grid(row=0, column=0, sticky=tk.NSEW)
+        preview_y_scroll.grid(row=0, column=1, sticky=tk.NS)
+        preview_x_scroll.grid(row=1, column=0, sticky=tk.EW)
+
+        log_card = create_card_section(
+            root, title="Live Log และความคืบหน้า", padding=Spacing.XS
+        )
+        log_card.grid(row=3, column=0, sticky=tk.NSEW, pady=(0, Spacing.XS))
+        log_card.columnconfigure(0, weight=1)
+        self.import_progress = create_progressbar(
+            log_card, mode="indeterminate", maximum=100
+        )
+        self.import_progress.grid(row=0, column=0, sticky=tk.EW, pady=(0, Spacing.XS))
+        self.import_log_text = ttk.Text(
+            log_card, height=4, wrap=tk.WORD, font=FONTS["BODY"], state=tk.DISABLED
+        )
+        self.import_log_text.grid(row=1, column=0, sticky=tk.NSEW)
+        log_card.rowconfigure(1, weight=1)
+
+        actions = ttk.Frame(root)
+        actions.grid(row=4, column=0, sticky=tk.EW)
+        self.btn_auto_repair_43 = create_secondary_button(
+            actions,
+            text="🛠️ ปรับแต่งอัตโนมัติทุกแฟ้ม",
+            command=self._auto_repair_all_43_entries,
+        )
+        self.btn_auto_repair_43.configure(state=tk.DISABLED)
+        self.btn_auto_repair_43.pack(side=tk.LEFT, padx=(0, Spacing.SM))
+        self.btn_import_43 = create_success_button(
+            actions,
+            text="📥 นำเข้าข้อมูลเข้าสู่ฐานข้อมูลอำเภอ",
+            command=self._start_43_import,
+        )
+        self.btn_import_43.pack(side=tk.LEFT, padx=(0, Spacing.SM))
+        self.btn_send_43_to_hostatom = create_secondary_button(
+            actions,
+            text="☁️ ส่งข้อมูลชุดนี้ต่อขึ้น Host DB",
+            command=self._send_43_to_hostatom,
+        )
+        self.btn_send_43_to_hostatom.pack(side=tk.LEFT, padx=(0, Spacing.SM))
+        self.btn_full_import_43 = create_primary_button(
+            actions,
+            text="🚀 Full Import F43 (อำเภอ → Host DB)",
+            command=self._start_43_full_import,
+        )
+        self.btn_full_import_43.pack(side=tk.LEFT)
+        self._import_event_after_id = self.root.after(
+            100, self._drain_43_import_events
+        )
+
+    def _append_43_import_log(self, message):
+        self.import_log_text.configure(state=tk.NORMAL)
+        self.import_log_text.insert(tk.END, str(message) + "\n")
+        self.import_log_text.see(tk.END)
+        self.import_log_text.configure(state=tk.DISABLED)
+
+    def _set_43_import_busy(self, busy):
+        self.import_busy = busy
+        state = tk.DISABLED if busy else tk.NORMAL
+        self.btn_choose_43_files.configure(state=state)
+        self.btn_clear_43_files.configure(state=state)
+        self.btn_import_43.configure(state=state)
+        self.btn_full_import_43.configure(state=state)
+        self.btn_send_43_to_hostatom.configure(state=state)
+        self.btn_auto_repair_43.configure(
+            state=(
+                tk.NORMAL
+                if self.import_entries and not busy
+                else tk.DISABLED
+            )
+        )
+        if busy:
+            self.import_progress.start(10)
+        else:
+            self.import_progress.stop()
+
+    def _choose_43_files(self):
+        if self.import_busy:
+            return
+        paths = filedialog.askopenfilenames(
+            parent=self.root,
+            title="เลือกไฟล์มาตรฐาน 43 แฟ้ม",
+            filetypes=(
+                ("43 แฟ้ม", "*.zip *.txt *.csv"),
+                ("ZIP", "*.zip"),
+                ("Text", "*.txt"),
+                ("CSV", "*.csv"),
+                ("ทุกไฟล์", "*.*"),
+            ),
+        )
+        if not paths:
+            return
+        self._set_43_import_busy(True)
+        self.import_status_var.set("กำลังอ่านไฟล์และตรวจสอบโครงสร้างก่อนนำเข้า...")
+        self.import_event_queue.put(("log", f"เริ่มตรวจสอบไฟล์ {len(paths)} รายการ"))
+
+        def worker():
+            try:
+                district_db = dict(self.config.get("district_db", {}))
+                mappings = get_sql_mappings(district_db)
+                entries = scan_import_files(paths, mappings)
+                entries = validate_import_entries(
+                    district_db,
+                    entries,
+                    log_callback=lambda message: self.import_event_queue.put(
+                        ("log", message)
+                    ),
+                )
+                self.import_event_queue.put(("scan_done", entries, None))
+            except Exception as error:
+                self.import_event_queue.put(("scan_done", None, error))
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self._set_43_import_busy(False)
+            self.import_status_var.set(f"เริ่มอ่านไฟล์ไม่สำเร็จ: {error}")
+            log_error(f"เริ่มอ่านแฟ้ม 43 แฟ้มไม่สำเร็จ: {error}")
+
+    def _clear_43_files(self):
+        if self.import_busy:
+            return
+        self.import_entries = []
+        for item in self.import_tree.get_children():
+            self.import_tree.delete(item)
+        for item in self.import_preview_tree.get_children():
+            self.import_preview_tree.delete(item)
+        self.import_preview_tree.configure(columns=())
+        self.import_status_var.set("รายการไฟล์ถูกล้างแล้ว")
+        self.btn_auto_repair_43.configure(state=tk.DISABLED)
+
+    def _toggle_43_entry_selection(self, event):
+        if self.import_busy:
+            return "break"
+        row_id = self.import_tree.identify_row(event.y)
+        if not row_id or self.import_tree.identify_column(event.x) != "#1":
+            return
+        index = int(row_id)
+        entry = self.import_entries[index]
+        if not entry.get("validation_ok"):
+            self.import_tree.selection_set(row_id)
+            self._on_43_import_selection()
+            self.import_status_var.set(
+                "เลือกนำเข้าไม่ได้: แฟ้มนี้ไม่ผ่านการตรวจสอบ ดูข้อผิดพลาดในสถานะ/Live Log"
+            )
+            return "break"
+        entry["checked"] = not entry.get("checked", False)
+        self._render_43_import_entries()
+        self.import_tree.selection_set(row_id)
+        self._on_43_import_selection()
+        return "break"
+
+    def _render_43_import_entries(self):
+        for item in self.import_tree.get_children():
+            self.import_tree.delete(item)
+        for index, entry in enumerate(self.import_entries):
+            mapping = entry.get("mapping") or {}
+            detected_feed = mapping.get("f43_filename", "")
+            if entry.get("home_data"):
+                detected_feed = f"{detected_feed} + HOME.txt (GIS)"
+            self.import_tree.insert(
+                "", tk.END, iid=str(index),
+                values=(
+                    "✓" if entry.get("checked") else "✗",
+                    entry.get("display_name", ""),
+                    detected_feed,
+                    ", ".join(entry.get("hospcodes", [])),
+                    mapping.get("district_table", mapping.get("local_source_table", "")),
+                    entry.get("record_count", 0),
+                    entry.get("status", ""),
+                ),
+            )
+        self.btn_auto_repair_43.configure(
+            state=(
+                tk.NORMAL
+                if self.import_entries and not self.import_busy
+                else tk.DISABLED
+            )
+        )
+
+    def _on_43_import_selection(self, event=None):
+        self._show_43_preview()
+
+    def _show_43_preview(self, event=None):
+        selection = self.import_tree.selection()
+        for item in self.import_preview_tree.get_children():
+            self.import_preview_tree.delete(item)
+        if not selection:
+            self.import_preview_tree.configure(columns=())
+            return
+        entry = self.import_entries[int(selection[0])]
+        headers = entry.get("headers", [])
+        if not headers:
+            self.import_preview_tree.configure(columns=())
+            return
+        self.import_preview_tree.configure(columns=headers)
+        for header in headers:
+            self.import_preview_tree.heading(header, text=header)
+            self.import_preview_tree.column(header, width=110, minwidth=60, stretch=False)
+        for row in entry.get("rows", [])[:10]:
+            self.import_preview_tree.insert(
+                "", tk.END, values=tuple(row.get(header, "") for header in headers)
+            )
+
+    def _auto_repair_all_43_entries(self):
+        if self.import_busy:
+            return
+        entries = [
+            entry for entry in self.import_entries
+            if entry.get("mapping")
+        ]
+        if not entries:
+            messagebox.showwarning(
+                "ยังไม่มีแฟ้มให้ปรับแต่ง",
+                "เลือกไฟล์ 43 แฟ้มก่อน ระบบจะปรับแต่งและตรวจสอบทุกแฟ้มที่อ่านได้",
+                parent=self.root,
+            )
+            return
+
+        previous_corrections = [
+            [dict(item) for item in entry.get("auto_corrections", [])]
+            for entry in entries
+        ]
+        self._set_43_import_busy(True)
+        self.import_status_var.set("กำลังปรับแต่งและตรวจสอบทุกแฟ้มอัตโนมัติ...")
+
+        def worker():
+            try:
+                validated_entries = validate_import_entries(
+                    dict(self.config.get("district_db", {})),
+                    entries,
+                    log_callback=lambda message: self.import_event_queue.put(
+                        ("log", message)
+                    ),
+                )
+                all_corrections = []
+                all_issues = []
+                skipped_rows = 0
+                blocked_files = 0
+                for entry, previous in zip(
+                    validated_entries, previous_corrections
+                ):
+                    new_corrections = entry.get("auto_corrections", [])
+                    corrections = previous + new_corrections
+                    entry["auto_corrections"] = corrections
+                    all_corrections.extend(
+                        (entry, correction) for correction in corrections
+                    )
+                    skipped_rows += entry.get("skipped_rows", 0)
+                    if not entry.get("validation_ok"):
+                        blocked_files += 1
+                    for issue in entry.get("validation_issues", []):
+                        if issue.get("kind") in ("schema", "structure"):
+                            all_issues.append(
+                                f"{entry.get('display_name', '')}: "
+                                f"{issue.get('message', '')}"
+                            )
+                        elif issue.get("row_index") is not None:
+                            all_issues.append(
+                                f"{entry.get('display_name', '')}, "
+                                f"แถว {issue['row_index'] + 1}, "
+                                f"{issue.get('source_column') or issue.get('column')}: "
+                                f"{issue.get('message', '')}"
+                            )
+
+                self.import_event_queue.put((
+                    "auto_repair_done",
+                    {
+                        "files_checked": len(validated_entries),
+                        "corrections": all_corrections,
+                        "skipped_rows": skipped_rows,
+                        "blocked_files": blocked_files,
+                        "issues": all_issues,
+                    },
+                    None,
+                ))
+            except Exception as error:
+                self.import_event_queue.put(("auto_repair_done", None, error))
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self._set_43_import_busy(False)
+            self.import_status_var.set(f"เริ่มปรับแต่งอัตโนมัติไม่สำเร็จ: {error}")
+            log_error(f"เริ่มปรับแต่งแฟ้ม 43 แฟ้มอัตโนมัติไม่สำเร็จ: {error}")
+
+    def _show_43_auto_repair_result(self, result):
+        corrections = result["corrections"]
+        details = []
+        for entry, correction in corrections:
+            old_value = correction.get("old_value")
+            new_value = correction.get("new_value")
+            old_text = repr("" if old_value is None else str(old_value))
+            new_text = repr("" if new_value is None else str(new_value))
+            if len(old_text) > 120:
+                old_text = old_text[:117] + "..."
+            if len(new_text) > 120:
+                new_text = new_text[:117] + "..."
+            details.append(
+                f"{entry.get('display_name', '')} | "
+                f"แถว {correction['row_index'] + 1} | "
+                f"{correction.get('source_column', '')}: "
+                f"{old_text} → {new_text}"
+            )
+
+        summary = (
+            f"ตรวจสอบครบ {result['files_checked']} แฟ้ม | "
+            f"ปรับรูปแบบ {len(corrections)} จุด | "
+            f"ข้าม {result['skipped_rows']} แถว | "
+            f"มีปัญหาโครงสร้าง {result['blocked_files']} แฟ้ม"
+        )
+        if result["blocked_files"] or result["skipped_rows"]:
+            title = "ปรับแต่งอัตโนมัติเสร็จสิ้น (มีรายการที่แก้ไม่ได้)"
+        else:
+            title = "ปรับแต่งอัตโนมัติสำเร็จ"
+
+        window = ctk.CTkToplevel(self.root)
+        window.title(title)
+        window.geometry("860x560")
+        window.minsize(680, 380)
+        window.transient(self.root)
+        container = ttk.Frame(window)
+        container.pack(fill=tk.BOTH, expand=True, padx=Spacing.MD, pady=Spacing.MD)
+        container.columnconfigure(0, weight=1)
+        container.rowconfigure(2, weight=1)
+        create_heading_label(container, text=title).grid(
+            row=0, column=0, sticky=tk.W, pady=(0, Spacing.XXS)
+        )
+        create_muted_label(container, text=summary).grid(
+            row=1, column=0, sticky=tk.W, pady=(0, Spacing.XS)
+        )
+
+        text = ttk.Text(
+            container, wrap=tk.WORD, font=FONTS["BODY"], state=tk.NORMAL
+        )
+        scrollbar = ttk.Scrollbar(
+            container, orient=tk.VERTICAL, command=text.yview
+        )
+        text.configure(yscrollcommand=scrollbar.set)
+        text.grid(row=2, column=0, sticky=tk.NSEW)
+        scrollbar.grid(row=2, column=1, sticky=tk.NS)
+
+        text.insert(tk.END, "รายละเอียดการปรับแต่งอัตโนมัติ\n")
+        if details:
+            text.insert(tk.END, "\n".join(details) + "\n")
+        else:
+            text.insert(tk.END, "ไม่มีค่าที่ต้องปรับเพิ่มจากรูปแบบอัตโนมัติ\n")
+        if result["issues"]:
+            text.insert(tk.END, "\nรายการที่ยังแก้ไขไม่ได้ / ถูกข้าม\n")
+            text.insert(tk.END, "\n".join(result["issues"]))
+        text.configure(state=tk.DISABLED)
+
+        create_primary_button(
+            container,
+            text="ปิด",
+            command=window.destroy,
+        ).grid(row=3, column=0, sticky=tk.E, pady=(Spacing.SM, 0))
+        window.grab_set()
+
+    def _open_43_data_correction(self):
+        selection = self.import_tree.selection()
+        if not selection:
+            messagebox.showwarning(
+                "ยังไม่ได้เลือกแฟ้ม",
+                "เลือกแฟ้มที่ต้องการตรวจสอบหรือปรับแต่งก่อน",
+                parent=self.root,
+            )
+            return
+
+        entry_index = int(selection[0])
+        entry = self.import_entries[entry_index]
+        issues = entry.get("validation_issues", [])
+        if not issues:
+            messagebox.showinfo(
+                "ไม่มีข้อมูลที่ต้องปรับแต่ง",
+                "แฟ้มนี้ไม่มีรายการข้อผิดพลาดจากการตรวจสอบ",
+                parent=self.root,
+            )
+            return
+
+        window = ctk.CTkToplevel(self.root)
+        window.title("ปรับแต่งข้อมูลก่อนนำเข้า")
+        window.geometry("940x500")
+        window.minsize(720, 360)
+        window.transient(self.root)
+        container = ttk.Frame(window)
+        container.pack(fill=tk.BOTH, expand=True, padx=Spacing.MD, pady=Spacing.MD)
+        container.columnconfigure(0, weight=1)
+        container.rowconfigure(1, weight=1)
+        create_muted_label(
+            container,
+            text=(
+                f"{entry.get('display_name', '')} — "
+                "แก้ไขเฉพาะข้อมูลในหน่วยความจำ; ZIP ต้นฉบับจะไม่เปลี่ยน"
+            ),
+        ).grid(row=0, column=0, sticky=tk.W, pady=(0, Spacing.XS))
+
+        columns = ("row", "field", "value", "issue")
+        issue_tree = ttk.Treeview(
+            container, columns=columns, show="headings", selectmode="browse"
+        )
+        for column, title, width in (
+            ("row", "แถวข้อมูล", 85),
+            ("field", "คอลัมน์ไฟล์", 150),
+            ("value", "ค่าปัจจุบัน", 180),
+            ("issue", "ผลการตรวจสอบ", 470),
+        ):
+            issue_tree.heading(column, text=title)
+            issue_tree.column(
+                column,
+                width=width,
+                minwidth=60,
+                anchor=tk.CENTER if column == "row" else tk.W,
+            )
+        issue_scroll = ttk.Scrollbar(
+            container, orient=tk.VERTICAL, command=issue_tree.yview
+        )
+        issue_tree.configure(yscrollcommand=issue_scroll.set)
+        issue_tree.grid(row=1, column=0, sticky=tk.NSEW)
+        issue_scroll.grid(row=1, column=1, sticky=tk.NS)
+
+        pending_values = {}
+        for issue_index, issue in enumerate(issues):
+            row_index = issue.get("row_index")
+            source_column = issue.get("source_column")
+            editable = row_index is not None and source_column is not None
+            current_value = ""
+            if editable:
+                current_value = entry["rows"][row_index].get(source_column, "")
+            issue_tree.insert(
+                "",
+                tk.END,
+                iid=str(issue_index),
+                values=(
+                    row_index + 1 if row_index is not None else "—",
+                    source_column or issue.get("column") or "โครงสร้าง",
+                    current_value,
+                    issue.get("message", ""),
+                ),
+                tags=("editable",) if editable else ("readonly",),
+            )
+        issue_tree.tag_configure("editable", foreground=Colors.TEXT_PRIMARY)
+        issue_tree.tag_configure("readonly", foreground=Colors.TEXT_MUTED)
+
+        actions = ttk.Frame(container)
+        actions.grid(row=2, column=0, columnspan=2, sticky=tk.EW, pady=(Spacing.SM, 0))
+
+        def edit_selected_value():
+            selected_issue = issue_tree.selection()
+            if not selected_issue:
+                messagebox.showwarning(
+                    "ยังไม่ได้เลือกข้อมูล",
+                    "เลือกแถวข้อผิดพลาดที่ต้องการแก้ก่อน",
+                    parent=window,
+                )
+                return
+            issue_index = int(selected_issue[0])
+            issue = issues[issue_index]
+            row_index = issue.get("row_index")
+            source_column = issue.get("source_column")
+            if row_index is None or source_column is None:
+                messagebox.showinfo(
+                    "แก้จากตารางนี้ไม่ได้",
+                    "ข้อผิดพลาดนี้เกี่ยวกับ Mapping หรือ schema "
+                    "ไม่ใช่ค่ารายแถว กรุณาแก้โครงสร้างแล้วตรวจใหม่",
+                    parent=window,
+                )
+                return
+
+            key = (row_index, source_column)
+            current_value = pending_values.get(
+                key, entry["rows"][row_index].get(source_column, "")
+            )
+            new_value = simpledialog.askstring(
+                "ปรับแต่งข้อมูล",
+                (
+                    f"แถวข้อมูล {row_index + 1}, คอลัมน์ {source_column}\n"
+                    f"{issue.get('message', '')}"
+                ),
+                initialvalue="" if current_value is None else str(current_value),
+                parent=window,
+            )
+            if new_value is None:
+                return
+            pending_values[key] = new_value
+            values = list(issue_tree.item(selected_issue[0], "values"))
+            values[2] = new_value
+            issue_tree.item(selected_issue[0], values=values)
+
+        def revalidate_changes():
+            for (row_index, source_column), value in pending_values.items():
+                entry["rows"][row_index][source_column] = value
+            window.destroy()
+            self._revalidate_43_entry(entry_index)
+
+        edit_button = create_secondary_button(
+            actions,
+            text="✏️ แก้ไขค่าที่เลือก",
+            command=edit_selected_value,
+        )
+        edit_button.pack(side=tk.LEFT, padx=(0, Spacing.SM))
+        create_success_button(
+            actions,
+            text="ตรวจสอบซ้ำ",
+            command=revalidate_changes,
+        ).pack(side=tk.LEFT)
+        create_ghost_button(
+            actions,
+            text="ปิดโดยไม่ใช้การแก้ไข",
+            command=window.destroy,
+        ).pack(side=tk.RIGHT)
+        issue_tree.bind("<Double-1>", lambda _event: edit_selected_value())
+        window.grab_set()
+
+    def _revalidate_43_entry(self, entry_index):
+        if self.import_busy:
+            return
+        entry = self.import_entries[entry_index]
+        self._set_43_import_busy(True)
+        self.import_status_var.set("กำลังตรวจสอบข้อมูลที่ปรับแต่ง...")
+
+        def worker():
+            try:
+                validate_import_entries(
+                    dict(self.config.get("district_db", {})),
+                    [entry],
+                    log_callback=lambda message: self.import_event_queue.put(
+                        ("log", message)
+                    ),
+                )
+                self.import_event_queue.put(
+                    ("revalidate_done", entry_index, None)
+                )
+            except Exception as error:
+                self.import_event_queue.put(
+                    ("revalidate_done", entry_index, error)
+                )
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self._set_43_import_busy(False)
+            self.import_status_var.set(f"เริ่มตรวจสอบซ้ำไม่สำเร็จ: {error}")
+            log_error(f"เริ่มตรวจสอบข้อมูล 43 แฟ้มซ้ำไม่สำเร็จ: {error}")
+
+    def _start_43_import(self):
+        if self.import_busy:
+            return
+        selected = [
+            entry for entry in self.import_entries
+            if entry.get("checked")
+            and entry.get("mapping")
+            and entry.get("validation_ok") is True
+        ]
+        if not selected:
+            messagebox.showwarning(
+                "ไม่มีแฟ้มที่ผ่านการตรวจสอบ",
+                "เลือกได้เฉพาะแฟ้มที่ผ่านการตรวจสอบโครงสร้างและข้อมูลก่อนนำเข้า",
+                parent=self.root,
+            )
+            return
+        self._set_43_import_busy(True)
+        self.import_status_var.set("กำลังนำเข้าฐานข้อมูลอำเภอ...")
+
+        def worker():
+            try:
+                result = import_selected_files(
+                    dict(self.config.get("district_db", {})),
+                    selected,
+                    log_callback=lambda message: self.import_event_queue.put(
+                        ("log", message)
+                    ),
+                )
+                self.import_event_queue.put(("operation_done", "import", result, None))
+            except Exception as error:
+                self.import_event_queue.put(("operation_done", "import", None, error))
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self._set_43_import_busy(False)
+            self.import_status_var.set(f"เริ่มนำเข้าไม่สำเร็จ: {error}")
+            log_error(f"เริ่มนำเข้าแฟ้ม 43 แฟ้มไม่สำเร็จ: {error}")
+
+    def _start_43_full_import(self):
+        if self.import_busy:
+            return
+        selected = [
+            entry for entry in self.import_entries
+            if entry.get("checked")
+            and entry.get("mapping")
+            and entry.get("validation_ok") is True
+        ]
+        if not selected:
+            messagebox.showwarning(
+                "ไม่มีแฟ้มที่ผ่านการตรวจสอบ",
+                "เลือกแฟ้มที่ผ่านการตรวจสอบก่อน Full Import F43",
+                parent=self.root,
+            )
+            return
+
+        self._set_43_import_busy(True)
+        self.import_status_var.set(
+            "กำลังนำเข้าฐานอำเภอ แล้วส่งข้อมูลชุดเดียวกันขึ้น Host DB..."
+        )
+
+        def worker():
+            import_result = None
+            try:
+                import_result = import_selected_files(
+                    dict(self.config.get("district_db", {})),
+                    selected,
+                    log_callback=lambda message: self.import_event_queue.put(
+                        ("log", message)
+                    ),
+                )
+                imported_entries = [
+                    entry for entry in selected if entry.get("imported_keys")
+                ]
+                if not imported_entries:
+                    raise ValueError(
+                        "นำเข้าฐานอำเภอแล้วแต่ไม่มีรายการที่ส่งต่อขึ้น Host DB ได้"
+                    )
+                try:
+                    uploaded_count = self._upload_43_entries_to_host_db(
+                        imported_entries
+                    )
+                except Exception as error:
+                    self.import_event_queue.put((
+                        "full_import_done",
+                        import_result,
+                        getattr(error, "uploaded_count", 0),
+                        error,
+                    ))
+                    return
+                self.import_event_queue.put((
+                    "full_import_done", import_result, uploaded_count, None
+                ))
+            except Exception as error:
+                self.import_event_queue.put((
+                    "full_import_done", import_result, None, error
+                ))
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self._set_43_import_busy(False)
+            self.import_status_var.set(f"เริ่ม Full Import F43 ไม่สำเร็จ: {error}")
+            log_error(f"เริ่ม Full Import F43 ไม่สำเร็จ: {error}")
+
+    def _upload_43_entries_to_host_db(self, selected):
+        grouped = {}
+        for entry in selected:
+            mapping = entry["mapping"]
+            task_code = str(mapping.get("task_code", "")).upper()
+            group = grouped.setdefault(task_code, {
+                "mapping": mapping,
+                "columns": [],
+                "keys": set(),
+                "hospcodes": set(),
+            })
+            group["columns"] = (
+                group["columns"]
+                or list(entry.get("imported_key_columns", []))
+            )
+            group["keys"].update(entry["imported_keys"])
+            group["hospcodes"].update(entry.get("hospcodes", []))
+
+        config = {
+            "district_db": dict(self.config.get("district_db", {})),
+            "hostatom_db": dict(self.config.get("hostatom_db", {})),
+        }
+        uploaded_count = 0
+        try:
+            for task_code, group in grouped.items():
+                if not group["columns"] or not group["keys"]:
+                    raise ValueError(
+                        f"{task_code}: ไม่พบ Primary Key ของรายการนำเข้า"
+                    )
+                if not group["hospcodes"]:
+                    raise ValueError(
+                        f"{task_code}: ไฟล์ไม่มี HOSPCODE จึงไม่สามารถจำกัด "
+                        "ขอบเขตการส่งขึ้น Host DB ได้"
+                    )
+                keys = sorted(
+                    group["keys"], key=lambda key: tuple(map(str, key))
+                )
+                for offset in range(0, len(keys), 500):
+                    result = run_sync_task(
+                        group["mapping"],
+                        config=config,
+                        progress_callback=lambda message, current=0, total=0: (
+                            self.import_event_queue.put(("log", message))
+                        ),
+                        sync_options={
+                            "sync_mode": "full",
+                            "hospital_scope": "selected_only",
+                        },
+                        selected_hospcodes=sorted(group["hospcodes"]),
+                        source_filter={
+                            "columns": group["columns"],
+                            "keys": keys[offset:offset + 500],
+                        },
+                    )
+                    count = result.get("count", 0)
+                    uploaded_count += count
+                    self.import_event_queue.put((
+                        "log",
+                        f"{task_code}: ส่ง {count} รายการที่นำเข้าขึ้น Host DB สำเร็จ",
+                    ))
+        except Exception as error:
+            raise _F43UploadError(uploaded_count, error) from error
+        return uploaded_count
+
+    def _send_43_to_hostatom(self):
+        if self.import_busy:
+            return
+        selected = [
+            entry for entry in self.import_entries
+            if entry.get("checked") and entry.get("mapping")
+            and entry.get("imported_keys")
+        ]
+        if not selected:
+            messagebox.showwarning(
+                "ไม่มีข้อมูลนำเข้า",
+                "เลือกแฟ้มที่นำเข้าสำเร็จแล้ว จึงจะส่งข้อมูลชุดนี้ขึ้น Host DB ได้",
+                parent=self.root,
+            )
+            return
+
+        self._set_43_import_busy(True)
+        self.import_status_var.set("กำลังส่งเฉพาะ Primary Key ที่นำเข้าขึ้น Host DB...")
+
+        def worker():
+            try:
+                uploaded_count = self._upload_43_entries_to_host_db(selected)
+                self.import_event_queue.put((
+                    "operation_done", "upload", uploaded_count, None
+                ))
+            except Exception as error:
+                self.import_event_queue.put(("operation_done", "upload", None, error))
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self._set_43_import_busy(False)
+            self.import_status_var.set(f"เริ่มส่งขึ้น Host DB ไม่สำเร็จ: {error}")
+            log_error(f"เริ่มส่งแฟ้ม 43 แฟ้มขึ้น Host DB ไม่สำเร็จ: {error}")
+
+    def _drain_43_import_events(self):
+        try:
+            while True:
+                event = self.import_event_queue.get_nowait()
+                if event[0] == "log":
+                    self._append_43_import_log(event[1])
+                elif event[0] == "scan_done":
+                    entries, error = event[1], event[2]
+                    self._set_43_import_busy(False)
+                    if error is not None:
+                        self.import_status_var.set(f"ตรวจสอบไฟล์ไม่สำเร็จ: {error}")
+                        self._append_43_import_log(f"ERROR: {error}")
+                        messagebox.showerror(
+                            "ตรวจสอบไฟล์ไม่สำเร็จ", str(error), parent=self.root
+                        )
+                    else:
+                        self.import_entries = entries
+                        self._render_43_import_entries()
+                        passed = sum(
+                            entry.get("validation_ok") is True
+                            for entry in entries
+                        )
+                        failed = len(entries) - passed
+                        self.import_status_var.set(
+                            f"ตรวจสอบก่อนนำเข้าแล้ว: ผ่าน {passed} แฟ้ม, "
+                            f"ไม่ผ่าน {failed} แฟ้ม"
+                        )
+                        self._append_43_import_log(
+                            f"สรุปตรวจสอบก่อนนำเข้า: ผ่าน {passed} แฟ้ม; "
+                            f"ไม่ผ่าน {failed} แฟ้ม; "
+                            "นำเข้าได้เฉพาะแฟ้มที่ผ่านการตรวจสอบ"
+                        )
+                        if entries:
+                            self.import_tree.selection_set("0")
+                            self._on_43_import_selection()
+                elif event[0] == "revalidate_done":
+                    entry_index, error = event[1], event[2]
+                    self._set_43_import_busy(False)
+                    if error is not None:
+                        self.import_status_var.set(
+                            f"ตรวจสอบข้อมูลซ้ำไม่สำเร็จ: {error}"
+                        )
+                        self._append_43_import_log(
+                            f"ตรวจสอบข้อมูลซ้ำไม่สำเร็จ: {error}"
+                        )
+                        messagebox.showerror(
+                            "ตรวจสอบซ้ำไม่สำเร็จ", str(error), parent=self.root
+                        )
+                    else:
+                        self._render_43_import_entries()
+                        self.import_tree.selection_set(str(entry_index))
+                        self._on_43_import_selection()
+                        entry = self.import_entries[entry_index]
+                        if entry.get("validation_ok"):
+                            self.import_status_var.set(
+                                "ข้อมูลผ่านการตรวจสอบแล้ว "
+                                "เลือกแฟ้มในช่องแรกเพื่อนำเข้า"
+                            )
+                        else:
+                            self.import_status_var.set(entry.get("status", "ยังมีข้อผิดพลาด"))
+                elif event[0] == "auto_repair_done":
+                    result, error = event[1], event[2]
+                    self._set_43_import_busy(False)
+                    if error is not None:
+                        self.import_status_var.set(
+                            f"ปรับแต่งอัตโนมัติไม่สำเร็จ: {error}"
+                        )
+                        self._append_43_import_log(
+                            f"ปรับแต่งอัตโนมัติไม่สำเร็จ: {error}"
+                        )
+                        messagebox.showerror(
+                            "ปรับแต่งอัตโนมัติไม่สำเร็จ",
+                            str(error),
+                            parent=self.root,
+                        )
+                    else:
+                        self._render_43_import_entries()
+                        self._on_43_import_selection()
+                        summary = (
+                            f"ปรับแต่งอัตโนมัติแล้ว {len(result['corrections'])} จุด "
+                            f"จาก {result['files_checked']} แฟ้ม; "
+                            f"ข้าม {result['skipped_rows']} แถว"
+                        )
+                        self.import_status_var.set(summary)
+                        self._append_43_import_log(summary)
+                        self._show_43_auto_repair_result(result)
+                elif event[0] == "full_import_done":
+                    import_result, uploaded_count, error = (
+                        event[1], event[2], event[3]
+                    )
+                    self._set_43_import_busy(False)
+                    self._render_43_import_entries()
+                    self._on_43_import_selection()
+                    if import_result is None:
+                        message = (
+                            f"Full Import F43 ไม่สำเร็จ: {error}\n\n"
+                            "ตรวจสอบ Live Log; หากนำเข้าฐานอำเภอไปแล้วบางแฟ้ม "
+                            "ข้อมูลที่ Commit แล้วจะยังคงอยู่"
+                        )
+                        self.import_status_var.set("Full Import F43 ไม่สำเร็จ")
+                        self._append_43_import_log(message)
+                        messagebox.showerror(
+                            "Full Import F43 ไม่สำเร็จ",
+                            message,
+                            parent=self.root,
+                        )
+                    else:
+                        status = (
+                            f"ฐานอำเภอนำเข้า {import_result['imported']} รายการ; "
+                            f"Host DB ส่ง {uploaded_count or 0} รายการ; "
+                            f"อัปเดตพิกัด {import_result['homes_updated']} หลังคาเรือน"
+                        )
+                        if import_result.get("skipped_rows"):
+                            status += (
+                                f"; ข้าม {import_result['skipped_rows']} แถว"
+                            )
+                        failed_files = import_result.get("failed_files", [])
+                        if error is not None:
+                            status += f"; ส่งขึ้น Host DB ไม่สำเร็จ: {error}"
+                        if failed_files:
+                            status += f"; นำเข้าไม่ได้ {len(failed_files)} แฟ้ม"
+                        self.import_status_var.set(status)
+                        self._append_43_import_log(f"Full Import F43: {status}")
+                        if failed_files:
+                            status += "\n\nแฟ้มที่นำเข้าไม่ได้:\n- " + "\n- ".join(
+                                failed_files
+                            )
+                        if error is not None or failed_files:
+                            messagebox.showwarning(
+                                "Full Import F43 เสร็จสิ้น (มีรายการไม่สำเร็จ)",
+                                status,
+                                parent=self.root,
+                            )
+                        else:
+                            messagebox.showinfo(
+                                "Full Import F43 สำเร็จ",
+                                status,
+                                parent=self.root,
+                            )
+                elif event[0] == "operation_done":
+                    action, result, error = event[1], event[2], event[3]
+                    self._set_43_import_busy(False)
+                    if error is not None:
+                        partial_count = getattr(error, "uploaded_count", 0)
+                        error_message = str(error)
+                        if action == "upload":
+                            error_message = (
+                                "ส่งขึ้น Host DB ไม่สำเร็จหลังส่งสำเร็จแล้ว "
+                                f"{partial_count} รายการ: {error_message}"
+                            )
+                        self.import_status_var.set(f"ทำงานไม่สำเร็จ: {error_message}")
+                        if action == "import":
+                            self._render_43_import_entries()
+                            self._on_43_import_selection()
+                        self._append_43_import_log(f"ERROR: {error}")
+                        messagebox.showerror(
+                            "ดำเนินการไม่สำเร็จ", error_message, parent=self.root
+                        )
+                    elif action == "import":
+                        self._render_43_import_entries()
+                        self._on_43_import_selection()
+                        status = (
+                            f"นำเข้าสำเร็จ {result['imported']} รายการ; "
+                            f"อัปเดตพิกัด {result['homes_updated']} หลังคาเรือน"
+                        )
+                        if result.get("skipped_rows"):
+                            status += (
+                                f"; ข้าม {result['skipped_rows']} แถวที่ "
+                                "ไม่ผ่านเงื่อนไขการตรวจสอบ"
+                            )
+                        failed_files = result.get("failed_files", [])
+                        if failed_files:
+                            status += f"; นำเข้าไม่ได้ {len(failed_files)} แฟ้ม"
+                        self.import_status_var.set(status)
+                        summary = f"สรุป: {status}"
+                        if failed_files:
+                            summary += "; แฟ้ม: " + ", ".join(failed_files)
+                        self._append_43_import_log(summary)
+                        if failed_files:
+                            messagebox.showwarning(
+                                "นำเข้าข้อมูลเสร็จสิ้น (มีบางแฟ้มไม่สำเร็จ)",
+                                status + "\n\nแฟ้มที่นำเข้าไม่ได้:\n- "
+                                + "\n- ".join(failed_files),
+                                parent=self.root,
+                            )
+                        else:
+                            messagebox.showinfo(
+                                "นำเข้าข้อมูลสำเร็จ",
+                                status,
+                                parent=self.root,
+                            )
+                    else:
+                        self.import_status_var.set("ส่งข้อมูลที่นำเข้าขึ้น Host DB สำเร็จ")
+                elif event[0] == "provision_status_done":
+                    statuses, error = event[1], event[2]
+                    self.f43_setup_status_loading = False
+                    self.btn_f43_refresh_status.configure(state=tk.NORMAL)
+                    if error is not None:
+                        self.f43_setup_status_loaded = False
+                        self.f43_setup_status_var.set(
+                            f"ตรวจสอบสถานะไม่สำเร็จ: {error}"
+                        )
+                        self._append_43_import_log(
+                            f"Auto-Setup: ตรวจสถานะไม่สำเร็จ: {error}"
+                        )
+                        log_error(
+                            f"ตรวจสอบ schema 43 แฟ้มไม่สำเร็จ: {error}"
+                        )
+                    else:
+                        self.f43_setup_status_loaded = True
+                        self.f43_setup_status = statuses
+                        self._render_43_setup_rows()
+                        self.f43_setup_status_var.set(
+                            "ตรวจสอบสถานะโครงสร้าง 43 แฟ้ม v"
+                            f"{STANDARD_VERSION} แล้ว"
+                        )
+                elif event[0] == "provision_progress":
+                    message, current, total = event[1], event[2], event[3]
+                    self._append_43_import_log(f"Auto-Setup: {message}")
+                    self.f43_setup_status_var.set(message)
+                    self.f43_setup_progress.configure(
+                        maximum=max(1, total), value=current
+                    )
+                elif event[0] == "provision_done":
+                    result, error = event[1], event[2]
+                    self.f43_setup_busy = False
+                    self.btn_f43_provision.configure(state=tk.NORMAL)
+                    self.btn_f43_select_all.configure(state=tk.NORMAL)
+                    if error is not None:
+                        message = (
+                            "การติดตั้งหยุดเมื่อพบข้อผิดพลาด; "
+                            "ตารางที่สร้างไปแล้วจะคงอยู่และรันซ้ำได้"
+                        )
+                        self.f43_setup_status_var.set(f"{message}: {error}")
+                        messagebox.showerror(
+                            "ติดตั้งโครงสร้างไม่สำเร็จ",
+                            f"{message}\n\n{error}",
+                            parent=self.root,
+                        )
+                        self._append_43_import_log(
+                            f"Auto-Setup ERROR: {error}"
+                        )
+                        log_error(
+                            f"ติดตั้ง schema 43 แฟ้มไม่สำเร็จ: {error}"
+                        )
+                    else:
+                        message = (
+                            f"ประมวลผล {result['processed']} แฟ้ม "
+                            f"ตามมาตรฐาน v{result['standard_version']} แล้ว"
+                        )
+                        self.f43_setup_status_var.set(message)
+                        self.f43_setup_progress.configure(
+                            value=result["processed"]
+                        )
+                        self.f43_setup_status_loaded = False
+                        self._load_43_setup_status()
+                        self._append_43_import_log("Auto-Setup: " + message)
+                        self._refresh_sql_mappings()
+                        messagebox.showinfo(
+                            "ติดตั้งโครงสร้างสำเร็จ",
+                            message
+                            + "\n\nMapping ใหม่จะเปิดใช้งานสำหรับนำเข้าไฟล์และส่ง "
+                            "District→Host DB (Mapping เดิมคงสถานะไว้); "
+                            "การดึง JHCIS จะข้าม Mapping "
+                            "ที่ยังไม่มี jhcis_extract_sql",
+                            parent=self.root,
+                        )
+        except queue.Empty:
+            pass
+        try:
+            self._import_event_after_id = self.root.after(
+                100, self._drain_43_import_events
+            )
+        except (tk.TclError, RuntimeError):
+            self._import_event_after_id = None
+
     def _reset_sql_mapping_form(self):
         self._cancel_mapping_column_load()
         self.mapping_test_request_id += 1
         self.mapping_form_loading = True
         self.mapping_form_id = None
         self.mapping_form_dirty = False
+        self.mapping_f43_filename = None
         self.mapping_autofill_values = {}
         self.mapping_column_defs = []
         for entry in self.sql_mapping_entries.values():
@@ -1211,10 +2613,12 @@ class JHCISPersonSyncApp:
         self.mapping_form_dirty = False
         self.btn_test_mapping_sql.configure(state=tk.NORMAL)
         for key in ("task_code", "task_name", "local_source_table",
-                    "host_staging_table", "host_procedure_name", "sort_order"):
+                    "host_staging_table", "host_procedure_name",
+                    "sort_order"):
             self._set_mapping_entry(key, mapping.get(key, mapping.get(
                 "district_table" if key == "local_source_table" else key, ""
             )))
+        self.mapping_f43_filename = mapping.get("f43_filename")
         self.sql_mapping_active_var.set(bool(mapping.get("is_active", True)))
         self.mapping_sql_text.delete("1.0", tk.END)
         self.mapping_sql_text.insert(
@@ -1329,7 +2733,7 @@ class JHCISPersonSyncApp:
             ctk.CTkLabel(
                 container,
                 text=name,
-                font=FONTS["SQL"],
+                font=FONTS["BODY"],
                 text_color=Colors.TEXT_PRIMARY,
                 anchor="w",
             ).grid(
@@ -1942,6 +3346,7 @@ class JHCISPersonSyncApp:
             "local_source_table": entries["local_source_table"].get().strip(),
             "host_staging_table": entries["host_staging_table"].get().strip(),
             "host_procedure_name": entries["host_procedure_name"].get().strip(),
+            "f43_filename": self.mapping_f43_filename,
             "is_active": self.sql_mapping_active_var.get(),
             "sort_order": sort_order,
         }
@@ -2229,7 +3634,7 @@ class JHCISPersonSyncApp:
         form.rowconfigure(4, weight=1)
         sql_frame.rowconfigure(0, weight=1)
         sql_frame.columnconfigure(0, weight=1)
-        sql_text = ttk.Text(sql_frame, wrap=tk.NONE, font=FONTS["MONO"])
+        sql_text = ttk.Text(sql_frame, wrap=tk.NONE, font=FONTS["SQL"])
         sql_y_scroll = ttk.Scrollbar(
             sql_frame, orient=tk.VERTICAL, command=sql_text.yview
         )
@@ -2567,7 +3972,7 @@ class JHCISPersonSyncApp:
         sql_frame.rowconfigure(0, weight=1)
         sql_frame.columnconfigure(0, weight=1)
         self.person_mapping_sql = ttk.Text(
-            sql_frame, wrap=tk.NONE, font=FONTS["MONO_CAPTION"]
+            sql_frame, wrap=tk.NONE, font=FONTS["SQL"]
         )
         sql_y_scroll = ttk.Scrollbar(sql_frame, orient=tk.VERTICAL, command=self.person_mapping_sql.yview)
         sql_x_scroll = ttk.Scrollbar(sql_frame, orient=tk.HORIZONTAL, command=self.person_mapping_sql.xview)
@@ -3518,16 +4923,16 @@ class JHCISPersonSyncApp:
         if not save_config(updated_config):
             messagebox.showerror(
                 "บันทึกไม่สำเร็จ",
-                "ไม่สามารถบันทึกการตั้งค่า HostAtom ลง config.json ได้",
+                "ไม่สามารถบันทึกการตั้งค่า Host DB ลง config.json ได้",
                 parent=self.root
             )
             return
 
         self.config.clear()
         self.config.update(updated_config)
-        self.hostatom_db_status_var.set("บันทึกการตั้งค่า HostAtom แล้ว")
+        self.hostatom_db_status_var.set("บันทึกการตั้งค่า Host DB แล้ว")
         self._check_database_connections_automatically()
-        self.toast_manager.show("บันทึกการตั้งค่า HostAtom แล้ว", "success")
+        self.toast_manager.show("บันทึกการตั้งค่า Host DB แล้ว", "success")
 
     def _test_hostatom_database(self):
         try:
@@ -3562,7 +4967,7 @@ class JHCISPersonSyncApp:
         if success:
             self.toast_manager.show("เชื่อมต่อ Cloud DB สำเร็จ", "success")
         else:
-            log_error(f"[HostAtom DB Test] {result_message}")
+            log_error(f"[Host DB Test] {result_message}")
             messagebox.showerror(
                 "ทดสอบ Cloud DB ไม่สำเร็จ", result_message, parent=self.root
             )
@@ -3935,7 +5340,7 @@ class JHCISPersonSyncApp:
         _row("1️⃣ ฐานข้อมูลอำเภอ (District MySQL)",
              self._fr_district_var, "เปิดตั้งค่า",
              lambda: self._first_run_goto_settings())
-        _row("2️⃣ Cloud DB (HostAtom Remote MySQL)",
+        _row("2️⃣ Cloud DB (Host DB Remote MySQL)",
              self._fr_cloud_var, "เปิดตั้งค่า",
              lambda: self._first_run_goto_settings())
         _row("3️⃣ Radmin VPN (รายชื่อ รพ.สต.)",
@@ -4005,7 +5410,7 @@ class JHCISPersonSyncApp:
         if not district_ok:
             pending.append("1️⃣ ฐานข้อมูลอำเภอ")
         if not cloud_ok:
-            pending.append("2️⃣ Cloud DB (HostAtom)")
+            pending.append("2️⃣ Cloud DB (Host DB)")
         messagebox.showwarning(
             "การเชื่อมต่อยังไม่ครบ",
             "ระบบเหล่านี้ยังเชื่อมต่อไม่สำเร็จ:\n- " + "\n- ".join(pending)
@@ -4417,9 +5822,13 @@ class JHCISPersonSyncApp:
             threading.Thread(target=_worker, daemon=True).start()
         except RuntimeError as error:
             self.sync_lock.release()
-            self._set_data_flow_status(stage, f"เริ่มงานไม่สำเร็จ: {error}")
+            summary = f"เริ่มงานไม่สำเร็จ: {error}"
+            self._set_data_flow_status(stage, summary)
             self._set_sync_action_buttons(tk.NORMAL)
             log_error(f"[Data Flow:{stage}] เริ่ม thread ไม่สำเร็จ: {error}")
+            self._show_sync_result_popup(
+                "เริ่มงานไม่สำเร็จ", summary, [str(error)], False
+            )
 
     def _finish_data_flow(self, stage, success, summary, details):
         self._set_data_flow_status(stage, summary)
@@ -4429,16 +5838,54 @@ class JHCISPersonSyncApp:
             f"{'สำเร็จ' if success else 'สิ้นสุดโดยมีข้อผิดพลาด'}: {summary}",
             logging.INFO if success else logging.ERROR,
         )
-        detail_lines = details[:15]
-        if len(details) > len(detail_lines):
-            detail_lines.append(f"... และอีก {len(details) - len(detail_lines)} รายการ")
-        message = summary
-        if detail_lines:
-            message += "\n\n" + "\n".join(detail_lines)
-        if success:
-            messagebox.showinfo("ผลการไหลข้อมูล", message, parent=self.root)
+        self._show_sync_result_popup(
+            "ผลการไหลข้อมูล", summary, details, success
+        )
+
+    def _show_sync_result_popup(self, title, summary, details, success):
+        window = ctk.CTkToplevel(self.root)
+        window.title(title)
+        window.geometry("900x600")
+        window.minsize(680, 400)
+        window.transient(self.root)
+        container = ttk.Frame(window)
+        container.pack(fill=tk.BOTH, expand=True, padx=Spacing.MD, pady=Spacing.MD)
+        container.columnconfigure(0, weight=1)
+        container.rowconfigure(2, weight=1)
+
+        create_heading_label(container, text=title).grid(
+            row=0, column=0, sticky=tk.W, pady=(0, Spacing.XXS)
+        )
+        create_muted_label(
+            container,
+            text=(
+                f"{summary}\n"
+                f"เวลา: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
+            ),
+            wraplength=820,
+            justify=tk.LEFT,
+        ).grid(row=1, column=0, sticky=tk.W, pady=(0, Spacing.XS))
+
+        text = ttk.Text(
+            container, wrap=tk.WORD, font=FONTS["BODY"], state=tk.NORMAL
+        )
+        scrollbar = ttk.Scrollbar(
+            container, orient=tk.VERTICAL, command=text.yview
+        )
+        text.configure(yscrollcommand=scrollbar.set)
+        text.grid(row=2, column=0, sticky=tk.NSEW)
+        scrollbar.grid(row=2, column=1, sticky=tk.NS)
+        if details:
+            text.insert(tk.END, "\n".join(str(detail) for detail in details))
         else:
-            messagebox.showwarning("ผลการไหลข้อมูล", message, parent=self.root)
+            text.insert(tk.END, "ไม่มีรายละเอียดเพิ่มเติม")
+        text.configure(state=tk.DISABLED)
+
+        button_factory = create_success_button if success else create_warning_button
+        button_factory(
+            container, text="ปิด", command=window.destroy
+        ).grid(row=3, column=0, sticky=tk.E, pady=(Spacing.SM, 0))
+        window.grab_set()
 
     # =====================================================================
     # Sync Options (ประหยัดแบนด์วิดท์)
@@ -4520,27 +5967,44 @@ class JHCISPersonSyncApp:
 
         valid_mappings = []
         details = []
+        unconfigured_mappings = []
+        invalid_mappings = []
         for mapping in mappings:
+            task_code = str(mapping.get("task_code", "")).strip()
+            if not str(mapping.get("jhcis_extract_sql") or "").strip():
+                unconfigured_mappings.append(task_code)
+                details.append(
+                    f"{task_code}: ข้าม JHCIS เพราะยังไม่มี jhcis_extract_sql"
+                )
+                continue
             try:
                 validate_read_only_select(mapping.get("jhcis_extract_sql"))
             except ValueError as error:
                 details.append(
-                    f"{mapping.get('task_code', '')}: ไม่สามารถดึงข้อมูลได้ - {error}"
+                    f"{task_code}: ไม่สามารถดึงข้อมูลได้ - {error}"
                 )
+                invalid_mappings.append(task_code)
                 continue
             valid_mappings.append(mapping)
         if not valid_mappings:
+            if invalid_mappings:
+                return (
+                    False,
+                    "ไม่มี SQL JHCIS ที่พร้อมใช้งาน; ตรวจสอบ Mapping ที่ผิดรูปแบบ",
+                    details,
+                )
             return (
-                False,
-                "ไม่มี Mapping ที่มี jhcis_extract_sql สำหรับดึงข้อมูล",
-                details
+                True,
+                "ข้ามการดึง JHCIS เนื่องจากยังไม่มี SQL ต้นทาง "
+                f"({len(unconfigured_mappings)} Mapping); "
+                "จะส่งข้อมูลที่มีในฐานอำเภอขึ้น Cloud ต่อ",
+                details,
             )
 
         total_jobs = len(valid_mappings) * len(hospitals)
         completed_jobs = 0
         success_jobs = 0
         total_rows = 0
-        invalid_mapping_count = len(details)
         for mapping in valid_mappings:
             task_code = str(mapping.get("task_code", "")).strip()
             for hospital in hospitals:
@@ -4572,12 +6036,10 @@ class JHCISPersonSyncApp:
                     )
                 except Exception as error:
                     status = f"JHCIS→อำเภอ {task_code}: ล้มเหลว - {error}"
-                    details.append(
-                        f"{hospital_name} / {task_code}: {error}"
-                    )
                     log_error(
                         f"[Data Flow] {hospital_name} / {task_code}: {error}"
                     )
+                details.append(f"{hospital_name} / {task_code}: {status}")
                 self._queue_hospital_flow_status(
                     str(hospital.get("code", "")), status
                 )
@@ -4587,10 +6049,13 @@ class JHCISPersonSyncApp:
             f"JHCIS → ฐานอำเภอ: สำเร็จ {success_jobs}/{total_jobs} งาน, "
             f"รวม {total_rows} แถว"
         )
-        if invalid_mapping_count:
-            summary += f", Mapping ไม่พร้อม {invalid_mapping_count} รายการ"
+        if unconfigured_mappings:
+            summary += (
+                f"; ข้าม {len(unconfigured_mappings)} Mapping "
+                "ที่ยังไม่มี SQL ต้นทาง JHCIS"
+            )
         return (
-            success_jobs == total_jobs and invalid_mapping_count == 0,
+            success_jobs == total_jobs and not invalid_mappings,
             summary,
             details
         )
@@ -4668,47 +6133,44 @@ class JHCISPersonSyncApp:
         try:
             self.root.after(0, lambda: self.status_var.set("กำลังซิงค์อัตโนมัติ..."))
             log_info("[Auto] เริ่มซิงค์อัตโนมัติ")
+            config = load_config()
+            district_db = get_district_db_config(config)
+            mappings = [
+                row for row in get_sql_mappings(district_db)
+                if bool(row.get("is_active"))
+            ]
+            if not mappings:
+                raise ValueError("ไม่พบ Mapping ที่เปิดใช้งานใน sql_mapping")
 
-            jd = self.config.get("jhcis_default", {})
-            hd = self.config.get("hostatom_db", {})
-            hospitals = self.config.get("hospitals", [])
-            sync_options = normalize_sync_options(
-                {**self.config.get("sync_options", {}), "sync_mode": "full"}
+            jhcis_result = self._perform_jhcis_to_district(
+                config=config, mappings=mappings
             )
-            selected_only = sync_options["hospital_scope"] == "selected_only"
-            batch_size = hd.get("batch_size", 500)
-            if not hospitals:
-                raise ValueError("ยังไม่มีรายชื่อ รพ.สต. ในระบบ")
-            if selected_only and not any(
-                hospital.get("selected", False) for hospital in hospitals
-            ):
-                raise ValueError("ไม่มี รพ.สต. ที่เลือกไว้สำหรับซิงค์อัตโนมัติ")
-
-            results = sync_hospitals(
-                hospitals, jd, hd, batch_size=batch_size,
-                selected_only=selected_only, sync_options=sync_options
-            )
-
-            total_success = sum(1 for r in results if r["success"])
-            total_count = sum(r["count"] for r in results if r["success"])
-
-            for r in results:
-                code = r["hospital"].get("code", "")
-                vpn = "🟢 ออนไลน์" if r["success"] else "🔴 ออฟไลน์"
-                self.root.after(0, lambda c=code, s=vpn, m=r["message"]: self._update_tree_status(c, s, m))
-
+            if jhcis_result[0]:
+                cloud_result = self._perform_district_to_cloud(
+                    config=config, mappings=mappings
+                )
+            else:
+                cloud_result = (
+                    False,
+                    "ข้ามขั้นตอน Cloud เนื่องจาก JHCIS → ฐานอำเภอล้มเหลว",
+                    [],
+                )
             msg_lines = [
                 f"📊 {APP_NAME} v{APP_VERSION} - สรุปผลการซิงค์อัตโนมัติ",
                 f"เวลา: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-                f"จำนวน รพ.สต.: {len(results)} แห่ง",
-                f"สำเร็จ: {total_success} แห่ง",
-                f"จำนวนรายการที่อัปเดต: {total_count} รายการ",
+                f"Active Mapping: {len(mappings)} รายการ",
+                f"JHCIS → ฐานอำเภอ: {jhcis_result[1]}",
+                f"ฐานอำเภอ → Cloud: {cloud_result[1]}",
             ]
             summary = "\n".join(msg_lines)
             log_info(f"[Auto] {summary}")
-
-            self.root.after(0, lambda: self.status_var.set(f"ซิงค์อัตโนมัติเสร็จ: สำเร็จ {total_success}/{len(results)} แห่ง"))
-            send_notification(self.config, summary, is_auto=True)
+            completed = jhcis_result[0] and cloud_result[0]
+            final_status = (
+                "ซิงค์อัตโนมัติสำเร็จ"
+                if completed else "ซิงค์อัตโนมัติเสร็จโดยมีงานล้มเหลว"
+            )
+            self.root.after(0, lambda text=final_status: self.status_var.set(text))
+            send_notification(config, summary, is_auto=True)
 
         except Exception as e:
             err = f"[Auto] เกิดข้อผิดพลาด: {str(e)}"
@@ -4910,16 +6372,9 @@ class JHCISPersonSyncApp:
             f"ขั้นตอนที่ 2 — ฐานอำเภอ → Cloud DB: {cloud_result[1]}",
             *cloud_result[2],
         ]
-        visible_details = detail_lines[:15]
-        if len(detail_lines) > len(visible_details):
-            visible_details.append(
-                f"... และอีก {len(detail_lines) - len(visible_details)} รายการ"
-            )
-        message = summary + "\n\n" + "\n".join(visible_details)
-        if overall_success:
-            messagebox.showinfo("ผลการซิงค์ Person", message, parent=self.root)
-        else:
-            messagebox.showwarning("ผลการซิงค์ Person", message, parent=self.root)
+        self._show_sync_result_popup(
+            "ผลการซิงค์ Person", summary, detail_lines, overall_success
+        )
 
     # =====================================================================
     # ปิดโปรแกรม
@@ -5010,7 +6465,11 @@ if __name__ == "__main__":
         # Also try to show error in a message box if tkinter is available
         try:
             import tkinter.messagebox as mb
-            mb.showerror("Startup Error", f"An error occurred during startup:\n\n{e}\n\nDetails saved to {error_log}")
+            mb.showerror(
+                "เริ่มโปรแกรมไม่สำเร็จ",
+                f"เกิดข้อผิดพลาดขณะเริ่มโปรแกรม:\n\n{e}\n\n"
+                f"บันทึกรายละเอียดไว้ที่ {error_log}",
+            )
         except:
             pass
         sys.exit(1)

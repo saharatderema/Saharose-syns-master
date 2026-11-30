@@ -20,20 +20,61 @@ CREATE TABLE IF NOT EXISTS sql_mapping (
     KEY ix_sql_mapping_active_order (is_active, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+SET @ddl = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'sql_mapping'
+       AND COLUMN_NAME = 'f43_filename') = 0,
+    'ALTER TABLE sql_mapping ADD COLUMN f43_filename VARCHAR(100) NULL AFTER host_procedure_name',
+    'SELECT 1'
+);
+PREPARE district_stmt FROM @ddl;
+EXECUTE district_stmt;
+DEALLOCATE PREPARE district_stmt;
+
 CREATE TABLE IF NOT EXISTS org_person (
-    hospcode VARCHAR(20) NOT NULL,
-    pid VARCHAR(20) NOT NULL,
-    cid VARCHAR(20) NULL,
-    prename VARCHAR(50) NULL,
+    pcucodeperson VARCHAR(100) NOT NULL,
+    pid INT NOT NULL,
+    hcode INT NULL,
+    idcard VARCHAR(100) NULL,
+    titlecode VARCHAR(100) NULL,
     fname VARCHAR(100) NULL,
     lname VARCHAR(100) NULL,
-    sex CHAR(1) NULL,
     birth DATE NULL,
-    typelive CHAR(1) NULL,
-    dischargetype CHAR(1) NULL,
+    age_y BIGINT NULL,
+    age_m BIGINT NULL,
+    age_d BIGINT NULL,
+    sex VARCHAR(100) NULL,
+    nation VARCHAR(100) NULL,
+    religion VARCHAR(100) NULL,
+    marystatus VARCHAR(100) NULL,
+    occupa VARCHAR(100) NULL,
+    bloodgroup VARCHAR(100) NULL,
+    typelive VARCHAR(100) NULL,
+    mobile VARCHAR(100) NULL,
+    hno VARCHAR(100) NULL,
+    villcode VARCHAR(100) NULL,
+    moo VARCHAR(100) NULL,
+    tambon VARCHAR(100) NULL,
+    ampher VARCHAR(100) NULL,
+    changwat VARCHAR(100) NULL,
+    xgis VARCHAR(100) NULL,
+    ygis VARCHAR(100) NULL,
     d_update DATETIME NULL,
-    PRIMARY KEY (hospcode, pid)
+    PRIMARY KEY (pcucodeperson, pid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @ddl = IF(
+    (SELECT COUNT(*) FROM information_schema.STATISTICS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'org_person'
+       AND INDEX_NAME = 'idx_hosp_hid') = 0,
+    'CREATE INDEX idx_hosp_hid ON org_person (pcucodeperson, hcode)',
+    'SELECT 1'
+);
+PREPARE district_stmt FROM @ddl;
+EXECUTE district_stmt;
+DEALLOCATE PREPARE district_stmt;
 
 INSERT IGNORE INTO sql_mapping (
     task_code,
@@ -42,15 +83,26 @@ INSERT IGNORE INTO sql_mapping (
     district_table,
     host_staging_table,
     host_procedure_name,
+    f43_filename,
     is_active,
     sort_order
 ) VALUES (
     'PERSON',
     'ข้อมูลบุคคล',
-    NULL,
+    'SELECT p.pcucodeperson, p.pid, p.hcode, p.idcard, c.titlecode, p.fname, p.lname, p.birth, p.sex, p.nation, p.religion, p.marystatus, p.occupa, p.bloodgroup, p.typelive, p.mobile, h.hno, h.villcode, h.xgis, h.ygis, p.dateupdate AS d_update FROM person p LEFT JOIN house h ON p.pcucodeperson = h.pcucode AND p.hcode = h.hcode INNER JOIN ctitle c ON p.prename = c.titlecode',
     'org_person',
     'store_person',
     'sp_merge_person',
+    'PERSON.txt',
     1,
     10
 );
+
+UPDATE sql_mapping
+SET f43_filename = 'PERSON.txt',
+    jhcis_extract_sql = REPLACE(
+        jhcis_extract_sql,
+        'LEFT JOIN house h on p.hcode = h.hcode',
+        'LEFT JOIN house h ON p.pcucodeperson = h.pcucode AND p.hcode = h.hcode'
+    )
+WHERE task_code = 'PERSON';

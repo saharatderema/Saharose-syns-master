@@ -1,0 +1,543 @@
+"""Safe creation and registration of MOPH standard 43-file schemas."""
+
+import re
+
+from f43_standard_registry import F43_FILES, F43_BY_CODE, STANDARD_VERSION
+from sync_engine import (
+    _validate_dynamic_identifier,
+    get_district_connection,
+    get_district_db_config,
+    get_hostatom_connection,
+    load_config,
+)
+
+
+_MYSQL_TYPE_PATTERN = re.compile(
+    r"^(?:VARCHAR\((?:100|255)\)|DATE|DATETIME|"
+    r"DECIMAL\((?:4,1|10,7|20,6)\))$"
+)
+
+
+def _quote(name, label):
+    return "`" + _validate_dynamic_identifier(name, label) + "`"
+
+
+def _report(progress_callback, message, current, total):
+    if progress_callback is not None:
+        progress_callback(message, current, total)
+
+
+def _table_exists(cursor, table_name):
+    cursor.execute(
+        "SELECT COUNT(*) FROM information_schema.tables "
+        "WHERE table_schema = DATABASE() AND table_name = %s",
+        (table_name,),
+    )
+    return bool(cursor.fetchone()[0])
+
+
+def _describe(cursor, table_name):
+    cursor.execute("DESCRIBE " + _quote(table_name, "table name"))
+    return cursor.fetchall()
+
+
+def _primary_keys(cursor, table_name):
+    cursor.execute(
+        "SELECT column_name FROM information_schema.statistics "
+        "WHERE table_schema = DATABASE() AND table_name = %s "
+        "AND index_name = 'PRIMARY' ORDER BY seq_in_index",
+        (table_name,),
+    )
+    return [str(row[0]).casefold() for row in cursor.fetchall()]
+
+
+def _validate_table(cursor, table_name, definition, extra_columns=()):
+    rows = _describe(cursor, table_name)
+    actual = {str(row[0]).casefold(): row for row in rows}
+    required = {
+        column["name"].casefold(): column
+        for column in definition["columns"]
+    }
+    for name in extra_columns:
+        required[name.casefold()] = None
+    missing = sorted(set(required) - set(actual))
+    if missing:
+        raise ValueError(
+            f"ตาราง {table_name} มีโครงสร้างเดิมไม่ครบ "
+            f"(ขาด {', '.join(missing)}); ระบบไม่แก้โครงสร้างตารางเดิมอัตโนมัติ"
+        )
+    mismatched = []
+    for name, column in required.items():
+        if not isinstance(column, dict) or "mysql_type" not in column:
+            continue
+        row = actual[name]
+        actual_type = str(row[1]).casefold()
+        expected_type = str(column["mysql_type"]).casefold()
+        actual_nullable = str(row[2]).upper() == "YES"
+        expected_nullable = bool(column["nullable"]) and not column["primary_key"]
+        if actual_type != expected_type or actual_nullable != expected_nullable:
+            mismatched.append(
+                f"{name} ({row[1]}, nullable={actual_nullable}; "
+                f"ต้องเป็น {column['mysql_type']}, nullable={expected_nullable})"
+            )
+    if mismatched:
+        raise ValueError(
+            f"ตาราง {table_name} มีชนิด/NULL ของคอลัมน์ไม่ตรงมาตรฐาน v"
+            f"{STANDARD_VERSION}: {', '.join(mismatched)}; "
+            "ระบบไม่แก้โครงสร้างตารางเดิมอัตโนมัติ"
+        )
+
+    actual_keys = _primary_keys(cursor, table_name)
+    expected_keys = [key.casefold() for key in definition["primary_keys"]]
+    if actual_keys != expected_keys:
+        raise ValueError(
+            f"Primary Key ของ {table_name} ไม่ตรงกับมาตรฐาน v{STANDARD_VERSION}: "
+            f"พบ {actual_keys}, ต้องเป็น {expected_keys}; "
+            "ระบบไม่เปลี่ยน Primary Key ของตารางเดิม"
+        )
+    return actual
+
+
+def _column_definition(column):
+    mysql_type = str(column["mysql_type"]).upper()
+    if not _MYSQL_TYPE_PATTERN.fullmatch(mysql_type):
+        raise ValueError(
+            f"MySQL type ไม่ได้รับอนุญาตใน registry: {column['name']} {mysql_type}"
+        )
+    nullable = column["nullable"] and not column["primary_key"]
+    null_sql = "NULL" if nullable else "NOT NULL"
+    return f"{_quote(column['name'], 'column name')} {mysql_type} {null_sql}"
+
+
+def _create_district_table(cursor, definition):
+    table = "org_" + definition["table_suffix"]
+    quoted_table = _quote(table, "district table")
+    definitions = [
+        _column_definition(column) for column in definition["columns"]
+    ]
+    definitions.append(
+        "`district_synced_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP "
+        "ON UPDATE CURRENT_TIMESTAMP"
+    )
+    definitions.append(
+        "PRIMARY KEY ("
+        + ", ".join(_quote(key, "primary key") for key in definition["primary_keys"])
+        + ")"
+    )
+    field_names = {column["name"] for column in definition["columns"]}
+    if "d_update" in field_names:
+        definitions.append("KEY `idx_d_update` (`d_update`)")
+    if "cid" in field_names:
+        definitions.append("KEY `idx_cid` (`cid`)")
+    cursor.execute(
+        f"CREATE TABLE IF NOT EXISTS {quoted_table} (\n"
+        + ",\n".join("    " + item for item in definitions)
+        + "\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 "
+        "COLLATE=utf8mb4_unicode_ci"
+    )
+    _validate_table(cursor, table, definition, ("district_synced_at",))
+    return table
+
+
+def _create_host_tables(cursor, definition):
+    suffix = definition["table_suffix"]
+    staging_table = "store_" + suffix
+    real_table = "real_" + suffix
+    primary_key = ", ".join(
+        _quote(key, "primary key") for key in definition["primary_keys"]
+    )
+    columns = [_column_definition(column) for column in definition["columns"]]
+
+    staging_columns = list(columns)
+    staging_columns.extend((
+        "`batch_id` VARCHAR(50) NOT NULL",
+        "`uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP",
+        f"PRIMARY KEY ({primary_key})",
+        f"KEY {_quote('ix_' + suffix + '_batch', 'index name')} (`batch_id`)",
+    ))
+    cursor.execute(
+        f"CREATE TABLE IF NOT EXISTS {_quote(staging_table, 'staging table')} (\n"
+        + ",\n".join("    " + item for item in staging_columns)
+        + "\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 "
+        "COLLATE=utf8mb4_unicode_ci"
+    )
+
+    real_columns = list(columns)
+    real_columns.extend((
+        "`last_synced_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP "
+        "ON UPDATE CURRENT_TIMESTAMP",
+        f"PRIMARY KEY ({primary_key})",
+    ))
+    cursor.execute(
+        f"CREATE TABLE IF NOT EXISTS {_quote(real_table, 'real table')} (\n"
+        + ",\n".join("    " + item for item in real_columns)
+        + "\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 "
+        "COLLATE=utf8mb4_unicode_ci"
+    )
+    _validate_table(
+        cursor, staging_table, definition, ("batch_id", "uploaded_at")
+    )
+    _validate_table(cursor, real_table, definition, ("last_synced_at",))
+    return staging_table, real_table
+
+
+def _merge_procedure_sql(definition):
+    suffix = definition["table_suffix"]
+    staging_table = "store_" + suffix
+    real_table = "real_" + suffix
+    procedure = "sp_merge_" + suffix
+    names = [column["name"] for column in definition["columns"]]
+    quoted_names = [_quote(name, "column name") for name in names]
+    insert_names = quoted_names + ["`last_synced_at`"]
+    select_names = quoted_names + ["CURRENT_TIMESTAMP"]
+    updates = [
+        f"{quoted} = VALUES({quoted})"
+        for name, quoted in zip(names, quoted_names)
+        if name not in definition["primary_keys"]
+    ]
+    updates.append("`last_synced_at` = CURRENT_TIMESTAMP")
+    return (
+        f"CREATE OR REPLACE PROCEDURE {_quote(procedure, 'procedure name')}()\n"
+        "BEGIN\n"
+        f"    INSERT INTO {_quote(real_table, 'real table')} (\n"
+        "        " + ",\n        ".join(insert_names) + "\n"
+        "    )\n"
+        "    SELECT\n"
+        "        " + ",\n        ".join(select_names) + "\n"
+        f"    FROM {_quote(staging_table, 'staging table')}\n"
+        "    ON DUPLICATE KEY UPDATE\n"
+        "        " + ",\n        ".join(updates) + ";\n\n"
+        f"    TRUNCATE TABLE {_quote(staging_table, 'staging table')};\n"
+        "END"
+    )
+
+
+def _ensure_person_schema(district_cursor, host_cursor):
+    expected = {
+        "district": (
+            "org_person",
+            ("pcucodeperson", "pid", "hcode", "xgis", "ygis"),
+            (),
+        ),
+        "store": (
+            "store_person",
+            ("pcucodeperson", "pid", "hcode", "xgis", "ygis"),
+            ("batch_id", "uploaded_at"),
+        ),
+        "real": (
+            "real_person",
+            ("pcucodeperson", "pid", "hcode", "xgis", "ygis"),
+            ("last_synced_at",),
+        ),
+    }
+    for label, (table, required_columns, extra_columns) in expected.items():
+        cursor = district_cursor if label == "district" else host_cursor
+        if cursor is None:
+            continue
+        if not _table_exists(cursor, table):
+            raise ValueError(
+                f"ไม่พบ {table}; PERSON ใช้ schema GIS เดิมเฉพาะของระบบ "
+                "และจะไม่สร้างตารางทดแทนโดยอัตโนมัติ"
+            )
+        rows = _describe(cursor, table)
+        columns = {str(row[0]).casefold(): row for row in rows}
+        missing = [name for name in required_columns if name not in columns]
+        missing.extend(
+            name for name in extra_columns if name not in columns
+        )
+        if missing:
+            raise ValueError(
+                f"{table} ขาดคอลัมน์เดิมที่จำเป็น: {', '.join(missing)}"
+            )
+        keys = _primary_keys(cursor, table)
+        if keys != ["pcucodeperson", "pid"]:
+            raise ValueError(
+                f"Primary Key ของ {table} ไม่ตรง schema เดิม: {keys}"
+            )
+
+    if host_cursor is not None:
+        host_cursor.execute(
+            "SELECT COUNT(*) FROM information_schema.routines "
+            "WHERE routine_schema = DATABASE() AND routine_type = 'PROCEDURE' "
+            "AND routine_name = %s",
+            ("sp_merge_person",),
+        )
+        if not host_cursor.fetchone()[0]:
+            raise ValueError(
+                "ไม่พบ sp_merge_person; ระบบจะไม่สร้างทับ procedure GIS เดิมอัตโนมัติ"
+            )
+
+
+def _insert_mapping(cursor, definition):
+    code = definition["code"]
+    query = definition.get("jhcis_default_sql")
+    active = 1
+    name = str(definition["thai_name"] or code)[:150]
+    cursor.execute(
+        """
+        INSERT IGNORE INTO sql_mapping (
+            task_code, task_name, jhcis_extract_sql, district_table,
+            host_staging_table, host_procedure_name, f43_filename,
+            is_active, sort_order
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """,
+        (
+            code,
+            name,
+            query,
+            "org_" + definition["table_suffix"],
+            "store_" + definition["table_suffix"],
+            "sp_merge_" + definition["table_suffix"],
+            definition["filename"],
+            active,
+            definition["number"] * 10,
+        ),
+    )
+    inserted = bool(cursor.rowcount)
+    cursor.execute(
+        "UPDATE sql_mapping SET f43_filename = %s "
+        "WHERE task_code = %s "
+        "AND (f43_filename IS NULL OR TRIM(f43_filename) = '')",
+        (definition["filename"], code),
+    )
+    return inserted or bool(cursor.rowcount)
+
+
+def _configuration(config):
+    config = load_config() if config is None else config
+    return (
+        get_district_db_config(config),
+        dict(config.get("hostatom_db", {})),
+    )
+
+
+def inspect_43_tables(config=None):
+    """Return read-only readiness status for the district and Host DB schemas."""
+    district_db, hostatom_db = _configuration(config)
+    district_connection = get_district_connection(district_db)
+    host_connection = get_hostatom_connection(hostatom_db)
+    district_cursor = district_connection.cursor()
+    host_cursor = host_connection.cursor()
+    try:
+        statuses = {}
+        for definition in F43_FILES:
+            code = definition["code"]
+            suffix = definition["table_suffix"]
+            if code == "PERSON":
+                district_table = "org_person"
+                district_expected = {
+                    "pcucodeperson", "pid", "hcode", "xgis", "ygis"
+                }
+                host_tables = ("store_person", "real_person")
+                host_extras = {
+                    "store_person": {"batch_id", "uploaded_at"},
+                    "real_person": {"last_synced_at"},
+                }
+                host_expected = district_expected
+            else:
+                district_table = "org_" + suffix
+                district_expected = {
+                    column["name"].casefold() for column in definition["columns"]
+                }
+                host_tables = ("store_" + suffix, "real_" + suffix)
+                host_expected = district_expected
+                host_extras = {
+                    "store_" + suffix: {"batch_id", "uploaded_at"},
+                    "real_" + suffix: {"last_synced_at"},
+                }
+
+            district_exists = _table_exists(district_cursor, district_table)
+            district_ready = False
+            if district_exists:
+                if code == "PERSON":
+                    rows = _describe(district_cursor, district_table)
+                    columns = {str(row[0]).casefold() for row in rows}
+                    district_ready = (
+                        district_expected.issubset(columns)
+                        and _primary_keys(district_cursor, district_table)
+                        == ["pcucodeperson", "pid"]
+                    )
+                else:
+                    try:
+                        _validate_table(
+                            district_cursor,
+                            district_table,
+                            definition,
+                            ("district_synced_at",),
+                        )
+                        district_ready = True
+                    except ValueError:
+                        district_ready = False
+
+            host_ready = True
+            for table in host_tables:
+                if not _table_exists(host_cursor, table):
+                    host_ready = False
+                    continue
+                if code == "PERSON":
+                    rows = _describe(host_cursor, table)
+                    columns = {str(row[0]).casefold() for row in rows}
+                    expected_keys = ["pcucodeperson", "pid"]
+                    table_ready = (
+                        host_expected.issubset(columns)
+                        and host_extras[table].issubset(columns)
+                        and _primary_keys(host_cursor, table) == expected_keys
+                    )
+                else:
+                    extra_columns = tuple(host_extras[table])
+                    try:
+                        _validate_table(
+                            host_cursor, table, definition, extra_columns
+                        )
+                        table_ready = True
+                    except ValueError:
+                        table_ready = False
+                if not table_ready:
+                    host_ready = False
+
+            procedure = "sp_merge_" + suffix
+            host_cursor.execute(
+                "SELECT COUNT(*) FROM information_schema.routines "
+                "WHERE routine_schema = DATABASE() AND routine_type = 'PROCEDURE' "
+                "AND routine_name = %s",
+                (procedure,),
+            )
+            procedure_exists = bool(host_cursor.fetchone()[0])
+            statuses[code] = {
+                "district_table": district_table,
+                "district_exists": district_exists,
+                "district_ready": district_ready,
+                "host_staging_table": host_tables[0],
+                "host_real_table": host_tables[1],
+                "host_ready": host_ready and procedure_exists,
+                "procedure_exists": procedure_exists,
+            }
+        return statuses
+    finally:
+        district_cursor.close()
+        host_cursor.close()
+        district_connection.close()
+        host_connection.close()
+
+
+def provision_43_tables(
+    selected_file_codes,
+    create_on_district=True,
+    create_on_hostatom=True,
+    progress_callback=None,
+    config=None,
+):
+    """Create missing 43-file tables and register mappings without altering tables."""
+    selected_codes = {
+        str(code or "").strip().upper().removesuffix(".TXT")
+        for code in selected_file_codes
+    }
+    unknown = selected_codes - set(F43_BY_CODE)
+    if unknown:
+        raise ValueError("ไม่รู้จักรหัสแฟ้ม: " + ", ".join(sorted(unknown)))
+    if not selected_codes:
+        raise ValueError("กรุณาเลือกแฟ้มอย่างน้อย 1 แฟ้ม")
+    if not create_on_district and not create_on_hostatom:
+        raise ValueError("ต้องเลือกสร้างตารางอย่างน้อยหนึ่งฐานข้อมูล")
+
+    definitions = [
+        definition for definition in F43_FILES
+        if definition["code"] in selected_codes
+    ]
+    district_db, hostatom_db = _configuration(config)
+    district_connection = get_district_connection(district_db)
+    host_connection = (
+        get_hostatom_connection(hostatom_db) if create_on_hostatom else None
+    )
+    district_cursor = district_connection.cursor()
+    host_cursor = host_connection.cursor() if host_connection else None
+    results = []
+    try:
+        total = len(definitions)
+        for index, definition in enumerate(definitions, start=1):
+            code = definition["code"]
+            suffix = definition["table_suffix"]
+            _report(
+                progress_callback,
+                f"[{code}] กำลังตรวจสอบ schema v{STANDARD_VERSION}",
+                index - 1,
+                total,
+            )
+
+            if code == "PERSON":
+                _ensure_person_schema(
+                    district_cursor if create_on_district else None,
+                    host_cursor if create_on_hostatom else None,
+                )
+                district_table = "org_person"
+                if create_on_district:
+                    _validate_table(
+                        district_cursor,
+                        district_table,
+                        {
+                            "columns": [
+                                {"name": name} for name in (
+                                    "pcucodeperson", "pid", "hcode", "xgis", "ygis"
+                                )
+                            ],
+                            "primary_keys": ["pcucodeperson", "pid"],
+                        },
+                    )
+                if create_on_hostatom:
+                    for table in ("store_person", "real_person"):
+                        if not _table_exists(host_cursor, table):
+                            raise ValueError(
+                                f"ไม่พบ {table}; ระบบไม่สร้าง Person GIS schema ทดแทน"
+                            )
+                procedure_created = False
+            else:
+                district_table = "org_" + suffix
+                if create_on_district:
+                    _create_district_table(district_cursor, definition)
+                    district_connection.commit()
+                if create_on_hostatom:
+                    staging, real = _create_host_tables(host_cursor, definition)
+                    host_cursor.execute(_merge_procedure_sql(definition))
+                    host_connection.commit()
+                    procedure_created = True
+                else:
+                    staging, real = "store_" + suffix, "real_" + suffix
+                    procedure_created = False
+
+            district_exists = _table_exists(district_cursor, district_table)
+            registered = False
+            if district_exists:
+                registered = _insert_mapping(district_cursor, definition)
+                district_connection.commit()
+            results.append({
+                "code": code,
+                "district_table": district_table,
+                "district_exists": district_exists,
+                "mapping_inserted": registered,
+                "procedure_created": procedure_created,
+            })
+            _report(
+                progress_callback,
+                f"[{code}] เสร็จสิ้น "
+                f"(district={'พร้อม' if district_exists else 'ไม่ได้สร้าง'}, "
+                f"mapping={'เพิ่มใหม่' if registered else 'คงของเดิม/ยังไม่พร้อม'})",
+                index,
+                total,
+            )
+        return {
+            "standard_version": STANDARD_VERSION,
+            "processed": len(results),
+            "results": results,
+        }
+    except Exception:
+        district_connection.rollback()
+        if host_connection is not None:
+            host_connection.rollback()
+        raise
+    finally:
+        district_cursor.close()
+        if host_cursor is not None:
+            host_cursor.close()
+        district_connection.close()
+        if host_connection is not None:
+            host_connection.close()

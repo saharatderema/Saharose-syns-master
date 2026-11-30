@@ -175,7 +175,7 @@ class DistrictSyncWindow:
         log_frame.rowconfigure(0, weight=1)
         log_frame.columnconfigure(0, weight=1)
         self.live_log = ttk.Text(
-            log_frame, height=10, wrap=tk.WORD, font=FONTS["MONO"], state=tk.DISABLED
+            log_frame, height=10, wrap=tk.WORD, font=FONTS["BODY"], state=tk.DISABLED
         )
         self.live_log.grid(row=0, column=0, sticky=tk.NSEW)
         self._append_log("District Sync พร้อมทำงาน")
@@ -313,7 +313,7 @@ class DistrictSyncWindow:
             f"Cloud DB Port 3306: {'เชื่อมต่อสำเร็จ' if hostatom_ok else 'เชื่อมต่อไม่สำเร็จ'}"
         )
         self._append_log(f"MySQL อำเภอ: {district_message}")
-        self._append_log(f"HostAtom: {hostatom_message}")
+        self._append_log(f"Host DB: {hostatom_message}")
 
     def _open_db_settings(self):
         win = ctk.CTkToplevel(self.win)
@@ -327,7 +327,7 @@ class DistrictSyncWindow:
 
         for key, title in (
             ("district_db", "MySQL อำเภอ"),
-            ("hostatom_db", "Cloud DB (HostAtom Remote MySQL)"),
+            ("hostatom_db", "Cloud DB (Host DB Remote MySQL)"),
         ):
             frame = notebook.add(title)
             current = self.config.get(key, {})
@@ -456,7 +456,7 @@ class DistrictSyncWindow:
         ).grid(
             row=3, column=0, columnspan=5, sticky=tk.W, padx=Spacing.SM, pady=(VSpacing.MD, VSpacing.XS)
         )
-        sql_text = ttk.Text(form, height=7, wrap=tk.NONE, font=FONTS["MONO"])
+        sql_text = ttk.Text(form, height=7, wrap=tk.NONE, font=FONTS["SQL"])
         sql_text.grid(row=4, column=0, columnspan=5, sticky=tk.NSEW, padx=Spacing.SM, pady=VSpacing.SM)
         sql_text.edit_modified(False)
         form.rowconfigure(4, weight=1)
