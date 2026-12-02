@@ -4,11 +4,14 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from f43_standard_registry import F43_BY_CODE
 from file_importer_43 import import_selected_files, scan_import_files
-from schema_provisioner import _column_definition, _merge_procedure_sql
+from schema_provisioner import (
+    _column_definition, _create_district_table, _create_host_tables,
+    _ensure_host_procedure, _insert_mapping, _merge_procedure_sql,
+)
 
 
 IPD_FILE_CODES = (
@@ -80,6 +83,52 @@ def _sample_value(column, primary_keys):
 
 
 class IpD43SupportTests(unittest.TestCase):
+    def test_address_merge_procedure_includes_cid_for_inserts_and_updates(self):
+        statement = _merge_procedure_sql(F43_BY_CODE["ADDRESS"])
+        self.assertEqual(statement.count("`cid`"), 4)
+        self.assertIn("`cid` = VALUES(`cid`)", statement)
+
+    def test_service_tables_accept_500_character_chief_complaints(self):
+        cursor = MagicMock()
+        with patch("schema_provisioner._validate_table"):
+            _create_district_table(cursor, F43_BY_CODE["SERVICE"])
+            _create_host_tables(cursor, F43_BY_CODE["SERVICE"])
+
+        statements = [call.args[0] for call in cursor.execute.call_args_list]
+        self.assertEqual(len(statements), 3)
+        for table, statement in zip(
+            ("org_service", "store_service", "real_service"), statements
+        ):
+            self.assertIn(f"CREATE TABLE IF NOT EXISTS `{table}`", statement)
+            self.assertIn("`chiefcomp` VARCHAR(500) NULL", statement)
+
+    def test_existing_mapping_is_not_updated_and_blank_sql_is_not_null(self):
+        cursor = MagicMock()
+        cursor.rowcount = 0
+
+        self.assertFalse(_insert_mapping(cursor, F43_BY_CODE["ADMISSION"]))
+
+        cursor.execute.assert_called_once()
+        statement, values = cursor.execute.call_args.args
+        self.assertIn("WHERE NOT EXISTS", statement)
+        self.assertNotIn("UPDATE", statement.upper())
+        self.assertEqual(values[2], "")
+        self.assertEqual(values[-1], "ADMISSION")
+
+    def test_setup_creates_missing_procedure_without_replacing_existing_one(self):
+        definition = F43_BY_CODE["ADMISSION"]
+        cursor = MagicMock()
+        cursor.fetchone.return_value = (1,)
+        self.assertFalse(_ensure_host_procedure(cursor, definition))
+        self.assertEqual(cursor.execute.call_count, 1)
+
+        cursor.reset_mock()
+        cursor.fetchone.return_value = (0,)
+        self.assertTrue(_ensure_host_procedure(cursor, definition))
+        self.assertEqual(cursor.execute.call_count, 2)
+        statement = cursor.execute.call_args.args[0]
+        self.assertTrue(statement.startswith("CREATE PROCEDURE `sp_merge_admission`"))
+
     def test_eight_hospital_files_provision_and_import_from_a_synthetic_archive(self):
         definitions = [F43_BY_CODE[code] for code in IPD_FILE_CODES]
         schemas = {}

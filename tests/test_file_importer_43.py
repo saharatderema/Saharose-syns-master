@@ -7,6 +7,7 @@ from unittest.mock import patch
 from f43_standard_registry import F43_FILES
 from file_importer_43 import (
     _convert_value,
+    _validate_person_pid_storage,
     _normalize_import_rows,
     _parse_delimited,
     import_selected_files,
@@ -141,6 +142,36 @@ class FileImporter43Tests(unittest.TestCase):
         self.assertEqual(encoding, "cp874")
         self.assertEqual(delimiter, "|")
 
+    def test_person_integer_pid_rejects_leading_zero_and_overflow_without_coercion(self):
+        mapping = {"task_code": "PERSON"}
+        columns = {"pid": {"type": "int"}}
+        for value in ("0012", "123456789012345", "12.0"):
+            with self.subTest(value=value):
+                rows = [{"PID": value}]
+                with self.assertRaisesRegex(ValueError, "PID.*รักษาค่าเดิม"):
+                    _validate_person_pid_storage(mapping, ["PID"], rows, columns)
+                self.assertEqual(rows[0]["PID"], value)
+
+        _validate_person_pid_storage(mapping, ["PID"], [{"PID": "12"}], columns)
+        _validate_person_pid_storage(
+            mapping, ["PID"], [{"PID": "0012"}], {"pid": {"type": "varchar(100)"}}
+        )
+
+    def test_person_import_rejects_pid_that_would_lose_leading_zeros(self):
+        connection = _FakeConnection()
+        entry = {
+            "checked": True,
+            "mapping": {"task_code": "PERSON", "district_table": "org_person"},
+            "display_name": "PERSON.txt",
+            "headers": ["HOSPCODE", "PID", "NAME"],
+            "rows": [{"HOSPCODE": "001", "PID": "0012", "NAME": "Example"}],
+        }
+        with patch("file_importer_43.get_district_connection", return_value=connection):
+            with self.assertRaisesRegex(ValueError, "PID.*รักษาค่าเดิม"):
+                import_selected_files({}, [entry])
+        self.assertEqual(len(connection.statements), 1)
+        self.assertEqual(entry["rows"][0]["PID"], "0012")
+
     def test_zip_scan_finds_nested_files_case_insensitively(self):
         mappings = [
             {
@@ -176,6 +207,28 @@ class FileImporter43Tests(unittest.TestCase):
         person = next(entry for entry in entries if entry["mapping"]["task_code"] == "PERSON")
         self.assertIsNotNone(person["home_data"])
         self.assertEqual(person["record_count"], 1)
+
+    def test_zip_scan_accepts_csv_and_uses_csv_home_for_person(self):
+        mappings = [
+            {"task_code": code, "f43_filename": code + ".txt",
+             "district_table": "org_" + code.lower(), "is_active": 1}
+            for code in ("PERSON", "HOME")
+        ]
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            archive_path = Path(temporary_directory) / "clinic.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("nested/person.CSV", "HOSPCODE|PID\n001|2\n")
+                archive.writestr(
+                    "nested/home.csv",
+                    "HOSPCODE|HID|LONGITUDE|LATITUDE\n001|8|100.5|6.2\n",
+                )
+            entries = scan_import_files([archive_path], mappings)
+
+        self.assertEqual({entry["mapping"]["task_code"] for entry in entries},
+                         {"PERSON", "HOME"})
+        person = next(entry for entry in entries
+                      if entry["mapping"]["task_code"] == "PERSON")
+        self.assertIsNotNone(person["home_data"])
 
     def test_person_partial_upsert_preserves_existing_gis_and_uses_composite_home_key(self):
         connection = _FakeConnection()

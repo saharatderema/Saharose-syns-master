@@ -478,7 +478,41 @@ F43_FILES = ({'number': 1,
                'description': 'เลขประจำตัวประชาชน ตามกรมการปกครองกำหนดเป็นรหัสประจำตัวบุคคล '
                               'หมายเหตุ : เป็นเลขจำนวนเต็ม 13 หลัก '
                               '(ประชาชนสัญชาติไทยต้องบันทึกทุกราย)'}],
-  'jhcis_default_sql': None},
+  'jhcis_default_sql': """SELECT DISTINCT
+  p.pcucodeperson AS HOSPCODE,
+  p.pid AS PID,
+  '1' AS ADDRESSTYPE,
+  h.hid AS HOUSE_ID,
+  CASE h.housechar
+    WHEN '1' THEN '1'
+    WHEN '2' THEN '2'
+    WHEN '3' THEN '4'
+    WHEN '4' THEN '3'
+    WHEN '5' THEN '5'
+    WHEN '6' THEN '8'
+    WHEN '7' THEN '8'
+    WHEN '8' THEN '1'
+    WHEN '9' THEN '8'
+    ELSE '9'
+  END AS HOUSETYPE,
+  '' AS ROOMNO,
+  '' AS CONDO,
+  h.hno AS HOUSENO,
+  '' AS SOISUB,
+  '' AS SOIMAIN,
+  h.road AS ROAD,
+  v.villname AS VILLANAME,
+  SUBSTR(v.villcode, 7, 2) AS VILLAGE,
+  IF(p.subdistcodemoi IS NULL, '99', p.subdistcodemoi) AS TAMBON,
+  IF(p.distcodemoi IS NULL, '99', p.distcodemoi) AS AMPUR,
+  IF(p.provcodemoi IS NULL, '99', p.provcodemoi) AS CHANGWAT,
+  DATE_FORMAT(COALESCE(p.dateupdate, h.dateupdate), '%Y%m%d%H%i%s') AS D_UPDATE,
+  p.idcard AS CID
+FROM person p
+INNER JOIN house h ON p.hcode = h.hcode AND p.pcucodeperson = h.pcucode
+LEFT JOIN village v ON v.villcode = h.villcode AND h.pcucode = v.pcucode
+WHERE (RIGHT(h.villcode, 2) = '00' OR p.typelive IN ('2', '4'))
+  AND p.pcucodeperson IS NOT NULL AND p.pid IS NOT NULL"""},
  {'number': 3,
   'code': 'DEATH',
   'filename': 'DEATH.txt',
@@ -2300,7 +2334,7 @@ F43_FILES = ({'number': 1,
                               'ตามความต้องการผู้ป่วย'},
               {'name': 'chiefcomp',
                'source_name': 'CHIEFCOMP',
-               'mysql_type': 'VARCHAR(255)',
+               'mysql_type': 'VARCHAR(500)',
                'standard_type': 'C',
                'nullable': True,
                'primary_key': False,
@@ -2454,7 +2488,119 @@ F43_FILES = ({'number': 1,
                'description': 'เลขประจำตัวประชาชน ตามกรมการปกครองกำหนดเป็นรหัสประจำตัวบุคคล '
                               'หมายเหตุ : เป็นเลขจำนวนเต็ม 13 หลัก '
                               '(ประชาชนสัญชาติไทยต้องบันทึกทุกราย)'}],
-  'jhcis_default_sql': None},
+  'jhcis_default_sql': """SELECT
+  visit.pcucode AS HOSPCODE,
+  visit.pid AS PID,
+  visit.pid AS HN,
+  visit.visitno AS SEQ,
+  visit.visitdate AS DATE_SERV,
+  DATE_FORMAT(visit.timestart, '%H%i%s') AS TIME_SERV,
+  CASE
+    WHEN house.hcode IS NULL THEN NULL
+    WHEN RIGHT(house.villcode, 2) = '00' THEN '2'
+    ELSE '1'
+  END AS LOCATION,
+  visit.timeservice AS INTIME,
+  COALESCE(NULLIF(TRIM(cright.mapright), ''), '9100') AS INSTYPE,
+  visit.rightno AS INSID,
+  visit.hosmain AS MAIN,
+  CASE
+    WHEN EXISTS (
+      SELECT 1
+      FROM visitdiagappoint a
+      INNER JOIN visit av
+        ON a.pcucode = av.pcucode AND a.visitno = av.visitno
+      WHERE av.pcucodeperson = visit.pcucodeperson
+        AND av.pid = visit.pid
+        AND a.appodate = visit.visitdate
+    ) OR EXISTS (
+      SELECT 1 FROM visitepiappoint a
+      WHERE a.pcucodeperson = visit.pcucodeperson
+        AND a.pid = visit.pid
+        AND a.dateappoint = visit.visitdate
+    ) OR EXISTS (
+      SELECT 1 FROM visitfp a
+      WHERE a.pcucodeperson = visit.pcucodeperson
+        AND a.pid = visit.pid
+        AND a.datedue = visit.visitdate
+    ) OR EXISTS (
+      SELECT 1 FROM visitanc a
+      WHERE a.pcucodeperson = visit.pcucodeperson
+        AND a.pid = visit.pid
+        AND a.dateappointcheck = visit.visitdate
+    ) THEN '2'
+    WHEN visit.receivepatient = '00' OR visit.receivepatient IS NULL THEN '1'
+    ELSE '3'
+  END AS TYPEIN,
+  visit.receivefromhos AS REFERINHOSP,
+  CASE
+    WHEN visit.receivepatient = '04' THEN '1'
+    WHEN visit.receivepatient = '02' THEN '4'
+    WHEN visit.receivepatient = '03' THEN '5'
+  END AS CAUSEIN,
+  CASE
+    WHEN visit.symptoms IS NULL THEN NULL
+    WHEN INSTR(REPLACE(visit.symptoms, '|', ''), 'PI:') = 0
+      THEN NULLIF(REPLACE(visit.symptoms, '|', ''), '')
+    ELSE NULLIF(
+      LEFT(
+        REPLACE(visit.symptoms, '|', ''),
+        INSTR(REPLACE(visit.symptoms, '|', ''), 'PI:') - 1
+      ),
+      ''
+    )
+  END AS CHIEFCOMP,
+  COALESCE(NULLIF(TRIM(visit.servicetype), ''), '1') AS SERVPLACE,
+  visit.temperature AS BTEMP,
+  CASE
+    WHEN visit.pressure REGEXP '^[0-9]{1,3}/[0-9]{1,3}$'
+      THEN CAST(SUBSTRING_INDEX(visit.pressure, '/', 1) AS DECIMAL(5,0))
+  END AS SBP,
+  CASE
+    WHEN visit.pressure REGEXP '^[0-9]{1,3}/[0-9]{1,3}$'
+      THEN CAST(SUBSTRING_INDEX(visit.pressure, '/', -1) AS DECIMAL(5,0))
+  END AS DBP,
+  visit.pulse AS PR,
+  visit.respri AS RR,
+  CASE
+    WHEN visit.refer = '00' OR visit.refer IS NULL THEN '1'
+    ELSE '3'
+  END AS TYPEOUT,
+  visit.refertohos AS REFEROUTHOSP,
+  CASE
+    WHEN visit.refer = '04' THEN '1'
+    WHEN visit.refer = '02' THEN '4'
+    WHEN visit.refer = '03' THEN '5'
+  END AS CAUSEOUT,
+  COALESCE(visit.money3, 0) AS COST,
+  COALESCE((
+    SELECT ROUND(SUM(COALESCE(d.unit, 0) * COALESCE(d.realprice, 0)), 2)
+    FROM visitdrug d
+    WHERE d.pcucode = visit.pcucode AND d.visitno = visit.visitno
+  ), 0) AS PRICE,
+  COALESCE(visit.moneynoclaim, 0) AS PAYPRICE,
+  CASE
+    WHEN cright.mapright IN ('0100', '4200') THEN 0
+    ELSE COALESCE(visit.money2, 0)
+  END AS ACTUALPAY,
+  COALESCE(
+    NULLIF(visit.dateupdate, '0000-00-00 00:00:00'),
+    visit.visitdate
+  ) AS D_UPDATE,
+  visit.hossub AS HSUB,
+  person.idcard AS CID
+FROM visit
+LEFT JOIN cright ON visit.rightcode = cright.rightcode
+LEFT JOIN person
+  ON person.pcucodeperson = visit.pcucodeperson AND person.pid = visit.pid
+LEFT JOIN house
+  ON house.pcucode = person.pcucodeperson AND house.hcode = person.hcode
+WHERE (visit.flagservice = '03' OR visit.flagservice IS NULL)
+  AND TRIM(visit.pcucode) <> ''
+  AND visit.pcucode IS NOT NULL
+  AND visit.pid IS NOT NULL
+  AND visit.visitno IS NOT NULL
+  AND visit.visitdate >= DATE_SUB(CURDATE(), INTERVAL 5 YEAR)"""},
  {'number': 15,
   'code': 'DIAGNOSIS_OPD',
   'filename': 'DIAGNOSIS_OPD.txt',
@@ -6586,6 +6732,12 @@ F43_FILES = ({'number': 1,
   'jhcis_default_sql': None})
 
 F43_BY_CODE = {entry["code"]: entry for entry in F43_FILES}
+
+# File names only: these nine do not yet have verified schema definitions.
+F43_ADDITIONAL_MAPPING_CODES = (
+    "CARE_REFER", "CLINICAL_REFER", "DRUG_REFER", "INVESTIGATION_REFER",
+    "PROCEDURE_REFER", "REFER_HISTORY", "REFER_RESULT", "DATA_CORRECT", "POLICY",
+)
 
 
 def get_file(file_code):

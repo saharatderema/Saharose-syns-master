@@ -45,15 +45,20 @@ from sync_engine import (
     get_hospital_port, get_district_db_config,
     test_district_connection, test_district_sync_hostatom_connection,
     get_sql_mappings, save_sql_mapping, delete_sql_mapping,
-    inspect_jhcis_select_columns, execute_generated_ddl,
+    inspect_jhcis_select_columns, inspect_jhcis_mapping_sources, execute_generated_ddl,
     run_sync_task, sync_jhcis_to_district, count_jhcis_incremental,
     normalize_sync_options, log_info, log_error, setup_logging
 )
 from file_importer_43 import (
     scan_import_files, validate_import_entries, import_selected_files,
 )
-from f43_standard_registry import F43_FILES, STANDARD_VERSION
-from schema_provisioner import inspect_43_tables, provision_43_tables
+from f43_standard_registry import (
+    F43_ADDITIONAL_MAPPING_CODES, F43_BY_CODE, F43_FILES, STANDARD_VERSION,
+)
+from schema_provisioner import (
+    create_default_mappings, inspect_43_tables, inspect_mapping_columns,
+    provision_43_tables,
+)
 from ddl_generator import (
     SUPPORTED_COLUMN_TYPES, generate_mapping_scripts, suggested_column_type
 )
@@ -493,7 +498,12 @@ class JHCISPersonSyncApp:
         control_root.rowconfigure(0, weight=5, minsize=380)
         control_root.rowconfigure(1, weight=1, minsize=190)
 
-        self.control_tabs = TabbedPages(control_root)
+        self.control_tabs = TabbedPages(
+            control_root,
+            on_change=lambda _key: control_root.after_idle(
+                self._resize_sync_layout, control_root, full_scroll
+            ),
+        )
         self.control_tabs.grid(row=0, column=0, sticky=tk.NSEW)
         full_page = self.control_tabs.add(
             "full", "📦  ส่งข้อมูลทั้งหมด (Full Sync)", accent=Colors.PRIMARY
@@ -501,7 +511,11 @@ class JHCISPersonSyncApp:
         update_page = self.control_tabs.add(
             "update", "⚡  ส่งเฉพาะที่อัปเดต", accent=Colors.ORANGE
         )
-        self._build_full_sync_tab(full_page)
+        full_scroll = ctk.CTkScrollableFrame(
+            full_page, fg_color="transparent", corner_radius=0
+        )
+        full_scroll.pack(fill=tk.BOTH, expand=True)
+        self._build_full_sync_tab(full_scroll)
         self.incremental_panel = IncrementalSyncPanel(update_page, self)
 
         # กล่องประมวลผลร่วม: เห็นตลอดไม่ว่าจะอยู่แท็บไหน
@@ -533,6 +547,21 @@ class JHCISPersonSyncApp:
             font=FONTS["BODY"], state=tk.DISABLED,
         )
         self.process_monitor_text.grid(row=1, column=0, sticky=tk.NSEW)
+
+        self.full_sync_auto_frame = self._build_full_sync_auto(control_root)
+        self.full_sync_auto_frame.grid(
+            row=2, column=0, sticky=tk.EW, pady=(VSpacing.XS, 0)
+        )
+
+        def resize_sync_layout(_event):
+            self._resize_sync_layout(control_root, full_scroll)
+
+        control_root.bind("<Configure>", resize_sync_layout, add="+")
+        full_scroll.bind("<Configure>", resize_sync_layout, add="+")
+        self.full_sync_auto_frame.bind("<Configure>", resize_sync_layout, add="+")
+        control_root.after_idle(
+            self._resize_sync_layout, control_root, full_scroll
+        )
 
         flow_frame = create_card_section(hospitals_tab, title=f"{Icons.CHART} สถานะการไหลข้อมูล", padding=Spacing.MD)
         flow_frame.pack(fill=tk.X, padx=Spacing.MD, pady=(0, VSpacing.MD))
@@ -608,30 +637,65 @@ class JHCISPersonSyncApp:
         self.toast_manager = ToastManager(self.root, self.toast_var, toast_label)
         self._bind_settings_scroll(settings_view)
 
+    def _resize_sync_layout(self, control_root, full_scroll):
+        if self.control_tabs.current() != "full":
+            self.full_sync_auto_frame.grid_remove()
+            weight, minsize = 5, 380
+            monitor_weight, spare_weight = 1, 0
+        else:
+            if not self.full_sync_auto_frame.master.winfo_manager():
+                self.full_sync_auto_frame.grid()
+            auto_height = self.full_sync_auto_frame.master.winfo_reqheight()
+            content_height = full_scroll.winfo_reqheight()
+            if control_root.winfo_height() <= 1 or auto_height <= 1 or content_height <= 1:
+                return
+            if full_scroll.master.winfo_height() <= 1:
+                overhead = self.control_tabs.winfo_reqheight()
+            else:
+                overhead = self.control_tabs.winfo_height() - full_scroll.master.winfo_height()
+            available = max(
+                1, control_root.winfo_height() - 190 - auto_height - VSpacing.XS
+            )
+            weight = 0
+            minsize = min(available, max(1, overhead + content_height))
+            monitor_weight, spare_weight = 0, 1
+        current = control_root.grid_rowconfigure(0)
+        if current["weight"] != weight or current["minsize"] != minsize:
+            control_root.rowconfigure(0, weight=weight, minsize=minsize)
+        if control_root.grid_rowconfigure(1)["weight"] != monitor_weight:
+            control_root.rowconfigure(1, weight=monitor_weight)
+        if control_root.grid_rowconfigure(3)["weight"] != spare_weight:
+            control_root.rowconfigure(3, weight=spare_weight)
+
     def _build_full_sync_tab(self, page):
-        """แท็บ 'ส่งข้อมูลทั้งหมด': ครบวงจร + ขั้นย่อย + ขอบเขต + Auto-Schedule."""
+        """แท็บ 'ส่งข้อมูลทั้งหมด': ขอบเขตและการซิงค์ครบวงจร."""
         page.columnconfigure(0, weight=1)
 
         flow = create_card_section(
-            page, title=f"{Icons.PIPELINE} ซิงค์ครบวงจร  JHCIS ➜ ฐานอำเภอ ➜ Cloud DB",
+            page, title=f"{Icons.PIPELINE} ซิงค์ครบวงจร  JHCIS ➜ ฐานอำเภอ ➜ Host DB",
             padding=Spacing.SM,
         )
-        flow.grid(row=0, column=0, sticky=tk.EW, pady=(0, VSpacing.XS))
+        flow.grid(row=1, column=0, sticky=tk.EW)
         create_muted_label(
             flow,
-            text="ส่งข้อมูลทั้งหมดโดยไม่กรองตามวันที่ — ใช้ครั้งแรก หรือเมื่อข้อมูลไม่ตรงกัน",
+            text=(
+                "ส่งทุก Mapping ที่เปิดใช้งานโดยไม่กรองตามวันที่ — "
+                "ใช้ครั้งแรก หรือเมื่อข้อมูลไม่ตรงกัน"
+            ),
         ).pack(anchor=tk.W, pady=(0, VSpacing.XS))
 
         main_row = ttk.Frame(flow)
         main_row.pack(fill=tk.X)
         self.btn_sync_manual = create_primary_button(
-            main_row, text=f"{Icons.SYNC}  เริ่ม Full Sync (2 ขั้นตอน)",
+            main_row,
+            text=f"{Icons.SYNC}  เริ่ม Full Sync (ทุก Mapping, 2 ขั้นตอน)",
             command=self._manual_sync, height=48,
         )
         self.btn_sync_manual.pack(side=tk.LEFT, padx=(0, Spacing.SM))
         add_tooltip(
             self.btn_sync_manual,
-            "ส่งข้อมูลทั้งหมด 2 ขั้นตอนต่อเนื่อง\nJHCIS ➜ ฐานอำเภอ ➜ Cloud DB",
+            "ส่งทุก Mapping ที่เปิดใช้งาน 2 ขั้นตอนต่อเนื่อง\n"
+            "JHCIS ทุก รพ.สต. ที่อยู่ในขอบเขต ➜ ฐานอำเภอ ➜ Host DB",
         )
         self.btn_check_vpn = create_secondary_button(
             main_row, text=f"{Icons.VPN} ตรวจสอบ VPN",
@@ -641,7 +705,9 @@ class JHCISPersonSyncApp:
 
         step_row = ttk.Frame(flow)
         step_row.pack(fill=tk.X, pady=(VSpacing.SM, 0))
-        create_caption_label(step_row, text="หรือทำทีละขั้น:").pack(
+        create_caption_label(
+            step_row, text="หรือส่งทุก Mapping ทีละขั้น:"
+        ).pack(
             side=tk.LEFT, padx=(0, Spacing.SM)
         )
         self.btn_jhcis_to_district = create_secondary_button(
@@ -650,34 +716,61 @@ class JHCISPersonSyncApp:
         )
         self.btn_jhcis_to_district.pack(side=tk.LEFT, padx=(0, Spacing.SM))
         self.btn_district_to_cloud = create_secondary_button(
-            step_row, text=f"{Icons.UPLOAD} ขั้นที่ 2  ฐานอำเภอ ➜ Cloud DB",
+            step_row, text=f"{Icons.UPLOAD} ขั้นที่ 2  ฐานอำเภอ ➜ Host DB",
             command=self._start_district_to_cloud,
         )
         self.btn_district_to_cloud.pack(side=tk.LEFT)
 
         scope = create_card_section(
-            page, title=f"{Icons.SYNC} ขอบเขต รพ.สต. (ใช้กับ Full Sync และ Auto-Schedule)",
+            page,
+            title=(
+                f"{Icons.SYNC} ขอบเขตสถานบริการ "
+                "(ใช้กับ Full Sync และ Auto-Schedule)"
+            ),
             padding=Spacing.SM,
         )
-        scope.grid(row=1, column=0, sticky=tk.EW, pady=(0, VSpacing.XS))
+        scope.grid(row=0, column=0, sticky=tk.EW, pady=(0, VSpacing.XS))
         scope_row = ttk.Frame(scope)
         scope_row.pack(fill=tk.X, pady=(VSpacing.XXS, VSpacing.SM))
         ttk.Radiobutton(
-            scope_row, text="เฉพาะที่ติ๊กเลือกในตารางภาพรวม (✔)",
+            scope_row, text="เฉพาะ รพ.สต. ที่เลือก",
             variable=self.hospital_scope_var, value="selected_only",
-            command=self._on_sync_option_change,
+            command=self._on_hospital_scope_change,
         ).pack(side=tk.LEFT, padx=(0, Spacing.MD))
         ttk.Radiobutton(
-            scope_row, text="ทุก รพ.สต.",
+            scope_row, text="ทุก รพ.สต. (ทั้งหมด)",
             variable=self.hospital_scope_var, value="all",
-            command=self._on_sync_option_change,
+            command=self._on_hospital_scope_change,
         ).pack(side=tk.LEFT)
+        scope_selection_row = ttk.Frame(scope)
+        scope_selection_row.pack(fill=tk.X)
+        self.sync_scope_summary_var = tk.StringVar(value="")
+        create_muted_label(
+            scope_selection_row,
+            textvariable=self.sync_scope_summary_var,
+            anchor=tk.W,
+        ).pack(side=tk.LEFT, fill=tk.X, expand=True)
+        self.btn_select_sync_hospitals = create_secondary_button(
+            scope_selection_row,
+            text="เลือก รพ.สต. ที่จะส่ง...",
+            command=self._open_sync_hospital_selector,
+        )
+        self.btn_select_sync_hospitals.pack(side=tk.RIGHT)
+        create_caption_label(
+            scope, text="รายชื่อสถานบริการในขอบเขต (เลื่อนดูได้)"
+        ).pack(anchor=tk.W, pady=(VSpacing.XS, 0))
+        self.sync_scope_hospital_list = ctk.CTkTextbox(
+            scope, height=76, wrap=tk.WORD, font=FONTS["BODY"],
+            fg_color=Colors.WHITE, state=tk.DISABLED,
+        )
+        self.sync_scope_hospital_list.pack(fill=tk.X)
+        self._update_sync_scope_summary()
 
+    def _build_full_sync_auto(self, parent):
         auto = create_card_section(
-            page, title=f"{Icons.SCHEDULE} Auto-Schedule (ส่งแบบ Full Sync ตามเวลาที่ตั้ง)",
+            parent, title=f"{Icons.SCHEDULE} Auto-Schedule (ส่งแบบ Full Sync ตามเวลาที่ตั้ง)",
             padding=Spacing.SM,
         )
-        auto.grid(row=2, column=0, sticky=tk.EW)
         auto_row = ttk.Frame(auto)
         auto_row.pack(fill=tk.X)
         self.lbl_auto_status = create_muted_label(
@@ -696,6 +789,7 @@ class JHCISPersonSyncApp:
         self.chk_start_with_windows.pack(anchor=tk.W, pady=(VSpacing.XS, 0))
         if winreg is None:
             self.chk_start_with_windows.state(["disabled"])
+        return auto
 
     def _queue_process_monitor(self, message, level=logging.INFO):
         timestamp = datetime.now().strftime("%H:%M:%S")
@@ -834,6 +928,8 @@ class JHCISPersonSyncApp:
         self.sql_mapping_request_id = 0
         self.mapping_column_request_id = 0
         self.mapping_column_loading = False
+        self.mapping_column_worker_active = False
+        self.mapping_column_pending = None
         self.mapping_test_request_id = 0
         self.mapping_column_defs = []
         self.mapping_column_widgets = []
@@ -899,7 +995,17 @@ class JHCISPersonSyncApp:
         self.btn_add_sql_mapping.grid(
             row=0, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(Spacing.XS, 0)
         )
-        columns = ("task_code", "task_name", "source", "active", "sort_order")
+        self.btn_create_default_mappings = create_secondary_button(
+            list_card,
+            text="สร้าง/เติม Mapping เริ่มต้น (52 ตาราง)",
+            command=self._create_default_mappings,
+        )
+        self.btn_create_default_mappings.grid(
+            row=1, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(Spacing.XS, 0)
+        )
+        list_card.grid_rowconfigure(1, weight=0)
+        list_card.grid_rowconfigure(2, weight=1)
+        columns = ("task_code", "task_name", "source", "active", "direct", "sort_order")
         self.sql_mapping_tree = ttk.Treeview(
             list_card, columns=columns, show="headings",
             selectmode="browse", style="Mapping.Treeview",
@@ -909,6 +1015,7 @@ class JHCISPersonSyncApp:
             ("task_name", "ชื่อ", 135),
             ("source", "District Table", 130),
             ("active", "สถานะ", 75),
+            ("direct", "ดึงตรง JHCIS", 110),
             ("sort_order", "ลำดับ", 55),
         ):
             self.sql_mapping_tree.heading(column, text=title)
@@ -926,13 +1033,21 @@ class JHCISPersonSyncApp:
             yscrollcommand=y_scroll.set, xscrollcommand=x_scroll.set
         )
         self.sql_mapping_tree.grid(
-            row=1, column=0, sticky=tk.NSEW,
+            row=2, column=0, sticky=tk.NSEW,
             padx=(Spacing.XS, 0), pady=Spacing.XS
         )
-        y_scroll.grid(row=1, column=1, sticky=tk.NS, pady=Spacing.XS)
-        x_scroll.grid(row=2, column=0, sticky=tk.EW, padx=Spacing.XS)
+        y_scroll.grid(row=2, column=1, sticky=tk.NS, pady=Spacing.XS)
+        x_scroll.grid(row=3, column=0, sticky=tk.EW, padx=Spacing.XS)
         self.sql_mapping_tree.bind(
             "<<TreeviewSelect>>", self._on_sql_mapping_selection
+        )
+        self.sql_mapping_tree.bind(
+            "<Button-1>",
+            lambda _event: "break" if self.mapping_save_in_progress else None,
+        )
+        self.sql_mapping_tree.bind(
+            "<KeyPress>",
+            lambda _event: "break" if self.mapping_save_in_progress else None,
         )
         self.sql_mapping_tree.bind("<Double-1>", self._on_sql_mapping_double_click)
 
@@ -1131,6 +1246,11 @@ class JHCISPersonSyncApp:
                     else "ยังไม่มี"
                 )
                 host = "พร้อม" if status["host_ready"] else "ยังไม่มี/ไม่ตรง"
+                if code == "PERSON":
+                    if status["district_ready"] and not status.get("district_standard_ready"):
+                        district = "พร้อมแบบเดิม / มาตรฐานไม่ครบ"
+                    if status["host_ready"] and not status.get("host_standard_ready"):
+                        host = "พร้อมแบบเดิม / มาตรฐานไม่ครบ"
                 status_text = f"District: {district} | Host DB: {host}"
             values = (
                 "☑" if code in self.f43_setup_selection else "☐",
@@ -1165,7 +1285,7 @@ class JHCISPersonSyncApp:
             log_error(f"เริ่มตรวจสอบ schema 43 แฟ้มไม่สำเร็จ: {error}")
 
     def _start_43_provision(self):
-        if self.f43_setup_busy or self.import_busy:
+        if self.f43_setup_busy or self.import_busy or self.mapping_save_in_progress:
             return
         selected = [
             code for code in (entry["code"] for entry in F43_FILES)
@@ -1243,6 +1363,7 @@ class JHCISPersonSyncApp:
             ("sort_order", "Sort Order", 2, 2),
         )
         self.sql_mapping_entries = {}
+        self.sql_mapping_entry_vars = {}
         for key, label, row, column in field_defs:
             ctk.CTkLabel(
                 form_card, text=label, font=FONTS["CAPTION"],
@@ -1251,30 +1372,36 @@ class JHCISPersonSyncApp:
                 row=row * 2, column=column, sticky=tk.W,
                 padx=Spacing.XS, pady=(Spacing.XS, 0)
             )
+            variable = tk.StringVar()
             entry = ctk.CTkEntry(
-                form_card, height=36, corner_radius=8, font=FONTS["BODY"]
+                form_card, height=36, corner_radius=8, font=FONTS["BODY"],
+                textvariable=variable,
             )
             entry.grid(
                 row=row * 2 + 1, column=column, columnspan=2, sticky=tk.EW,
                 padx=Spacing.XS, pady=(Spacing.XXS // 2, Spacing.XXS // 2)
             )
             self.sql_mapping_entries[key] = entry
+            self.sql_mapping_entry_vars[key] = variable
 
-        self.sql_mapping_entries["task_code"].bind(
-            "<KeyRelease>", self._on_mapping_task_code_changed
+        self.sql_mapping_entry_vars["task_code"].trace_add(
+            "write", lambda *_args: self._on_mapping_task_code_changed()
         )
-        for key, entry in self.sql_mapping_entries.items():
+        for key, variable in self.sql_mapping_entry_vars.items():
             if key != "task_code":
-                entry.bind("<KeyRelease>", self._on_mapping_form_changed)
+                variable.trace_add(
+                    "write", lambda *_args: self._on_mapping_form_changed()
+                )
 
         self.sql_mapping_active_var = tk.BooleanVar(value=True)
-        ctk.CTkSwitch(
+        self.sql_mapping_active_switch = ctk.CTkSwitch(
             form_card,
             text="เปิดใช้งาน Mapping",
             variable=self.sql_mapping_active_var,
             font=FONTS["BODY"],
             command=self._on_mapping_form_changed,
-        ).grid(
+        )
+        self.sql_mapping_active_switch.grid(
             row=8, column=0, columnspan=2, sticky=tk.W,
             padx=Spacing.XS, pady=Spacing.XS
         )
@@ -1315,12 +1442,21 @@ class JHCISPersonSyncApp:
         sql_card.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(
             sql_card,
-            text="คำสั่งต้องเป็น SELECT แบบอ่านอย่างเดียว และชื่อคอลัมน์ต้องตรงกับ District Table",
+            text=(
+                "SQL ของแฟ้มที่เลือกบันทึกใน sql_mapping.jhcis_extract_sql เมื่อกดบันทึก Mapping "
+                "ต้องเป็น SELECT แบบอ่านอย่างเดียวและชื่อคอลัมน์ตรงกับ District Table"
+            ),
             font=FONTS["CAPTION"],
             text_color=Colors.TEXT_SECONDARY,
-            anchor="w",
+            anchor="w", justify=tk.LEFT, wraplength=800,
         ).grid(row=0, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(Spacing.XXS // 2, 0))
-        self.mapping_sql_text = ctk.CTkTextbox(
+        self.mapping_sql_context_var = tk.StringVar(value="เลือก Mapping เพื่อแสดง SQL")
+        ctk.CTkLabel(
+            sql_card, textvariable=self.mapping_sql_context_var,
+            font=FONTS["CAPTION"], text_color=Colors.PRIMARY, anchor="w",
+            wraplength=800, justify=tk.LEFT,
+        ).grid(row=1, column=0, sticky=tk.EW, padx=Spacing.XS)
+        self.mapping_sql_text = ttk.Text(
             sql_card,
             height=190,
             wrap="none",
@@ -1329,33 +1465,53 @@ class JHCISPersonSyncApp:
             border_width=1,
         )
         self.mapping_sql_text.grid(
-            row=1, column=0, sticky=tk.EW, padx=Spacing.XS, pady=Spacing.XS
+            row=2, column=0, sticky=tk.EW, padx=Spacing.XS, pady=Spacing.XS
         )
-        self.mapping_sql_text.bind(
-            "<KeyRelease>", self._on_mapping_sql_changed
-        )
+        self.mapping_sql_text.bind("<<Modified>>", self._on_mapping_sql_changed)
         sql_toolbar = ctk.CTkFrame(sql_card, fg_color="transparent")
         sql_toolbar.grid(
-            row=2, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XXS // 2)
+            row=3, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XXS // 2)
         )
+        sql_toolbar.grid_columnconfigure((0, 1), weight=1, uniform="mapping_sql_actions")
         self.btn_extract_mapping_columns = create_secondary_button(
             sql_toolbar,
-            text="1. ดึงโครงสร้างคอลัมน์จาก SQL นี้",
+            text="รีเฟรชคอลัมน์จาก SQL / JHCIS",
             command=self._extract_mapping_columns,
         )
-        self.btn_extract_mapping_columns.pack(side=tk.LEFT, padx=(0, Spacing.XS))
+        self.btn_extract_mapping_columns.grid(
+            row=0, column=0, sticky=tk.EW, padx=(0, Spacing.XS), pady=Spacing.XXS
+        )
         self.btn_test_mapping_sql = create_ghost_button(
             sql_toolbar, text=f"{Icons.PLAY} ทดสอบ Mapping",
             command=self._test_sql_mapping_form,
         )
-        self.btn_test_mapping_sql.pack(side=tk.LEFT, padx=Spacing.XS)
+        self.btn_test_mapping_sql.grid(
+            row=0, column=1, sticky=tk.EW, padx=(Spacing.XS, 0), pady=Spacing.XXS
+        )
+        self.btn_inspect_mapping_schema = create_ghost_button(
+            sql_toolbar, text="ตรวจคอลัมน์ District / Host",
+            command=self._inspect_mapping_schema,
+        )
+        self.btn_inspect_mapping_schema.grid(
+            row=1, column=0, sticky=tk.EW, padx=(0, Spacing.XS), pady=Spacing.XXS
+        )
         create_ghost_button(
             sql_toolbar, text=f"{Icons.COPY} Copy Mapping",
             command=self._copy_sql_mapping_query,
-        ).pack(side=tk.LEFT, padx=Spacing.XS)
+        ).grid(row=1, column=1, sticky=tk.EW, padx=(Spacing.XS, 0), pady=Spacing.XXS)
 
+        self.mapping_column_tabs = ctk.CTkTabview(
+            sql_card, height=260, corner_radius=8,
+        )
+        self.mapping_column_tabs.grid(
+            row=4, column=0, sticky=tk.EW, padx=Spacing.XS, pady=Spacing.XS
+        )
+        actual_tab = self.mapping_column_tabs.add("ผล SQL จาก JHCIS")
+        standard_tab = self.mapping_column_tabs.add("อ้างอิงมาตรฐาน v2.4")
+        actual_tab.grid_columnconfigure(0, weight=1)
+        standard_tab.grid_columnconfigure(0, weight=1)
         self.mapping_column_frame = ctk.CTkScrollableFrame(
-            sql_card,
+            actual_tab,
             height=190,
             corner_radius=8,
             fg_color=Colors.WHITE,
@@ -1363,13 +1519,43 @@ class JHCISPersonSyncApp:
             border_color=Colors.BORDER_LIGHT,
         )
         self.mapping_column_frame.grid(
-            row=3, column=0, sticky=tk.EW, padx=Spacing.XS, pady=Spacing.XS
+            row=0, column=0, sticky=tk.EW, padx=Spacing.XS, pady=Spacing.XS
         )
         self.mapping_column_rows_container = ctk.CTkFrame(
             self.mapping_column_frame, fg_color="transparent"
         )
         self.mapping_column_rows_container.pack(fill=tk.BOTH, expand=True)
         self._render_mapping_columns([])
+        self.mapping_standard_status_var = tk.StringVar(
+            value="เลือก Mapping เพื่อดูคอลัมน์อ้างอิง"
+        )
+        ctk.CTkLabel(
+            standard_tab, textvariable=self.mapping_standard_status_var,
+            font=FONTS["CAPTION"], text_color=Colors.TEXT_SECONDARY,
+            anchor="w", justify=tk.LEFT, wraplength=800,
+        ).grid(row=0, column=0, columnspan=2, sticky=tk.EW, padx=Spacing.XS)
+        self.mapping_standard_tree = create_treeview(
+            standard_tab, columns=("name", "type", "pk", "caption"),
+            show="headings", selectmode="browse", height=7,
+        )
+        for column, title, width in (
+            ("name", "ฟิลด์มาตรฐาน", 155), ("type", "ชนิด", 70),
+            ("pk", "PK", 50), ("caption", "คำอธิบาย", 220),
+        ):
+            self.mapping_standard_tree.heading(column, text=title)
+            self.mapping_standard_tree.column(column, width=width, minwidth=45, anchor=tk.W)
+        standard_y = ttk.Scrollbar(
+            standard_tab, orient=tk.VERTICAL, command=self.mapping_standard_tree.yview
+        )
+        standard_x = ttk.Scrollbar(
+            standard_tab, orient=tk.HORIZONTAL, command=self.mapping_standard_tree.xview
+        )
+        self.mapping_standard_tree.configure(
+            yscrollcommand=standard_y.set, xscrollcommand=standard_x.set
+        )
+        self.mapping_standard_tree.grid(row=1, column=0, sticky=tk.NSEW, padx=(Spacing.XS, 0))
+        standard_y.grid(row=1, column=1, sticky=tk.NS)
+        standard_x.grid(row=2, column=0, sticky=tk.EW, padx=(Spacing.XS, 0))
         self.mapping_column_status_var = tk.StringVar(
             value="ยังไม่ได้ดึงโครงสร้างคอลัมน์"
         )
@@ -1379,14 +1565,22 @@ class JHCISPersonSyncApp:
             font=FONTS["CAPTION"],
             text_color=Colors.TEXT_SECONDARY,
             anchor="w",
-        ).grid(row=4, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XXS // 2))
+        ).grid(row=5, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XXS // 2))
         self.btn_generate_mapping_ddl = create_primary_button(
             sql_card,
-            text="2. สร้างสคริปต์ SQL สร้างตาราง (Generate SQL) →",
+            text="สร้างสคริปต์ SQL จากคอลัมน์ผล SQL →",
             command=self._generate_mapping_ddl,
         )
         self.btn_generate_mapping_ddl.grid(
-            row=5, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XS)
+            row=6, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XS)
+        )
+        self.btn_inspect_mapping_sources = create_secondary_button(
+            sql_card,
+            text="ตรวจ SQL กับทุกสถานบริการที่ตั้งค่า",
+            command=self._inspect_mapping_sources,
+        )
+        self.btn_inspect_mapping_sources.grid(
+            row=7, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XS)
         )
 
         output_card = create_card_section(
@@ -2573,9 +2767,13 @@ class JHCISPersonSyncApp:
         self.sql_mapping_entries["sort_order"].insert(0, "0")
         self.sql_mapping_active_var.set(True)
         self.mapping_sql_text.delete("1.0", tk.END)
+        self.mapping_sql_text.edit_modified(False)
         self.mapping_form_status_var.set("เพิ่ม Mapping ใหม่")
+        self.mapping_sql_context_var.set("Mapping ใหม่ — ยังไม่มี SQL ที่บันทึก")
         self.mapping_column_status_var.set("ยังไม่ได้ดึงโครงสร้างคอลัมน์")
         self._render_mapping_columns([])
+        self._render_mapping_standard_reference("")
+        self.mapping_column_tabs.set("ผล SQL จาก JHCIS")
         self.generated_mapping_scripts = None
         self._set_mapping_output_scripts({})
         self.mapping_ddl_status_var.set("สร้างสคริปต์เพื่อเริ่มใช้งาน")
@@ -2624,25 +2822,43 @@ class JHCISPersonSyncApp:
         self.mapping_sql_text.insert(
             "1.0", mapping.get("jhcis_extract_sql") or ""
         )
+        self.mapping_sql_text.edit_modified(False)
         self.mapping_autofill_values = self._mapping_generated_names(
             self.sql_mapping_entries["task_code"].get().strip()
         )
         self.mapping_form_status_var.set(
             f"กำลังแก้ไข Mapping {self.sql_mapping_entries['task_code'].get().strip()}"
         )
+        task_code = self.sql_mapping_entries["task_code"].get().strip().upper()
+        query = str(mapping.get("jhcis_extract_sql") or "").strip()
+        self.mapping_sql_context_var.set(
+            f"{task_code} — SQL ที่บันทึกไว้ (ยังไม่ยืนยันความถูกต้อง)"
+            if query else f"{task_code} — ยังไม่มี SQL ดึงตรงที่บันทึกไว้"
+        )
         self.mapping_column_defs = []
         self._render_mapping_columns([])
         self.mapping_column_status_var.set(
-            "ดึงโครงสร้างคอลัมน์จาก SQL เพื่อสร้าง DDL"
+            "กำลังเตรียมตรวจ metadata จาก SQL ที่บันทึกไว้"
+            if query else "ไม่มี SQL ดึงตรง จึงยังไม่มีคอลัมน์จากผล SQL"
+        )
+        self._render_mapping_standard_reference(task_code)
+        self.mapping_column_tabs.set(
+            "ผล SQL จาก JHCIS" if query else "อ้างอิงมาตรฐาน v2.4"
         )
         self.generated_mapping_scripts = None
         self._set_mapping_output_scripts({})
         self.mapping_ddl_status_var.set("สคริปต์ยังไม่ถูกสร้าง")
         self.btn_delete_sql_mapping.configure(state=tk.NORMAL)
         self.mapping_form_loading = False
+        if query:
+            self.root.after(
+                250, self._start_automatic_mapping_columns,
+                self.mapping_form_id, self.mapping_column_request_id, query,
+            )
 
     def _cancel_mapping_column_load(self):
         self.mapping_column_request_id += 1
+        self.mapping_column_pending = None
         if not self.mapping_column_loading:
             return
         self.mapping_column_loading = False
@@ -2653,6 +2869,9 @@ class JHCISPersonSyncApp:
     def _on_mapping_task_code_changed(self, event=None):
         if self.mapping_form_loading:
             return
+        self._render_mapping_standard_reference(
+            self.sql_mapping_entries["task_code"].get()
+        )
         generated = self._mapping_generated_names(
             self.sql_mapping_entries["task_code"].get().strip()
         )
@@ -2675,12 +2894,17 @@ class JHCISPersonSyncApp:
         )
 
     def _on_mapping_sql_changed(self, event=None):
+        if not self.mapping_sql_text.edit_modified():
+            return
+        self.mapping_sql_text.edit_modified(False)
         if self.mapping_form_loading:
             return
+        self._cancel_mapping_column_load()
         self.mapping_test_request_id += 1
         self.btn_test_mapping_sql.configure(state=tk.NORMAL)
         self.mapping_form_dirty = True
         self.mapping_form_status_var.set("มีการแก้ไขที่ยังไม่ได้บันทึก")
+        self.mapping_sql_context_var.set("กำลังแก้ไข SQL — กดบันทึก Mapping เพื่อบันทึก")
         self.mapping_column_defs = []
         self._render_mapping_columns([])
         self.mapping_column_status_var.set(
@@ -2697,6 +2921,33 @@ class JHCISPersonSyncApp:
         self._set_mapping_output_scripts({})
         self.mapping_ddl_status_var.set(status)
 
+    def _render_mapping_standard_reference(self, task_code):
+        tree = self.mapping_standard_tree
+        for item in tree.get_children():
+            tree.delete(item)
+        code = str(task_code or "").strip().upper()
+        definition = F43_BY_CODE.get(code)
+        if definition is None:
+            message = (
+                f"{code}: ยังไม่มีรายละเอียด schema มาตรฐานในระบบ"
+                if code in F43_ADDITIONAL_MAPPING_CODES
+                else "ไม่มีข้อมูลอ้างอิงมาตรฐานสำหรับรหัสนี้"
+                if code else "เลือก Mapping เพื่อดูคอลัมน์อ้างอิง"
+            )
+            self.mapping_standard_status_var.set(message)
+            return
+        for column in definition["columns"]:
+            tree.insert("", tk.END, values=(
+                column["source_name"], column["standard_type"],
+                "Y" if column["primary_key"] else "",
+                column["caption"],
+            ))
+        self.mapping_standard_status_var.set(
+            f"{code}: อ้างอิง workbook v{STANDARD_VERSION} "
+            f"({len(definition['columns'])} ฟิลด์) — ไม่ใช่ผล SQL หรือ schema ฐานจริง; "
+            "บางฟิลด์ยังต้องตรวจสอบ"
+        )
+
     def _render_mapping_columns(self, columns):
         container = self.mapping_column_rows_container
         for child in container.winfo_children():
@@ -2706,7 +2957,7 @@ class JHCISPersonSyncApp:
         container.grid_columnconfigure(2, weight=0)
         self.mapping_column_widgets = []
 
-        for column, title in enumerate(("ชื่อคอลัมน์", "Data Type", "Primary Key")):
+        for column, title in enumerate(("ชื่อคอลัมน์จาก SQL", "Data Type (แนะนำ)", "PK (ตรวจเอง)")):
             ctk.CTkLabel(
                 container,
                 text=title,
@@ -2721,7 +2972,7 @@ class JHCISPersonSyncApp:
         if not columns:
             ctk.CTkLabel(
                 container,
-                text="ยังไม่มีคอลัมน์ — กดปุ่มดึงโครงสร้างจาก SQL",
+                text="ยังไม่มีผล SQL — ตรวจ SQL และกดรีเฟรชคอลัมน์",
                 font=FONTS["CAPTION"],
                 text_color=Colors.TEXT_MUTED,
             ).grid(row=1, column=0, columnspan=3, sticky=tk.W, padx=Spacing.XS)
@@ -2854,7 +3105,224 @@ class JHCISPersonSyncApp:
             return
         self.mapping_form_status_var.set("คัดลอก SQL JHCIS แล้ว")
 
+    def _inspect_mapping_schema(self):
+        if not self.mapping_column_defs or self.mapping_column_loading:
+            messagebox.showwarning(
+                "ยังไม่ได้ตรวจ SQL",
+                "กรุณาดึงโครงสร้างคอลัมน์จาก SQL ปัจจุบันก่อน",
+                parent=self.root,
+            )
+            return
+        mapping = {
+            "district_table": self.sql_mapping_entries["local_source_table"].get().strip(),
+            "host_staging_table": self.sql_mapping_entries["host_staging_table"].get().strip(),
+        }
+        query = self.mapping_sql_text.get("1.0", "end-1c").strip()
+        source_columns = [{"name": column["name"]} for column in self.mapping_column_defs]
+        config = copy.deepcopy(self.config)
+        self.btn_inspect_mapping_schema.configure(state=tk.DISABLED)
+        self.mapping_column_status_var.set("กำลังตรวจคอลัมน์แบบอ่านอย่างเดียว...")
+
+        def worker():
+            try:
+                results = inspect_mapping_columns(mapping, source_columns, config=config)
+                error = None
+            except Exception as caught_error:
+                results, error = None, caught_error
+            try:
+                self.root.after(
+                    0, self._finish_mapping_schema_inspection,
+                    mapping, query, source_columns, results, error
+                )
+            except (tk.TclError, RuntimeError) as callback_error:
+                log_error(f"แสดงผลตรวจคอลัมน์ไม่สำเร็จ: {callback_error}")
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self.btn_inspect_mapping_schema.configure(state=tk.NORMAL)
+            self.mapping_column_status_var.set(f"เริ่มตรวจคอลัมน์ไม่สำเร็จ: {error}")
+            log_error(f"เริ่มตรวจคอลัมน์ Mapping ไม่สำเร็จ: {error}")
+
+    def _inspect_mapping_sources(self):
+        query = self.mapping_sql_text.get("1.0", "end-1c").strip()
+        try:
+            validate_read_only_select(query)
+        except ValueError as error:
+            messagebox.showwarning("SQL ไม่ถูกต้อง", str(error), parent=self.root)
+            return
+        hospitals = copy.deepcopy(self.config.get("hospitals", []))
+        if not hospitals:
+            messagebox.showwarning(
+                "ไม่มีสถานบริการ", "กรุณาตั้งค่าสถานบริการก่อน", parent=self.root
+            )
+            return
+        jhcis_default = copy.deepcopy(self.config.get("jhcis_default", {}))
+        self.btn_inspect_mapping_sources.configure(state=tk.DISABLED)
+        self.mapping_column_status_var.set(
+            f"กำลังตรวจ SQL กับ {len(hospitals)} สถานบริการ..."
+        )
+
+        def worker():
+            try:
+                results = inspect_jhcis_mapping_sources(hospitals, jhcis_default, query)
+                error = None
+            except Exception as caught_error:
+                results, error = None, caught_error
+            try:
+                self.root.after(
+                    0, self._finish_mapping_source_inspection,
+                    query, hospitals, jhcis_default, results, error,
+                )
+            except (tk.TclError, RuntimeError) as callback_error:
+                log_error(f"แสดงผลตรวจ SQL สถานบริการไม่สำเร็จ: {callback_error}")
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self.btn_inspect_mapping_sources.configure(state=tk.NORMAL)
+            self.mapping_column_status_var.set(f"เริ่มตรวจ SQL ไม่สำเร็จ: {error}")
+            log_error(f"เริ่มตรวจ SQL สถานบริการไม่สำเร็จ: {error}")
+
+    def _finish_mapping_source_inspection(
+        self, query, hospitals, jhcis_default, results, error
+    ):
+        self.btn_inspect_mapping_sources.configure(state=tk.NORMAL)
+        if (
+            query != self.mapping_sql_text.get("1.0", "end-1c").strip()
+            or hospitals != self.config.get("hospitals", [])
+            or jhcis_default != self.config.get("jhcis_default", {})
+        ):
+            self.mapping_column_status_var.set(
+                "SQL หรือสถานบริการเปลี่ยนระหว่างตรวจ กรุณาตรวจอีกครั้ง"
+            )
+            return
+        if error is not None:
+            self.mapping_column_status_var.set(f"ตรวจ SQL ไม่สำเร็จ: {error}")
+            log_error(f"ตรวจ SQL สถานบริการไม่สำเร็จ: {error}")
+            messagebox.showerror("ตรวจ SQL ไม่สำเร็จ", str(error), parent=self.root)
+            return
+
+        details = []
+        baseline = None
+        passed = 0
+        for result in results:
+            hospital = result["hospital"]
+            label = str(hospital.get("name") or hospital.get("code") or "ไม่ระบุชื่อ")
+            if result["error"] is not None:
+                details.append(f"{label}: ตรวจไม่สำเร็จ — {result['error']}")
+                continue
+            columns = result["columns"]
+            signature = [
+                (str(column["name"]).casefold(), column["mysql_type"], column["column_size"])
+                for column in columns
+            ]
+            if baseline is None:
+                baseline = signature
+                status = "อ่าน metadata สำเร็จ (แหล่งอ้างอิง)"
+            elif signature == baseline:
+                status = "metadata ตรงกับแหล่งอ้างอิง"
+            else:
+                expected = {name: (kind, size) for name, kind, size in baseline}
+                actual = {name: (kind, size) for name, kind, size in signature}
+                missing = sorted(expected.keys() - actual.keys())
+                extra = sorted(actual.keys() - expected.keys())
+                changed = sorted(
+                    name for name in expected.keys() & actual.keys()
+                    if expected[name] != actual[name]
+                )
+                differences = []
+                if missing:
+                    differences.append("ขาด " + ", ".join(missing))
+                if extra:
+                    differences.append("เพิ่ม " + ", ".join(extra))
+                if changed:
+                    differences.append("ชนิด/ขนาดต่าง " + ", ".join(changed))
+                if not differences:
+                    differences.append("ลำดับคอลัมน์ต่าง")
+                status = "metadata ต่าง — " + "; ".join(differences)
+            passed += 1
+            details.append(f"{label}: {status} ({len(columns)} คอลัมน์)")
+        self.mapping_column_status_var.set(
+            f"ตรวจ metadata สำเร็จ {passed}/{len(results)} สถานบริการ"
+        )
+        messagebox.showinfo(
+            "ผลตรวจ SQL หลายสถานบริการ",
+            "\n".join(details)
+            + "\n\nตรวจเฉพาะ metadata ไม่ได้ตรวจความถูกต้องของค่า "
+              "หรือยืนยันว่าใช้ซิงค์ได้ครบทุกฟิลด์",
+            parent=self.root,
+        )
+
+    def _finish_mapping_schema_inspection(
+        self, mapping, query, source_columns, results, error
+    ):
+        self.btn_inspect_mapping_schema.configure(state=tk.NORMAL)
+        if (
+            mapping["district_table"]
+            != self.sql_mapping_entries["local_source_table"].get().strip()
+            or mapping["host_staging_table"]
+            != self.sql_mapping_entries["host_staging_table"].get().strip()
+            or query != self.mapping_sql_text.get("1.0", "end-1c").strip()
+            or source_columns != [
+                {"name": column["name"]} for column in self.mapping_column_defs
+            ]
+        ):
+            self.mapping_column_status_var.set(
+                "Mapping เปลี่ยนระหว่างตรวจ กรุณาตรวจคอลัมน์อีกครั้ง"
+            )
+            return
+        if error is not None:
+            self.mapping_column_status_var.set(f"ตรวจคอลัมน์ไม่สำเร็จ: {error}")
+            log_error(f"ตรวจคอลัมน์ Mapping ไม่สำเร็จ: {error}")
+            messagebox.showerror("ตรวจคอลัมน์ไม่สำเร็จ", str(error), parent=self.root)
+            return
+        details = []
+        for item in results:
+            details.append(
+                f"{item['target']} / {item['table']}\n"
+                f"ขาดจากตาราง: {', '.join(item['missing']) or '-'}\n"
+                f"มีในตารางแต่ไม่อยู่ใน SQL: {', '.join(item['not_in_sql']) or '-'}"
+            )
+        self.mapping_column_status_var.set("ตรวจคอลัมน์แล้ว (ไม่ได้แก้ฐานข้อมูล)")
+        messagebox.showinfo(
+            "ผลตรวจคอลัมน์ Mapping",
+            "\n\n".join(details)
+            + "\n\nเทียบตามชื่อคอลัมน์จริง ไม่ได้ตัดสิน alias หรือชนิดข้อมูล "
+              "คอลัมน์ที่ไม่อยู่ใน SQL อาจใช้กับ ZIP หรือระบบอื่น "
+              "ไม่ควรลบโดยไม่ตรวจสอบ",
+            parent=self.root,
+        )
+
+    def _start_automatic_mapping_columns(self, mapping_id, request_id, query):
+        if (
+            self.mapping_form_id == mapping_id
+            and self.mapping_column_request_id == request_id
+            and self.mapping_form_dirty
+        ):
+            self.mapping_column_status_var.set(
+                "Mapping มีการแก้ไข — กดรีเฟรชคอลัมน์เพื่อตรวจ SQL ปัจจุบัน"
+            )
+            return
+        if (
+            self.mapping_save_in_progress
+            or self.mapping_form_id != mapping_id
+            or self.mapping_column_request_id != request_id
+            or self.mapping_sql_text.get("1.0", "end-1c").strip() != query
+        ):
+            return
+        if self.mapping_column_worker_active:
+            self.mapping_column_pending = (mapping_id, request_id, query)
+            self.mapping_column_status_var.set("รอการตรวจ SQL ก่อนหน้าเสร็จ...")
+            return
+        self._extract_mapping_columns()
+
     def _extract_mapping_columns(self):
+        if self.mapping_column_worker_active:
+            self.mapping_column_status_var.set(
+                "กำลังตรวจ SQL ก่อนหน้า กรุณารอแล้วกดรีเฟรชอีกครั้ง"
+            )
+            return
         query = self.mapping_sql_text.get("1.0", "end-1c").strip()
         try:
             validate_read_only_select(query)
@@ -2871,16 +3339,25 @@ class JHCISPersonSyncApp:
         if self.mapping_column_loading:
             return
 
+        self.mapping_column_tabs.set("ผล SQL จาก JHCIS")
+        self.mapping_column_defs = []
+        self._render_mapping_columns([])
+        self._invalidate_generated_mapping_scripts(
+            "กำลังดึงโครงสร้างใหม่ กรุณาสร้างสคริปต์อีกครั้ง"
+        )
         self.mapping_column_request_id += 1
         request_id = self.mapping_column_request_id
         self.mapping_test_request_id += 1
         hospital = dict(hospital)
         jhcis_default = dict(self.config.get("jhcis_default", {}))
         self.mapping_column_loading = True
+        self.mapping_column_worker_active = True
         self.btn_extract_mapping_columns.configure(state=tk.DISABLED)
         self.btn_test_mapping_sql.configure(state=tk.DISABLED)
-        self.mapping_sql_text.configure(state=tk.DISABLED)
-        self.mapping_column_status_var.set("กำลังอ่าน Metadata จาก JHCIS...")
+        self.mapping_column_status_var.set(
+            "กำลังอ่าน metadata จาก JHCIS: "
+            f"{hospital.get('name') or hospital.get('code') or 'ไม่ระบุชื่อ'}"
+        )
 
         def _inspect():
             try:
@@ -2903,6 +3380,7 @@ class JHCISPersonSyncApp:
             threading.Thread(target=_inspect, daemon=True).start()
         except RuntimeError as error:
             self.mapping_column_loading = False
+            self.mapping_column_worker_active = False
             self.btn_extract_mapping_columns.configure(state=tk.NORMAL)
             self.btn_test_mapping_sql.configure(state=tk.NORMAL)
             self.mapping_sql_text.configure(state=tk.NORMAL)
@@ -2914,6 +3392,11 @@ class JHCISPersonSyncApp:
     def _finish_mapping_column_extraction(
         self, request_id, query, columns, error, hospital
     ):
+        self.mapping_column_worker_active = False
+        pending = self.mapping_column_pending
+        self.mapping_column_pending = None
+        if pending is not None:
+            self.root.after_idle(self._start_automatic_mapping_columns, *pending)
         if request_id != self.mapping_column_request_id:
             return
         self.mapping_column_loading = False
@@ -2958,7 +3441,8 @@ class JHCISPersonSyncApp:
         self._render_mapping_columns(self.mapping_column_defs)
         self.mapping_column_status_var.set(
             f"พบ {len(self.mapping_column_defs)} คอลัมน์จาก "
-            f"{hospital.get('name', hospital.get('code', 'JHCIS'))}"
+            f"{hospital.get('name') or hospital.get('code') or 'JHCIS'} "
+            "— ชนิดข้อมูลและ PK เป็นข้อเสนอแนะ ต้องตรวจสอบเอง"
         )
         self._invalidate_generated_mapping_scripts(
             "ดึงโครงสร้างใหม่แล้ว กรุณาสร้างสคริปต์"
@@ -3157,7 +3641,7 @@ class JHCISPersonSyncApp:
         )
 
     def _refresh_sql_mappings(self):
-        if self.sql_mapping_loading:
+        if self.sql_mapping_loading or self.mapping_save_in_progress:
             self.sql_mapping_refresh_pending = True
             return
         district_config = dict(self.config.get("district_db", {}))
@@ -3229,6 +3713,12 @@ class JHCISPersonSyncApp:
                     row.get("task_name", ""),
                     row.get("local_source_table", ""),
                     "ใช้งาน" if bool(row.get("is_active")) else "ปิดใช้งาน",
+                    (
+                        "มี SQL — ยังไม่ตรวจ" if str(
+                            row.get("jhcis_extract_sql") or ""
+                        ).strip()
+                        else "ยังไม่มี SQL"
+                    ),
                     row.get("sort_order", 0),
                 ),
                 tags=("inactive",) if not bool(row.get("is_active")) else (),
@@ -3250,6 +3740,15 @@ class JHCISPersonSyncApp:
 
     def _on_sql_mapping_selection(self, event=None):
         selection = self.sql_mapping_tree.selection()
+        if self.mapping_save_in_progress:
+            current_id = str(self.mapping_form_id) if self.mapping_form_id is not None else None
+            if current_id and self.sql_mapping_tree.exists(current_id):
+                if selection != (current_id,):
+                    self.sql_mapping_tree.selection_set(current_id)
+                    self.sql_mapping_tree.focus(current_id)
+            elif selection:
+                self.sql_mapping_tree.selection_remove(*selection)
+            return
         if not selection:
             if not self.mapping_form_dirty:
                 self._reset_sql_mapping_form()
@@ -3316,6 +3815,188 @@ class JHCISPersonSyncApp:
         if mapping_id != self.mapping_form_id:
             self._load_sql_mapping_form(mapping)
 
+    def _set_mapping_write_in_progress(self, in_progress):
+        self.mapping_save_in_progress = in_progress
+        if in_progress:
+            self._cancel_mapping_column_load()
+            self.mapping_test_request_id += 1
+            self.sql_mapping_request_id += 1
+            self.sql_mapping_loading = False
+        state = tk.DISABLED if in_progress else tk.NORMAL
+        for entry in self.sql_mapping_entries.values():
+            entry.configure(state=state)
+        self.sql_mapping_active_switch.configure(state=state)
+        self.mapping_sql_text.configure(state=state)
+        for button in (
+            self.btn_save_sql_mapping, self.btn_add_sql_mapping,
+            self.btn_create_default_mappings,
+            self.btn_refresh_sql_mappings, self.btn_extract_mapping_columns,
+            self.btn_test_mapping_sql, self.btn_inspect_mapping_schema,
+            self.btn_inspect_mapping_sources, self.btn_generate_mapping_ddl,
+        ):
+            button.configure(state=state)
+        self.btn_delete_sql_mapping.configure(
+            state=tk.DISABLED if in_progress or self.mapping_form_id is None else tk.NORMAL
+        )
+        for column in self.mapping_column_widgets:
+            column["type"].configure(state=tk.DISABLED if in_progress else "readonly")
+            column["primary_key"].configure(state=state)
+        if not in_progress and self.sql_mapping_refresh_pending:
+            self.sql_mapping_refresh_pending = False
+            self.root.after_idle(self._refresh_sql_mappings)
+
+    def _create_default_mappings(self):
+        if self.mapping_save_in_progress:
+            return
+        if self.f43_setup_busy:
+            messagebox.showwarning(
+                "กำลังติดตั้งโครงสร้าง", "กรุณารอให้ Setup F43 เสร็จก่อน",
+                parent=self.root,
+            )
+            return
+        if not messagebox.askyesno(
+            "ยืนยันสร้าง Mapping เริ่มต้น",
+            "เติมรายการที่ขาดตามรายชื่อ 52 ตารางใน workbook v2.4 "
+            "โดยไม่แก้ Mapping เดิม และไม่สร้างหรือแก้ตาราง/Procedure\n\n"
+            "รายการใหม่ทั้งหมดจะปิดใช้งานไว้ก่อน SQL เริ่มต้นมีเฉพาะ PERSON "
+            "แบบเดิมซึ่งยังไม่ใช่มาตรฐานครบถ้วน; รายการอื่นยังไม่มี SQL ดึงตรง\n"
+            "ตาราง 44–52 ยังไม่มีรายละเอียด schema ในระบบ "
+            "จึงยังไม่พร้อมสำหรับ Setup F43 หรือการตรวจมาตรฐานนำเข้า ZIP\n\n"
+            "ต้องการดำเนินการหรือไม่?",
+            parent=self.root,
+        ):
+            return
+        try:
+            district_config = get_district_db_config(load_config())
+        except (TypeError, ValueError) as error:
+            messagebox.showerror(
+                "ตั้งค่าฐานข้อมูลไม่ถูกต้อง", str(error), parent=self.root
+            )
+            return
+
+        self._set_mapping_write_in_progress(True)
+        self.sql_mapping_status_var.set("กำลังเติม Mapping เริ่มต้น...")
+
+        def worker():
+            try:
+                result = create_default_mappings(district_config)
+                error = None
+            except Exception as caught_error:
+                result = None
+                error = caught_error
+                log_error(f"สร้าง Mapping เริ่มต้นไม่สำเร็จ: {error}")
+            rows = None
+            report_error = None
+            if result is not None:
+                try:
+                    rows = get_sql_mappings(district_config)
+                except Exception as caught_error:
+                    report_error = caught_error
+                    log_error(
+                        f"เติม Mapping แล้ว แต่โหลดสถานะ SQL ไม่สำเร็จ: {report_error}"
+                    )
+            try:
+                self.root.after(
+                    0, self._finish_create_default_mappings,
+                    result, error, rows, report_error,
+                )
+            except (tk.TclError, RuntimeError):
+                pass
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self._set_mapping_write_in_progress(False)
+            self.sql_mapping_status_var.set(f"เริ่มสร้าง Mapping ไม่สำเร็จ: {error}")
+            log_error(f"เริ่มสร้าง Mapping เริ่มต้นไม่สำเร็จ: {error}")
+            messagebox.showerror("เริ่มสร้าง Mapping ไม่สำเร็จ", str(error), parent=self.root)
+
+    def _finish_create_default_mappings(self, result, error, rows, report_error):
+        self._set_mapping_write_in_progress(False)
+        if error is not None:
+            self.sql_mapping_status_var.set(f"สร้าง Mapping ไม่สำเร็จ: {error}")
+            messagebox.showerror("สร้าง Mapping ไม่สำเร็จ", str(error), parent=self.root)
+            return
+        if report_error is not None:
+            self.sql_mapping_loaded = False
+            self.sql_mapping_status_var.set(
+                f"เติม Mapping แล้ว แต่โหลดสถานะ SQL ไม่สำเร็จ: {report_error}"
+            )
+            messagebox.showwarning(
+                "เติม Mapping แล้ว",
+                f"เติม Mapping แล้ว แต่ตรวจสถานะ SQL ไม่สำเร็จ:\n{report_error}",
+                parent=self.root,
+            )
+            self._refresh_sql_mappings()
+            return
+
+        codes = [item["code"] for item in F43_FILES] + list(F43_ADDITIONAL_MAPPING_CODES)
+        code_set = set(codes)
+        file_rows = [
+            row for row in rows
+            if str(row.get("task_code") or "").strip().upper() in code_set
+        ]
+        missing_sql = {
+            str(row.get("task_code") or "").strip().upper()
+            for row in file_rows if not str(row.get("jhcis_extract_sql") or "").strip()
+        }
+        active_without_sql = {
+            str(row.get("task_code") or "").strip().upper()
+            for row in file_rows
+            if bool(row.get("is_active"))
+            and not str(row.get("jhcis_extract_sql") or "").strip()
+        }
+        found = {str(row.get("task_code") or "").strip().upper() for row in file_rows}
+        not_found = [code for code in codes if code not in found]
+        missing = [code for code in codes if code in missing_sql]
+        active_missing = [code for code in codes if code in active_without_sql]
+
+        def lines(items):
+            return "\n".join(
+                ", ".join(items[index:index + 4])
+                for index in range(0, len(items), 4)
+            ) or "ไม่มี"
+
+        inserted = result["inserted"]
+        self._render_sql_mappings(rows)
+        self._show_default_mapping_report(
+            f"เพิ่ม {len(inserted)} รายการ; คงรายการเดิม {len(result['existing'])} รายการ\n"
+            f"รายการที่เพิ่ม:\n{lines(inserted)}\n\n"
+            f"แฟ้มที่ยังไม่มี SQL ดึงตรง ({len(missing)}):\n{lines(missing)}\n\n"
+            f"ในจำนวนนี้ Mapping ที่เปิดใช้งาน ({len(active_missing)}):\n"
+            f"{lines(active_missing)}\n\n"
+            + (f"ไม่พบรายการหลังโหลด ({len(not_found)}):\n{lines(not_found)}\n\n"
+               if not_found else "")
+            + "รายการใหม่ปิดใช้งาน ส่วนรายการเดิมไม่ถูกเปลี่ยน; "
+              "การมี SQL ไม่ได้ยืนยันความถูกต้อง และแฟ้ม 44–52 "
+              "ยังไม่มี schema มาตรฐานในระบบ"
+        )
+
+    def _show_default_mapping_report(self, report):
+        window = ctk.CTkToplevel(self.root)
+        window.title("ผลการเติม Mapping เริ่มต้น")
+        window.geometry("760x540")
+        window.minsize(600, 360)
+        window.transient(self.root)
+        container = ttk.Frame(window)
+        container.pack(fill=tk.BOTH, expand=True, padx=Spacing.MD, pady=Spacing.MD)
+        container.columnconfigure(0, weight=1)
+        container.rowconfigure(1, weight=1)
+        create_heading_label(container, text="ผลการเติม Mapping เริ่มต้น").grid(
+            row=0, column=0, sticky=tk.W, pady=(0, Spacing.XS)
+        )
+        text = ttk.Text(container, wrap=tk.WORD, font=FONTS["BODY"])
+        scrollbar = ttk.Scrollbar(container, orient=tk.VERTICAL, command=text.yview)
+        text.configure(yscrollcommand=scrollbar.set)
+        text.grid(row=1, column=0, sticky=tk.NSEW)
+        scrollbar.grid(row=1, column=1, sticky=tk.NS)
+        text.insert("1.0", report)
+        text.configure(state=tk.DISABLED)
+        create_primary_button(container, text="ปิด", command=window.destroy).grid(
+            row=2, column=0, sticky=tk.E, pady=(Spacing.SM, 0)
+        )
+        window.grab_set()
+
     def _save_sql_mapping_form(self):
         if self.mapping_save_in_progress:
             return
@@ -3361,11 +4042,7 @@ class JHCISPersonSyncApp:
             )
             return
 
-        self.mapping_save_in_progress = True
-        self.btn_save_sql_mapping.configure(state=tk.DISABLED)
-        self.btn_delete_sql_mapping.configure(state=tk.DISABLED)
-        self.btn_add_sql_mapping.configure(state=tk.DISABLED)
-        self.btn_refresh_sql_mappings.configure(state=tk.DISABLED)
+        self._set_mapping_write_in_progress(True)
         self.mapping_form_status_var.set("กำลังบันทึก Mapping...")
 
         def _save():
@@ -3399,13 +4076,7 @@ class JHCISPersonSyncApp:
         try:
             threading.Thread(target=_save, daemon=True).start()
         except RuntimeError as error:
-            self.mapping_save_in_progress = False
-            self.btn_save_sql_mapping.configure(state=tk.NORMAL)
-            self.btn_delete_sql_mapping.configure(
-                state=tk.NORMAL if self.mapping_form_id is not None else tk.DISABLED
-            )
-            self.btn_add_sql_mapping.configure(state=tk.NORMAL)
-            self.btn_refresh_sql_mappings.configure(state=tk.NORMAL)
+            self._set_mapping_write_in_progress(False)
             self.mapping_form_status_var.set(
                 f"เริ่มบันทึก Mapping ไม่สำเร็จ: {error}"
             )
@@ -3414,13 +4085,7 @@ class JHCISPersonSyncApp:
     def _finish_sql_mapping_form_save(
         self, task_code, saved, saved_id, rows, error
     ):
-        self.mapping_save_in_progress = False
-        self.btn_save_sql_mapping.configure(state=tk.NORMAL)
-        self.btn_add_sql_mapping.configure(state=tk.NORMAL)
-        self.btn_refresh_sql_mappings.configure(state=tk.NORMAL)
-        self.btn_delete_sql_mapping.configure(
-            state=tk.NORMAL if self.mapping_form_id is not None else tk.DISABLED
-        )
+        self._set_mapping_write_in_progress(False)
         if not saved:
             self.mapping_form_status_var.set(f"บันทึกไม่สำเร็จ: {error}")
             messagebox.showerror(
@@ -3454,6 +4119,12 @@ class JHCISPersonSyncApp:
             None,
         )
         if saved_row is None:
+            self.mapping_form_dirty = False
+            if self.mapping_form_id is None and saved_id:
+                self.mapping_form_id = int(saved_id)
+            self.btn_delete_sql_mapping.configure(
+                state=tk.NORMAL if self.mapping_form_id is not None else tk.DISABLED
+            )
             self.sql_mapping_loaded = False
             self.mapping_form_status_var.set(
                 "บันทึกแล้ว แต่ไม่พบ Mapping ในรายการที่โหลดกลับมา"
@@ -3503,11 +4174,7 @@ class JHCISPersonSyncApp:
                 f"อ่านค่าฐานข้อมูลอำเภอไม่สำเร็จ: {error}"
             )
             return
-        self.mapping_save_in_progress = True
-        self.btn_delete_sql_mapping.configure(state=tk.DISABLED)
-        self.btn_save_sql_mapping.configure(state=tk.DISABLED)
-        self.btn_add_sql_mapping.configure(state=tk.DISABLED)
-        self.btn_refresh_sql_mappings.configure(state=tk.DISABLED)
+        self._set_mapping_write_in_progress(True)
         self.mapping_form_status_var.set("กำลังลบ Mapping...")
 
         def _delete():
@@ -3541,11 +4208,7 @@ class JHCISPersonSyncApp:
         try:
             threading.Thread(target=_delete, daemon=True).start()
         except RuntimeError as error:
-            self.mapping_save_in_progress = False
-            self.btn_delete_sql_mapping.configure(state=tk.NORMAL)
-            self.btn_save_sql_mapping.configure(state=tk.NORMAL)
-            self.btn_add_sql_mapping.configure(state=tk.NORMAL)
-            self.btn_refresh_sql_mappings.configure(state=tk.NORMAL)
+            self._set_mapping_write_in_progress(False)
             self.mapping_form_status_var.set(
                 f"เริ่มลบ Mapping ไม่สำเร็จ: {error}"
             )
@@ -3554,10 +4217,7 @@ class JHCISPersonSyncApp:
     def _finish_sql_mapping_form_delete(
         self, task_code, deleted, rows, error
     ):
-        self.mapping_save_in_progress = False
-        self.btn_save_sql_mapping.configure(state=tk.NORMAL)
-        self.btn_add_sql_mapping.configure(state=tk.NORMAL)
-        self.btn_refresh_sql_mappings.configure(state=tk.NORMAL)
+        self._set_mapping_write_in_progress(False)
         if not deleted:
             self.btn_delete_sql_mapping.configure(state=tk.NORMAL)
             self.mapping_form_status_var.set(f"ลบไม่สำเร็จ: {error}")
@@ -4392,6 +5052,7 @@ class JHCISPersonSyncApp:
                 selected, h.get("code", ""), h.get("name", ""),
                 h.get("ip", ""), "⏳ รอตรวจสอบ", "-"
             ), tags=(h.get("code", ""),))
+        self._update_sync_scope_summary()
         # แท็บ "ส่งเฉพาะที่อัปเดต" ต้องเห็นรายชื่อล่าสุดเสมอ (ไม่ทำระหว่างกำลังส่ง)
         panel = getattr(self, "incremental_panel", None)
         if panel is not None and not panel.is_busy():
@@ -5683,6 +6344,7 @@ class JHCISPersonSyncApp:
                 self.hospital_scope_var.set(updated_config["sync_options"]["hospital_scope"])
             except (tk.TclError, AttributeError):
                 pass
+            self._update_sync_scope_summary()
             self._update_auto_status_label()
 
             if var_enabled.get() and schedule:
@@ -5913,9 +6575,25 @@ class JHCISPersonSyncApp:
         try:
             options = self._read_sync_options_from_ui()
         except (tk.TclError, AttributeError):
-            return
-        self.config["sync_options"] = options
-        save_config(self.config)
+            return False
+        previous_options = normalize_sync_options(
+            self.config.get("sync_options", {})
+        )
+        updated_config = copy.deepcopy(self.config)
+        updated_config["sync_options"] = options
+        if not save_config(updated_config):
+            self.sync_mode_var.set(previous_options["sync_mode"])
+            self.incremental_days_var.set(str(previous_options["incremental_days"]))
+            self.hospital_scope_var.set(previous_options["hospital_scope"])
+            self._update_sync_scope_summary()
+            messagebox.showerror(
+                "บันทึกการตั้งค่าไม่สำเร็จ",
+                "ไม่สามารถบันทึกขอบเขตการซิงค์ลง config.json ได้",
+                parent=self.root,
+            )
+            return False
+        self.config.clear()
+        self.config.update(updated_config)
         mode_label = (
             "Incremental" if options["sync_mode"] == "incremental" else "Full"
         )
@@ -5926,14 +6604,325 @@ class JHCISPersonSyncApp:
             f"[Sync Options] บันทึก: โหมด {mode_label} | "
             f"ย้อนหลัง {options['incremental_days']} วัน | ขอบเขต {scope_label}"
         )
+        self._update_sync_scope_summary()
+        if hasattr(self, "lbl_auto_status"):
+            self._update_auto_status_label()
+        return True
+
+    def _update_sync_scope_summary(self):
+        summary_var = getattr(self, "sync_scope_summary_var", None)
+        if summary_var is None:
+            return
+        hospitals = self.config.get("hospitals", [])
+        selected_count = sum(
+            bool(hospital.get("selected", False)) for hospital in hospitals
+        )
+        scope = (
+            self.hospital_scope_var.get()
+            if hasattr(self, "hospital_scope_var")
+            else "selected_only"
+        )
+        if scope == "all":
+            summary_var.set(
+                f"กำหนดส่งทุกสถานบริการ: {len(hospitals)} แห่ง"
+            )
+            displayed_hospitals = hospitals
+        else:
+            summary_var.set(
+                f"เลือกไว้ {selected_count} / {len(hospitals)} สถานบริการ"
+            )
+            displayed_hospitals = [
+                hospital for hospital in hospitals
+                if hospital.get("selected", False)
+            ]
+        hospital_list = getattr(self, "sync_scope_hospital_list", None)
+        if hospital_list is not None:
+            lines = [
+                f"{str(hospital.get('code') or '').strip() or '(ไม่มีรหัส)'} - "
+                f"{str(hospital.get('name') or '').strip() or '(ไม่มีชื่อ)'}"
+                for hospital in displayed_hospitals
+            ]
+            hospital_list.configure(state=tk.NORMAL)
+            hospital_list.delete("1.0", tk.END)
+            hospital_list.insert(
+                "1.0", "\n".join(lines) if lines else "ไม่มีสถานบริการในขอบเขต"
+            )
+            hospital_list.configure(state=tk.DISABLED)
+
+    def _on_hospital_scope_change(self):
+        if self.sync_lock.locked():
+            self.hospital_scope_var.set(normalize_sync_options(
+                self.config.get("sync_options", {})
+            )["hospital_scope"])
+            self._update_sync_scope_summary()
+            messagebox.showwarning(
+                "กำลังทำงาน",
+                "รอให้งานซิงค์ปัจจุบันเสร็จก่อนเปลี่ยนขอบเขตสถานบริการ",
+                parent=self.root,
+            )
+            return
+        if self.hospital_scope_var.get() == "selected_only":
+            if self._open_sync_hospital_selector():
+                return
+            previous_scope = normalize_sync_options(
+                self.config.get("sync_options", {})
+            )["hospital_scope"]
+            self.hospital_scope_var.set(previous_scope)
+            self._update_sync_scope_summary()
+            return
+        self._on_sync_option_change()
+
+    def _ensure_sync_scope_ready(self):
+        hospitals = self.config.get("hospitals", [])
+        if not hospitals:
+            messagebox.showwarning(
+                "ยังไม่มีสถานบริการ",
+                "เพิ่มรายชื่อ รพ.สต. ก่อนเริ่มส่งข้อมูล",
+                parent=self.root,
+            )
+            return False
+        scope = normalize_sync_options(
+            self.config.get("sync_options", {})
+        )["hospital_scope"]
+        if scope == "selected_only" and not any(
+            hospital.get("selected", False) for hospital in hospitals
+        ):
+            return self._open_sync_hospital_selector()
+        return True
+
+    def _open_sync_hospital_selector(self):
+        if self.sync_lock.locked():
+            messagebox.showwarning(
+                "กำลังทำงาน",
+                "รอให้งานซิงค์ปัจจุบันเสร็จก่อนเลือกสถานบริการ",
+                parent=self.root,
+            )
+            return False
+
+        hospitals = self.config.get("hospitals", [])
+        if not hospitals:
+            messagebox.showwarning(
+                "ยังไม่มีสถานบริการ",
+                "เพิ่มรายชื่อ รพ.สต. ก่อนเลือกสถานบริการสำหรับส่งข้อมูล",
+                parent=self.root,
+            )
+            return False
+
+        window = ctk.CTkToplevel(self.root)
+        window.title("เลือก รพ.สต. ที่จะส่ง")
+        window.geometry("720x560")
+        window.minsize(560, 420)
+        window.transient(self.root)
+        window.grab_set()
+        container = ttk.Frame(window)
+        container.pack(fill=tk.BOTH, expand=True, padx=Spacing.MD, pady=Spacing.MD)
+        container.columnconfigure(0, weight=1)
+        container.rowconfigure(2, weight=1)
+
+        create_heading_label(
+            container, text="เลือกสถานบริการสำหรับ Full Sync"
+        ).grid(row=0, column=0, sticky=tk.W, pady=(0, Spacing.XXS))
+        create_muted_label(
+            container,
+            text=(
+                "เลือกได้หลายแห่ง; รายการนี้จะบันทึกเป็นสถานะเลือกในภาพรวม "
+                "และใช้กับ Auto-Schedule เมื่อกำหนดขอบเขตเป็นสถานบริการที่เลือก"
+            ),
+            wraplength=650,
+            justify=tk.LEFT,
+        ).grid(row=1, column=0, sticky=tk.W, pady=(0, Spacing.XS))
+
+        list_frame = ttk.Frame(container)
+        list_frame.grid(row=2, column=0, sticky=tk.NSEW)
+        list_frame.rowconfigure(0, weight=1)
+        list_frame.columnconfigure(0, weight=1)
+        columns = ("selected", "code", "name")
+        tree = ttk.Treeview(
+            list_frame,
+            columns=columns,
+            show="headings",
+            selectmode="browse",
+            height=12,
+        )
+        for column, title, width in (
+            ("selected", "เลือก", 65),
+            ("code", "รหัส รพ.สต.", 120),
+            ("name", "ชื่อสถานบริการ", 420),
+        ):
+            tree.heading(column, text=title)
+            tree.column(
+                column,
+                width=width,
+                minwidth=60,
+                anchor=tk.CENTER if column == "selected" else tk.W,
+                stretch=column == "name",
+            )
+        scrollbar = ttk.Scrollbar(
+            list_frame, orient=tk.VERTICAL, command=tree.yview
+        )
+        tree.configure(yscrollcommand=scrollbar.set)
+        tree.grid(row=0, column=0, sticky=tk.NSEW)
+        scrollbar.grid(row=0, column=1, sticky=tk.NS)
+
+        selected_indexes = {
+            index for index, hospital in enumerate(hospitals)
+            if hospital.get("selected", False)
+        }
+        for index, hospital in enumerate(hospitals):
+            tree.insert(
+                "",
+                tk.END,
+                iid=str(index),
+                values=(
+                    "✓" if index in selected_indexes else "✗",
+                    hospital.get("code", ""),
+                    hospital.get("name", ""),
+                ),
+            )
+
+        selection_var = tk.StringVar(value="")
+
+        def update_selection_count():
+            selection_var.set(
+                f"เลือกแล้ว {len(selected_indexes)} / {len(hospitals)} แห่ง"
+            )
+
+        def toggle_selection(event):
+            if tree.identify_region(event.x, event.y) != "cell":
+                return
+            if tree.identify_column(event.x) != "#1":
+                return
+            row_id = tree.identify_row(event.y)
+            if not row_id:
+                return
+            index = int(row_id)
+            if index in selected_indexes:
+                selected_indexes.remove(index)
+            else:
+                selected_indexes.add(index)
+            values = list(tree.item(row_id, "values"))
+            values[0] = "✓" if index in selected_indexes else "✗"
+            tree.item(row_id, values=values)
+            update_selection_count()
+
+        tree.bind("<Button-1>", toggle_selection)
+        update_selection_count()
+
+        toolbar = ttk.Frame(container)
+        toolbar.grid(row=3, column=0, sticky=tk.EW, pady=(Spacing.XS, 0))
+        create_small_button(
+            toolbar,
+            text="เลือกทั้งหมด",
+            variant="Secondary",
+            command=lambda: set_all_selected(True),
+        ).pack(side=tk.LEFT, padx=(0, Spacing.XS))
+        create_small_button(
+            toolbar,
+            text="ยกเลิกทั้งหมด",
+            variant="Ghost",
+            command=lambda: set_all_selected(False),
+        ).pack(side=tk.LEFT)
+        create_muted_label(toolbar, textvariable=selection_var).pack(
+            side=tk.RIGHT
+        )
+
+        result = {"saved": False}
+
+        def set_all_selected(selected):
+            selected_indexes.clear()
+            if selected:
+                selected_indexes.update(range(len(hospitals)))
+            for index in range(len(hospitals)):
+                tree.item(
+                    str(index),
+                    values=(
+                        "✓" if selected else "✗",
+                        hospitals[index].get("code", ""),
+                        hospitals[index].get("name", ""),
+                    ),
+                )
+            update_selection_count()
+
+        def save_selection():
+            if not selected_indexes:
+                messagebox.showwarning(
+                    "ยังไม่ได้เลือกสถานบริการ",
+                    "เลือก รพ.สต. อย่างน้อย 1 แห่ง หรือกดยกเลิก",
+                    parent=window,
+                )
+                return
+            updated_config = copy.deepcopy(self.config)
+            for index, hospital in enumerate(
+                updated_config.get("hospitals", [])
+            ):
+                hospital["selected"] = index in selected_indexes
+            options = self._read_sync_options_from_ui()
+            options["hospital_scope"] = "selected_only"
+            updated_config["sync_options"] = options
+            if not save_config(updated_config):
+                messagebox.showerror(
+                    "บันทึกไม่สำเร็จ",
+                    "ไม่สามารถบันทึกสถานบริการที่เลือกลง config.json ได้",
+                    parent=window,
+                )
+                return
+            self.config.clear()
+            self.config.update(updated_config)
+            self.hospital_scope_var.set("selected_only")
+            self._load_hospitals_to_tree()
+            if hasattr(self, "lbl_auto_status"):
+                self._update_auto_status_label()
+            self._queue_process_monitor(
+                f"กำหนดขอบเขตส่งเฉพาะสถานบริการที่เลือก "
+                f"{len(selected_indexes)} / {len(hospitals)} แห่ง"
+            )
+            result["saved"] = True
+            window.destroy()
+
+        actions = ttk.Frame(container)
+        actions.grid(row=4, column=0, sticky=tk.EW, pady=(Spacing.SM, 0))
+        create_primary_button(
+            actions,
+            text="ใช้สถานบริการที่เลือก",
+            command=save_selection,
+        ).pack(side=tk.RIGHT, padx=(Spacing.XS, 0))
+        create_ghost_button(
+            actions,
+            text="ยกเลิก",
+            command=window.destroy,
+        ).pack(side=tk.RIGHT)
+        window.wait_window(window)
+        return result["saved"]
 
     def _start_jhcis_to_district(self):
-        self._on_sync_option_change()
+        if not self._ensure_sync_scope_ready():
+            return
+        if not self._on_sync_option_change():
+            return
+        config_snapshot = copy.deepcopy(self.config)
         self._start_data_flow(
             "jhcis_to_district",
-            self._perform_jhcis_to_district,
-            "กำลังเริ่มดึงข้อมูล JHCIS เข้า ฐานอำเภอ..."
+            lambda: self._perform_jhcis_to_district(config=config_snapshot),
+            "กำลังดึงทุก Mapping จาก JHCIS เข้า ฐานอำเภอ..."
         )
+
+    @staticmethod
+    def _full_sync_hospitals(config, sync_options):
+        hospitals = [
+            dict(hospital) for hospital in config.get("hospitals", [])
+            if sync_options["hospital_scope"] == "all"
+            or hospital.get("selected", False)
+        ]
+        if not hospitals:
+            raise ValueError("กรุณาเลือก รพ.สต. ลูกข่ายอย่างน้อย 1 แห่ง")
+        for hospital in hospitals:
+            code = hospital.get("code")
+            if code is None or not str(code).strip():
+                raise ValueError(
+                    f"สถานบริการ {hospital.get('name', '')} ไม่มีรหัส รพ.สต. "
+                    "กรุณากำหนดรหัสก่อนส่งข้อมูล"
+                )
+        return hospitals
 
     def _perform_jhcis_to_district(self, config=None, mappings=None):
         if config is None:
@@ -5944,16 +6933,7 @@ class JHCISPersonSyncApp:
         sync_options = normalize_sync_options(
             {**config.get("sync_options", {}), "sync_mode": "full"}
         )
-        if sync_options["hospital_scope"] == "all":
-            hospitals = [dict(hospital) for hospital in config.get("hospitals", [])]
-        else:
-            hospitals = [
-                dict(hospital)
-                for hospital in config.get("hospitals", [])
-                if hospital.get("selected", False)
-            ]
-        if not hospitals:
-            raise ValueError("กรุณาเลือก รพ.สต. ลูกข่ายอย่างน้อย 1 แห่ง")
+        hospitals = self._full_sync_hospitals(config, sync_options)
 
         if mappings is None:
             mappings = get_sql_mappings(district_db)
@@ -6061,11 +7041,15 @@ class JHCISPersonSyncApp:
         )
 
     def _start_district_to_cloud(self):
-        self._on_sync_option_change()
+        if not self._ensure_sync_scope_ready():
+            return
+        if not self._on_sync_option_change():
+            return
+        config_snapshot = copy.deepcopy(self.config)
         self._start_data_flow(
             "district_to_cloud",
-            self._perform_district_to_cloud,
-            "กำลังส่งข้อมูลจากฐานอำเภอไป Cloud DB..."
+            lambda: self._perform_district_to_cloud(config=config_snapshot),
+            "กำลังส่งทุก Mapping จากฐานอำเภอไป Host DB..."
         )
 
     def _perform_district_to_cloud(self, config=None, mappings=None):
@@ -6078,19 +7062,12 @@ class JHCISPersonSyncApp:
         sync_options = normalize_sync_options(
             {**saved_config.get("sync_options", {}), "sync_mode": "full"}
         )
+        hospitals = self._full_sync_hospitals(saved_config, sync_options)
         selected_hospcodes = None
         if sync_options["hospital_scope"] == "selected_only":
             selected_hospcodes = [
-                str(hospital.get("code", ""))
-                for hospital in saved_config.get("hospitals", [])
-                if hospital.get("selected", False)
-                and str(hospital.get("code", "")).strip()
+                str(hospital["code"]).strip() for hospital in hospitals
             ]
-            if not selected_hospcodes:
-                raise ValueError(
-                    "ขอบเขต=เฉพาะที่เลือก แต่ไม่มี รพ.สต. ที่ถูกเลือก "
-                    "จะไม่มีการส่งข้อมูล"
-                )
         if mappings is None:
             mappings = get_sql_mappings(district_db)
         mappings = [row for row in mappings if bool(row.get("is_active"))]
@@ -6104,7 +7081,7 @@ class JHCISPersonSyncApp:
             task_code = str(mapping.get("task_code", "")).strip()
             self._queue_data_flow_status(
                 "district_to_cloud",
-                f"กำลังส่ง {task_code} จากฐานอำเภอไป Cloud DB "
+                f"กำลังส่ง {task_code} จากฐานอำเภอไป Host DB "
                 f"({index}/{len(mappings)})"
             )
 
@@ -6121,10 +7098,10 @@ class JHCISPersonSyncApp:
                 details.append(f"{task_code}: {result.get('message', 'สำเร็จ')}")
             except Exception as error:
                 details.append(f"{task_code}: ล้มเหลว - {error}")
-                log_error(f"[Data Flow] ฐานอำเภอ → Cloud DB / {task_code}: {error}")
+                log_error(f"[Data Flow] ฐานอำเภอ → Host DB / {task_code}: {error}")
 
         summary = (
-            f"ฐานอำเภอ → Cloud DB: สำเร็จ {success_jobs}/{len(mappings)} งาน, "
+            f"ฐานอำเภอ → Host DB: สำเร็จ {success_jobs}/{len(mappings)} งาน, "
             f"รวม {total_rows} แถว"
         )
         return success_jobs == len(mappings), summary, details
@@ -6183,27 +7160,19 @@ class JHCISPersonSyncApp:
     # Manual Sync
     # =====================================================================
     def _manual_sync(self):
-        self._on_sync_option_change()
-        sync_options = normalize_sync_options(
-            {**self.config.get("sync_options", {}), "sync_mode": "full"}
-        )
+        if not self._ensure_sync_scope_ready():
+            return
+        if not self._on_sync_option_change():
+            return
         hospitals = self.config.get("hospitals", [])
         if not hospitals:
             messagebox.showwarning("คำเตือน", "ยังไม่มีรายชื่อ รพ.สต. ในระบบ")
-            return
-        if (
-            sync_options["hospital_scope"] == "selected_only"
-            and not any(hospital.get("selected", False) for hospital in hospitals)
-        ):
-            messagebox.showwarning(
-                "ยังไม่ได้เลือก รพ.สต.",
-                "กรุณาเลือก รพ.สต. อย่างน้อย 1 แห่งก่อนเริ่มซิงค์"
-            )
             return
         if not self.sync_lock.acquire(blocking=False):
             messagebox.showwarning("คำเตือน", "มีการทำงานอยู่ในระบบ กรุณารอสักครู่")
             return
 
+        config_snapshot = copy.deepcopy(self.config)
         self._set_sync_action_buttons(tk.DISABLED)
         first_status = "ขั้นตอนที่ 1/2: กำลังดึงข้อมูล JHCIS เข้า ฐานอำเภอ..."
         self._set_data_flow_status("jhcis_to_district", first_status, running=True)
@@ -6211,9 +7180,9 @@ class JHCISPersonSyncApp:
             "district_to_cloud",
             "รอขั้นตอน JHCIS → ฐานอำเภอ",
         )
-        self.status_var.set("กำลังซิงค์ Person → Cloud DB (ขั้นตอนที่ 1/2)...")
+        self.status_var.set("กำลัง Full Sync ทุก Mapping (ขั้นตอนที่ 1/2)...")
         self._queue_process_monitor(
-            "เริ่มซิงค์ Person → Cloud DB: JHCIS → ฐานอำเภอ → Cloud DB"
+            "เริ่ม Full Sync: ทุก Mapping จาก JHCIS → ฐานอำเภอ → Host DB"
         )
 
         def _sync_pipeline():
@@ -6224,11 +7193,11 @@ class JHCISPersonSyncApp:
             )
             cloud_result = (
                 False,
-                "ข้ามขั้นตอนฐานอำเภอ → Cloud DB เนื่องจากขั้นตอนแรกไม่สำเร็จ",
+                "ข้ามขั้นตอนฐานอำเภอ → Host DB เนื่องจากขั้นตอนแรกไม่สำเร็จ",
                 [],
             )
             try:
-                config = load_config()
+                config = config_snapshot
                 district_db = get_district_db_config(config)
                 mappings = [
                     row for row in get_sql_mappings(district_db)
@@ -6248,14 +7217,14 @@ class JHCISPersonSyncApp:
                         f"JHCIS → ฐานอำเภอล้มเหลว: {error}",
                         [str(error)],
                     )
-                    log_error(f"[Person Sync] JHCIS → ฐานอำเภอล้มเหลว: {error}")
+                    log_error(f"[Full Sync] JHCIS → ฐานอำเภอล้มเหลว: {error}")
 
                 self._queue_data_flow_state(
                     "jhcis_to_district",
                     jhcis_result[1],
                 )
                 if jhcis_result[0]:
-                    cloud_status = "ขั้นตอนที่ 2/2: กำลังส่งข้อมูลจากฐานอำเภอไป Cloud DB..."
+                    cloud_status = "ขั้นตอนที่ 2/2: กำลังส่งทุก Mapping จากฐานอำเภอไป Host DB..."
                     self._queue_data_flow_state(
                         "district_to_cloud",
                         cloud_status,
@@ -6269,16 +7238,16 @@ class JHCISPersonSyncApp:
                     except Exception as error:
                         cloud_result = (
                             False,
-                            f"ฐานอำเภอ → Cloud DB ล้มเหลว: {error}",
+                            f"ฐานอำเภอ → Host DB ล้มเหลว: {error}",
                             [str(error)],
                         )
                         log_error(
-                            f"[Person Sync] ฐานอำเภอ → Cloud DB ล้มเหลว: {error}"
+                            f"[Full Sync] ฐานอำเภอ → Host DB ล้มเหลว: {error}"
                         )
                 else:
                     cloud_result = (
                         False,
-                        "ข้ามขั้นตอนฐานอำเภอ → Cloud DB เนื่องจาก JHCIS → ฐานอำเภอไม่สำเร็จ",
+                        "ข้ามขั้นตอนฐานอำเภอ → Host DB เนื่องจาก JHCIS → ฐานอำเภอไม่สำเร็จ",
                         [],
                     )
                 self._queue_data_flow_state(
@@ -6288,7 +7257,7 @@ class JHCISPersonSyncApp:
 
                 overall_success = jhcis_result[0] and cloud_result[0]
                 notification = "\n".join((
-                    f"{APP_NAME} v{APP_VERSION} - สรุปการซิงค์ Person → Cloud DB",
+                    f"{APP_NAME} v{APP_VERSION} - สรุป Full Sync ทุก Mapping",
                     f"ผลรวม: {'สำเร็จ' if overall_success else 'ไม่สำเร็จ'}",
                     f"ขั้นตอนที่ 1: {jhcis_result[1]}",
                     f"ขั้นตอนที่ 2: {cloud_result[1]}",
@@ -6296,7 +7265,7 @@ class JHCISPersonSyncApp:
                 try:
                     send_notification(self.config, notification, is_auto=False)
                 except Exception as error:
-                    log_error(f"[Person Sync] ส่งการแจ้งเตือนไม่สำเร็จ: {error}")
+                    log_error(f"[Full Sync] ส่งการแจ้งเตือนไม่สำเร็จ: {error}")
                     self._queue_process_monitor(
                         f"ส่งการแจ้งเตือนไม่สำเร็จ: {error}",
                         logging.ERROR,
@@ -6309,10 +7278,10 @@ class JHCISPersonSyncApp:
                 )
                 cloud_result = (
                     False,
-                    "ข้ามขั้นตอนฐานอำเภอ → Cloud DB เนื่องจากขั้นตอนแรกไม่สำเร็จ",
+                    "ข้ามขั้นตอนฐานอำเภอ → Host DB เนื่องจากขั้นตอนแรกไม่สำเร็จ",
                     [],
                 )
-                log_error(f"[Person Sync] เตรียม pipeline ไม่สำเร็จ: {error}")
+                log_error(f"[Full Sync] เตรียม pipeline ไม่สำเร็จ: {error}")
                 self._queue_data_flow_state(
                     "jhcis_to_district",
                     jhcis_result[1],
@@ -6346,8 +7315,8 @@ class JHCISPersonSyncApp:
                 "ไม่ได้เริ่ม เนื่องจากไม่สามารถเริ่มงานซิงค์ได้",
             )
             self._set_sync_action_buttons(tk.NORMAL)
-            self.status_var.set("เริ่มซิงค์ Person → Cloud DB ไม่สำเร็จ")
-            log_error(f"เริ่มเธรด Person Sync ไม่สำเร็จ: {error}")
+            self.status_var.set("เริ่ม Full Sync ไม่สำเร็จ")
+            log_error(f"เริ่มเธรด Full Sync ไม่สำเร็จ: {error}")
             messagebox.showerror(
                 "เริ่มซิงค์ไม่สำเร็จ", str(error), parent=self.root
             )
@@ -6357,7 +7326,7 @@ class JHCISPersonSyncApp:
         self._set_data_flow_status("jhcis_to_district", jhcis_result[1])
         self._set_data_flow_status("district_to_cloud", cloud_result[1])
         result_text = "สำเร็จ" if overall_success else "ไม่สำเร็จ"
-        summary = f"ซิงค์ Person → Cloud DB {result_text}"
+        summary = f"Full Sync ทุก Mapping {result_text}"
         self.status_var.set(summary)
         self._queue_process_monitor(
             f"{summary}; ขั้นตอน 1: {jhcis_result[1]}; "
@@ -6369,11 +7338,11 @@ class JHCISPersonSyncApp:
         detail_lines = [
             f"ขั้นตอนที่ 1 — JHCIS → ฐานอำเภอ: {jhcis_result[1]}",
             *jhcis_result[2],
-            f"ขั้นตอนที่ 2 — ฐานอำเภอ → Cloud DB: {cloud_result[1]}",
+            f"ขั้นตอนที่ 2 — ฐานอำเภอ → Host DB: {cloud_result[1]}",
             *cloud_result[2],
         ]
         self._show_sync_result_popup(
-            "ผลการซิงค์ Person", summary, detail_lines, overall_success
+            "ผลการ Full Sync", summary, detail_lines, overall_success
         )
 
     # =====================================================================

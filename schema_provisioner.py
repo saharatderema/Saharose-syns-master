@@ -1,8 +1,11 @@
 """Safe creation and registration of MOPH standard 43-file schemas."""
 
 import re
+from contextlib import ExitStack
 
-from f43_standard_registry import F43_FILES, F43_BY_CODE, STANDARD_VERSION
+from f43_standard_registry import (
+    F43_FILES, F43_BY_CODE, F43_ADDITIONAL_MAPPING_CODES, STANDARD_VERSION,
+)
 from sync_engine import (
     _validate_dynamic_identifier,
     get_district_connection,
@@ -13,7 +16,7 @@ from sync_engine import (
 
 
 _MYSQL_TYPE_PATTERN = re.compile(
-    r"^(?:VARCHAR\((?:100|255)\)|DATE|DATETIME|"
+    r"^(?:VARCHAR\((?:100|255|500)\)|DATE|DATETIME|"
     r"DECIMAL\((?:4,1|10,7|20,6)\))$"
 )
 
@@ -49,6 +52,16 @@ def _primary_keys(cursor, table_name):
         (table_name,),
     )
     return [str(row[0]).casefold() for row in cursor.fetchall()]
+
+
+def _procedure_exists(cursor, procedure_name):
+    cursor.execute(
+        "SELECT COUNT(*) FROM information_schema.routines "
+        "WHERE routine_schema = DATABASE() AND routine_type = 'PROCEDURE' "
+        "AND routine_name = %s",
+        (procedure_name,),
+    )
+    return bool(cursor.fetchone()[0])
 
 
 def _validate_table(cursor, table_name, definition, extra_columns=()):
@@ -197,7 +210,7 @@ def _merge_procedure_sql(definition):
     ]
     updates.append("`last_synced_at` = CURRENT_TIMESTAMP")
     return (
-        f"CREATE OR REPLACE PROCEDURE {_quote(procedure, 'procedure name')}()\n"
+        f"CREATE PROCEDURE {_quote(procedure, 'procedure name')}()\n"
         "BEGIN\n"
         f"    INSERT INTO {_quote(real_table, 'real table')} (\n"
         "        " + ",\n        ".join(insert_names) + "\n"
@@ -210,6 +223,14 @@ def _merge_procedure_sql(definition):
         f"    TRUNCATE TABLE {_quote(staging_table, 'staging table')};\n"
         "END"
     )
+
+
+def _ensure_host_procedure(cursor, definition):
+    procedure = "sp_merge_" + definition["table_suffix"]
+    if _procedure_exists(cursor, procedure):
+        return False
+    cursor.execute(_merge_procedure_sql(definition))
+    return True
 
 
 def _ensure_person_schema(district_cursor, host_cursor):
@@ -256,30 +277,27 @@ def _ensure_person_schema(district_cursor, host_cursor):
             )
 
     if host_cursor is not None:
-        host_cursor.execute(
-            "SELECT COUNT(*) FROM information_schema.routines "
-            "WHERE routine_schema = DATABASE() AND routine_type = 'PROCEDURE' "
-            "AND routine_name = %s",
-            ("sp_merge_person",),
-        )
-        if not host_cursor.fetchone()[0]:
+        if not _procedure_exists(host_cursor, "sp_merge_person"):
             raise ValueError(
                 "ไม่พบ sp_merge_person; ระบบจะไม่สร้างทับ procedure GIS เดิมอัตโนมัติ"
             )
 
 
-def _insert_mapping(cursor, definition):
+def _insert_mapping(cursor, definition, is_active=True):
     code = definition["code"]
-    query = definition.get("jhcis_default_sql")
-    active = 1
+    query = definition.get("jhcis_default_sql") or ""
     name = str(definition["thai_name"] or code)[:150]
     cursor.execute(
         """
-        INSERT IGNORE INTO sql_mapping (
+        INSERT INTO sql_mapping (
             task_code, task_name, jhcis_extract_sql, district_table,
             host_staging_table, host_procedure_name, f43_filename,
             is_active, sort_order
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+        )
+        SELECT %s, %s, %s, %s, %s, %s, %s, %s, %s
+        WHERE NOT EXISTS (
+            SELECT 1 FROM sql_mapping WHERE UPPER(TRIM(task_code)) = %s
+        )
         """,
         (
             code,
@@ -289,18 +307,56 @@ def _insert_mapping(cursor, definition):
             "store_" + definition["table_suffix"],
             "sp_merge_" + definition["table_suffix"],
             definition["filename"],
-            active,
+            int(is_active),
             definition["number"] * 10,
+            code,
         ),
     )
-    inserted = bool(cursor.rowcount)
-    cursor.execute(
-        "UPDATE sql_mapping SET f43_filename = %s "
-        "WHERE task_code = %s "
-        "AND (f43_filename IS NULL OR TRIM(f43_filename) = '')",
-        (definition["filename"], code),
-    )
-    return inserted or bool(cursor.rowcount)
+    return bool(cursor.rowcount)
+
+
+def create_default_mappings(district_db):
+    """Insert missing workbook file mappings, disabled, in one transaction."""
+    definitions = list(F43_FILES) + [
+        {
+            "number": number,
+            "code": code,
+            "thai_name": code,
+            "table_suffix": code.lower(),
+            "filename": code + ".txt",
+        }
+        for number, code in enumerate(F43_ADDITIONAL_MAPPING_CODES, start=44)
+    ]
+    with ExitStack() as stack:
+        connection = get_district_connection(district_db)
+        stack.callback(connection.close)
+        cursor = connection.cursor()
+        stack.callback(cursor.close)
+        try:
+            connection.start_transaction()
+            cursor.execute(
+                "SELECT ENGINE FROM information_schema.tables "
+                "WHERE table_schema = DATABASE() AND table_name = %s",
+                ("sql_mapping",),
+            )
+            table = cursor.fetchone()
+            if not table or str(table[0]).casefold() != "innodb":
+                raise ValueError(
+                    "ไม่พบตาราง sql_mapping แบบ InnoDB; "
+                    "ไม่สามารถรับประกันการ rollback ได้"
+                )
+            inserted = []
+            existing = []
+            for definition in definitions:
+                target = inserted if _insert_mapping(
+                    cursor, definition, is_active=False
+                ) else existing
+                target.append(definition["code"])
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+    return {"inserted": inserted, "existing": existing}
 
 
 def _configuration(config):
@@ -309,6 +365,67 @@ def _configuration(config):
         get_district_db_config(config),
         dict(config.get("hostatom_db", {})),
     )
+
+
+def inspect_mapping_columns(mapping, source_columns, config=None):
+    """Compare SQL result column names with existing district and host tables."""
+    source_names = []
+    seen = set()
+    for column in source_columns:
+        name = _validate_dynamic_identifier(column["name"], "source column")
+        if name.casefold() in seen:
+            raise ValueError(f"พบคอลัมน์ SQL ซ้ำ: {name}")
+        source_names.append(name)
+        seen.add(name.casefold())
+    if not source_names:
+        raise ValueError("ต้องดึงโครงสร้างคอลัมน์จาก SQL ก่อน")
+
+    district_table = _validate_dynamic_identifier(
+        mapping.get("district_table", mapping.get("local_source_table")),
+        "district table",
+    )
+    staging_table = _validate_dynamic_identifier(
+        mapping.get("host_staging_table"), "host staging table"
+    )
+    if not staging_table.casefold().startswith("store_") or len(staging_table) <= 6:
+        raise ValueError(
+            "ตรวจสอบ Host real table อัตโนมัติได้เฉพาะ staging ที่ขึ้นต้นด้วย store_"
+        )
+    real_table = _validate_dynamic_identifier(
+        "real_" + staging_table[6:], "host real table"
+    )
+    district_db, hostatom_db = _configuration(config)
+    with ExitStack() as stack:
+        district_connection = get_district_connection(district_db)
+        stack.callback(district_connection.close)
+        host_connection = get_hostatom_connection(hostatom_db)
+        stack.callback(host_connection.close)
+        district_cursor = district_connection.cursor()
+        stack.callback(district_cursor.close)
+        host_cursor = host_connection.cursor()
+        stack.callback(host_cursor.close)
+        results = []
+        for label, cursor, table in (
+            ("District", district_cursor, district_table),
+            ("Host staging", host_cursor, staging_table),
+            ("Host real", host_cursor, real_table),
+        ):
+            if not _table_exists(cursor, table):
+                raise ValueError(f"ไม่พบตาราง {label}: {table}")
+            rows = _describe(cursor, table)
+            actual = {str(row[0]).casefold(): str(row[0]) for row in rows}
+            reserved = {"district_synced_at", "batch_id", "uploaded_at", "last_synced_at"}
+            results.append({
+                "target": label,
+                "table": table,
+                "missing": [name for name in source_names if name.casefold() not in actual],
+                "not_in_sql": [
+                    str(row[0]) for row in rows
+                    if str(row[0]).casefold() not in seen
+                    and str(row[0]).casefold() not in reserved
+                ],
+            })
+        return results
 
 
 def inspect_43_tables(config=None):
@@ -348,6 +465,7 @@ def inspect_43_tables(config=None):
 
             district_exists = _table_exists(district_cursor, district_table)
             district_ready = False
+            district_standard_ready = False
             if district_exists:
                 if code == "PERSON":
                     rows = _describe(district_cursor, district_table)
@@ -357,6 +475,11 @@ def inspect_43_tables(config=None):
                         and _primary_keys(district_cursor, district_table)
                         == ["pcucodeperson", "pid"]
                     )
+                    try:
+                        _validate_table(district_cursor, district_table, definition)
+                        district_standard_ready = True
+                    except ValueError:
+                        pass
                 else:
                     try:
                         _validate_table(
@@ -366,13 +489,16 @@ def inspect_43_tables(config=None):
                             ("district_synced_at",),
                         )
                         district_ready = True
+                        district_standard_ready = True
                     except ValueError:
                         district_ready = False
 
             host_ready = True
+            host_standard_ready = True
             for table in host_tables:
                 if not _table_exists(host_cursor, table):
                     host_ready = False
+                    host_standard_ready = False
                     continue
                 if code == "PERSON":
                     rows = _describe(host_cursor, table)
@@ -383,6 +509,10 @@ def inspect_43_tables(config=None):
                         and host_extras[table].issubset(columns)
                         and _primary_keys(host_cursor, table) == expected_keys
                     )
+                    try:
+                        _validate_table(host_cursor, table, definition)
+                    except ValueError:
+                        host_standard_ready = False
                 else:
                     extra_columns = tuple(host_extras[table])
                     try:
@@ -394,22 +524,20 @@ def inspect_43_tables(config=None):
                         table_ready = False
                 if not table_ready:
                     host_ready = False
+                    if code != "PERSON":
+                        host_standard_ready = False
 
             procedure = "sp_merge_" + suffix
-            host_cursor.execute(
-                "SELECT COUNT(*) FROM information_schema.routines "
-                "WHERE routine_schema = DATABASE() AND routine_type = 'PROCEDURE' "
-                "AND routine_name = %s",
-                (procedure,),
-            )
-            procedure_exists = bool(host_cursor.fetchone()[0])
+            procedure_exists = _procedure_exists(host_cursor, procedure)
             statuses[code] = {
                 "district_table": district_table,
                 "district_exists": district_exists,
                 "district_ready": district_ready,
+                "district_standard_ready": district_standard_ready,
                 "host_staging_table": host_tables[0],
                 "host_real_table": host_tables[1],
                 "host_ready": host_ready and procedure_exists,
+                "host_standard_ready": host_standard_ready and procedure_exists,
                 "procedure_exists": procedure_exists,
             }
         return statuses
@@ -497,9 +625,10 @@ def provision_43_tables(
                     district_connection.commit()
                 if create_on_hostatom:
                     staging, real = _create_host_tables(host_cursor, definition)
-                    host_cursor.execute(_merge_procedure_sql(definition))
+                    procedure_created = _ensure_host_procedure(
+                        host_cursor, definition
+                    )
                     host_connection.commit()
-                    procedure_created = True
                 else:
                     staging, real = "store_" + suffix, "real_" + suffix
                     procedure_created = False

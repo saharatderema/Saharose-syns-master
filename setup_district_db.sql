@@ -76,7 +76,7 @@ PREPARE district_stmt FROM @ddl;
 EXECUTE district_stmt;
 DEALLOCATE PREPARE district_stmt;
 
-INSERT IGNORE INTO sql_mapping (
+INSERT INTO sql_mapping (
     task_code,
     task_name,
     jhcis_extract_sql,
@@ -86,7 +86,7 @@ INSERT IGNORE INTO sql_mapping (
     f43_filename,
     is_active,
     sort_order
-) VALUES (
+) SELECT
     'PERSON',
     'ข้อมูลบุคคล',
     'SELECT p.pcucodeperson, p.pid, p.hcode, p.idcard, c.titlecode, p.fname, p.lname, p.birth, p.sex, p.nation, p.religion, p.marystatus, p.occupa, p.bloodgroup, p.typelive, p.mobile, h.hno, h.villcode, h.xgis, h.ygis, p.dateupdate AS d_update FROM person p LEFT JOIN house h ON p.pcucodeperson = h.pcucode AND p.hcode = h.hcode INNER JOIN ctitle c ON p.prename = c.titlecode',
@@ -96,13 +96,6 @@ INSERT IGNORE INTO sql_mapping (
     'PERSON.txt',
     1,
     10
+WHERE NOT EXISTS (
+    SELECT 1 FROM sql_mapping WHERE task_code = 'PERSON'
 );
-
-UPDATE sql_mapping
-SET f43_filename = 'PERSON.txt',
-    jhcis_extract_sql = REPLACE(
-        jhcis_extract_sql,
-        'LEFT JOIN house h on p.hcode = h.hcode',
-        'LEFT JOIN house h ON p.pcucodeperson = h.pcucode AND p.hcode = h.hcode'
-    )
-WHERE task_code = 'PERSON';

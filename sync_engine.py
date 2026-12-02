@@ -353,6 +353,7 @@ def validate_read_only_select(query):
     line_comment = False
     block_comment = False
     statement_ended = False
+    terminator_index = None
     visible_sql = []
     index = 0
     while index < len(query):
@@ -402,6 +403,7 @@ def validate_read_only_select(query):
             if statement_ended:
                 raise ValueError("อนุญาต SQL ได้ครั้งละหนึ่งคำสั่ง")
             statement_ended = True
+            terminator_index = index
         elif statement_ended and not char.isspace():
             raise ValueError("อนุญาต SQL ได้ครั้งละหนึ่งคำสั่ง")
         else:
@@ -414,6 +416,7 @@ def validate_read_only_select(query):
         re.IGNORECASE
     ):
         raise ValueError("ไม่อนุญาต SELECT INTO OUTFILE/DUMPFILE")
+    return query[:terminator_index].rstrip() if terminator_index is not None else query.rstrip()
 
 
 def preview_person_sql(hospital, jhcis_default, query, max_rows=100):
@@ -447,16 +450,16 @@ def preview_person_sql(hospital, jhcis_default, query, max_rows=100):
 
 
 def inspect_jhcis_select_columns(hospital, jhcis_default, query):
-    validate_read_only_select(query)
+    query = validate_read_only_select(query)
     connection = get_jhcis_connection(hospital, jhcis_default)
     cursor = None
     try:
         cursor = connection.cursor()
         cursor.execute("START TRANSACTION READ ONLY")
-        cursor.execute(query)
+        cursor.execute(f"SELECT * FROM (\n{query}\n) AS _mapping_metadata LIMIT 0")
         if cursor.description is None:
             raise ValueError("SQL ต้องคืนผลลัพธ์เป็นชุดข้อมูล")
-        return [
+        columns = [
             {
                 "name": description[0],
                 "mysql_type": FieldType.get_info(description[1]),
@@ -464,6 +467,8 @@ def inspect_jhcis_select_columns(hospital, jhcis_default, query):
             }
             for description in cursor.description
         ]
+        cursor.fetchall()
+        return columns
     finally:
         try:
             if connection is not None:
@@ -477,6 +482,26 @@ def inspect_jhcis_select_columns(hospital, jhcis_default, query):
                     cursor.close()
             finally:
                 connection.close()
+
+
+def inspect_jhcis_mapping_sources(hospitals, jhcis_default, query):
+    """Inspect SQL result metadata for each hospital without fetching data rows."""
+    validate_read_only_select(query)
+    if not hospitals:
+        raise ValueError("ไม่มีสถานบริการให้ตรวจสอบ")
+
+    def inspect(hospital):
+        try:
+            columns = inspect_jhcis_select_columns(hospital, jhcis_default, query)
+            names = [str(column["name"]).casefold() for column in columns]
+            if len(names) != len(set(names)):
+                raise ValueError("SQL คืนชื่อคอลัมน์ซ้ำ")
+            return {"hospital": hospital, "columns": columns, "error": None}
+        except (Error, OSError, TypeError, ValueError) as error:
+            return {"hospital": hospital, "columns": None, "error": str(error)}
+
+    with ThreadPoolExecutor(max_workers=min(4, len(hospitals))) as executor:
+        return list(executor.map(inspect, hospitals))
 
 
 def upsert_person_to_hostatom(conn, rows, batch_size=500):
@@ -876,12 +901,15 @@ def save_sql_mapping(district_db, mapping):
         len(f43_filename) > 100 or "/" in f43_filename or "\\" in f43_filename
     ):
         raise ValueError("f43_filename ต้องเป็นชื่อแฟ้มไม่เกิน 100 ตัวอักษร")
+    query = str(
+        mapping.get("jhcis_extract_sql", mapping.get("local_extract_sql")) or ""
+    ).strip()
+    if query:
+        validate_read_only_select(query)
     values = (
         task_code,
         task_name,
-        str(
-            mapping.get("jhcis_extract_sql", mapping.get("local_extract_sql")) or ""
-        ).strip() or None,
+        query,
         local_source_table,
         host_staging_table,
         host_procedure_name,
@@ -893,17 +921,30 @@ def save_sql_mapping(district_db, mapping):
     try:
         cursor = connection.cursor()
         if mapping.get("id"):
+            f43_assignment = (
+                "f43_filename=%s," if "f43_filename" in mapping else ""
+            )
+            update_values = (
+                values if "f43_filename" in mapping
+                else values[:6] + values[7:]
+            )
             cursor.execute(
-                """
+                f"""
                 UPDATE sql_mapping
                 SET task_code=%s, task_name=%s, jhcis_extract_sql=%s,
                     district_table=%s, host_staging_table=%s,
-                    host_procedure_name=%s, f43_filename=%s,
+                    host_procedure_name=%s, {f43_assignment}
                     is_active=%s, sort_order=%s
                 WHERE id=%s
                 """,
-                values + (int(mapping["id"]),)
+                update_values + (int(mapping["id"]),)
             )
+            if cursor.rowcount == 0:
+                cursor.execute(
+                    "SELECT id FROM sql_mapping WHERE id=%s", (int(mapping["id"]),)
+                )
+                if cursor.fetchone() is None:
+                    raise ValueError(f"ไม่พบ Mapping id {mapping['id']}")
         else:
             cursor.execute(
                 """
@@ -912,15 +953,6 @@ def save_sql_mapping(district_db, mapping):
                     host_staging_table, host_procedure_name, f43_filename,
                     is_active, sort_order
                 ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                ON DUPLICATE KEY UPDATE
-                    task_name=VALUES(task_name),
-                    jhcis_extract_sql=VALUES(jhcis_extract_sql),
-                    district_table=VALUES(district_table),
-                    host_staging_table=VALUES(host_staging_table),
-                    host_procedure_name=VALUES(host_procedure_name),
-                    f43_filename=VALUES(f43_filename),
-                    is_active=VALUES(is_active),
-                    sort_order=VALUES(sort_order)
                 """,
                 values
             )
@@ -938,6 +970,8 @@ def delete_sql_mapping(district_db, mapping_id):
     try:
         cursor = connection.cursor()
         cursor.execute("DELETE FROM sql_mapping WHERE id=%s", (int(mapping_id),))
+        if cursor.rowcount == 0:
+            raise ValueError(f"ไม่พบ Mapping id {mapping_id}")
         connection.commit()
     except Exception:
         connection.rollback()
@@ -1452,6 +1486,18 @@ def run_sync_task(task_row, config=None, progress_callback=None,
         sync_options = {"sync_mode": "full"}
     sync_options = normalize_sync_options(sync_options)
 
+    valid_codes = None
+    if selected_hospcodes is not None:
+        valid_codes = [
+            str(code).strip() if code is not None else ""
+            for code in selected_hospcodes
+        ]
+        if not valid_codes or any(not code for code in valid_codes):
+            raise ValueError(
+                "ขอบเขตสถานบริการที่เลือกต้องมี hospcode ครบทุกแห่ง "
+                "จะไม่มีการส่งข้อมูล"
+            )
+
     task_code = str(task_row.get("task_code", "")).strip()
     if not task_code:
         raise ValueError("Mapping ไม่มี task_code")
@@ -1505,28 +1551,18 @@ def run_sync_task(task_row, config=None, progress_callback=None,
         scope_text = "ทั้งหมด"
 
         # ขอบเขต รพ.สต. (กรองเฉพาะ hospcode ที่เลือก)
-        if selected_hospcodes:
-            valid_codes = [
-                str(code).strip() for code in selected_hospcodes if str(code).strip()
-            ]
+        if valid_codes is not None:
             if hospcode_column is None:
-                _dynamic_report(
-                    task_code,
-                    f"ไม่พบคอลัมน์ hospcode ใน {source_table} → ข้ามการกรอง hospcode",
-                    0, 0, progress_callback
-                )
-            elif not valid_codes:
                 raise ValueError(
-                    "hospital_scope=selected_only แต่ไม่มี hospcode ที่เลือก "
-                    "จะไม่มีการส่งข้อมูล"
+                    f"ไม่พบคอลัมน์ hospcode หรือ pcucodeperson ใน {source_table}; "
+                    "ไม่สามารถกรองสถานบริการที่เลือกได้ จะไม่มีการส่งข้อมูล"
                 )
-            else:
-                placeholders = ", ".join(["%s"] * len(valid_codes))
-                where_clauses.append(
-                    f"{_quote_dynamic_identifier(hospcode_column)} IN ({placeholders})"
-                )
-                where_params.extend(valid_codes)
-                scope_text = "เฉพาะที่เลือก"
+            placeholders = ", ".join(["%s"] * len(valid_codes))
+            where_clauses.append(
+                f"{_quote_dynamic_identifier(hospcode_column)} IN ({placeholders})"
+            )
+            where_params.extend(valid_codes)
+            scope_text = "เฉพาะที่เลือก"
 
         if source_filter is not None:
             filter_columns = source_filter.get("columns") or []

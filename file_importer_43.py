@@ -314,6 +314,37 @@ def _validate_mysql_value(value, column, mysql_type, row_number):
     return None
 
 
+def _validate_person_pid_storage(mapping, headers, rows, columns):
+    if str(mapping.get("task_code") or "").strip().upper() != "PERSON":
+        return
+    pid_header = next(
+        (header for header in headers if str(header).strip().upper() == "PID"),
+        None,
+    )
+    pid_column = next(
+        (metadata for name, metadata in columns.items() if name.casefold() == "pid"),
+        None,
+    )
+    if not pid_header or not pid_column:
+        return
+    mysql_type = str(pid_column["type"]).casefold().split("(", 1)[0].split()[0]
+    if mysql_type not in {"tinyint", "smallint", "mediumint", "int", "integer", "bigint"}:
+        return
+    for index, row in enumerate(rows, start=1):
+        value = str(row.get(pid_header) or "").strip()
+        if not value:
+            continue
+        if (
+            not re.fullmatch(r"(?:0|[1-9][0-9]*)", value)
+            or _validate_mysql_value(value, "PID", pid_column["type"], index)
+        ):
+            raise ValueError(
+                f"PERSON แถวข้อมูล {index}: PID ไม่สามารถเก็บใน "
+                f"{pid_column['type']} โดยรักษาค่าเดิมได้; "
+                "ต้องตรวจและปรับชนิด PID ก่อนนำเข้า"
+            )
+
+
 def _normalize_import_rows(headers, rows, destination_columns):
     source_columns = []
     for source in headers:
@@ -482,7 +513,7 @@ def scan_import_files(file_paths, mappings):
                     members = [
                         name for name in archive.namelist()
                         if not name.endswith("/")
-                        and Path(name).suffix.casefold() == ".txt"
+                        and Path(name).suffix.casefold() in (".txt", ".csv")
                     ]
                     for member in members:
                         member_data = archive.read(member)
@@ -516,6 +547,7 @@ def scan_import_files(file_paths, mappings):
                                 (
                                     name for name in archive.namelist()
                                     if not name.endswith("/")
+                                    and Path(name).suffix.casefold() in (".txt", ".csv")
                                     and _matches_filename(name, "HOME.txt")
                                 ),
                                 None,
@@ -610,6 +642,9 @@ def validate_import_entries(district_db, entries, log_callback=None):
                         "message": "ไฟล์ไม่มีแถวข้อมูล",
                     })
                 else:
+                    _validate_person_pid_storage(
+                        mapping, entry["headers"], entry["rows"], table_columns
+                    )
                     corrections = _normalize_import_rows(
                         entry["headers"], entry["rows"], table_columns
                     )
@@ -828,6 +863,9 @@ def import_selected_files(district_db, entries, batch_size=500, log_callback=Non
             )
             table_metadata = _table_columns(connection, table)
             table_columns = {item["name"]: item for item in table_metadata}
+            _validate_person_pid_storage(
+                mapping, entry["headers"], entry["rows"], table_columns
+            )
             source_row_indexes = (
                 list(entry["valid_row_indexes"])
                 if "valid_row_indexes" in entry
