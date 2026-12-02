@@ -3,10 +3,13 @@ from unittest.mock import MagicMock, patch
 
 from main import JHCISPersonSyncApp
 from f43_standard_registry import F43_ADDITIONAL_MAPPING_CODES, F43_BY_CODE, F43_FILES
-from schema_provisioner import create_default_mappings, inspect_mapping_columns
+from schema_provisioner import (
+    create_default_mappings, inspect_mapping_columns, inspect_mapping_column_comparison,
+)
 from sync_engine import (
     delete_sql_mapping, inspect_jhcis_mapping_sources,
-    inspect_jhcis_select_columns, save_sql_mapping,
+    inspect_jhcis_select_columns, save_sql_mapping, get_mapping_primary_keys,
+    save_mapping_primary_keys, mapping_sql_fingerprint,
 )
 
 
@@ -99,6 +102,47 @@ class MappingDatabaseTests(unittest.TestCase):
                 delete_sql_mapping({}, 12)
         self.connection.commit.assert_not_called()
 
+    def test_primary_keys_are_saved_with_sql_fingerprint(self):
+        self.cursor.fetchone.return_value = ("SELECT pid, seq FROM person",)
+        with patch("sync_engine.get_district_connection", return_value=self.connection):
+            saved = save_mapping_primary_keys(
+                {}, 12, "SELECT pid, seq FROM person", ["pid", "seq"]
+            )
+        self.assertEqual(saved["columns"], ["pid", "seq"])
+        self.assertEqual(saved["sql_sha256"], mapping_sql_fingerprint("SELECT pid, seq FROM person"))
+        statement, values = self.cursor.execute.call_args.args
+        self.assertIn("sql_mapping_primary_keys", statement)
+        self.assertEqual(values[0], 12)
+        self.assertEqual(values[2], '["pid", "seq"]')
+        self.connection.commit.assert_called_once()
+
+    def test_primary_key_save_rejects_concurrently_changed_sql(self):
+        self.cursor.fetchone.return_value = ("SELECT different FROM person",)
+        with patch("sync_engine.get_district_connection", return_value=self.connection):
+            with self.assertRaisesRegex(ValueError, "SQL"):
+                save_mapping_primary_keys({}, 12, "SELECT pid FROM person", ["pid"])
+        self.connection.rollback.assert_called_once()
+        self.connection.commit.assert_not_called()
+        self.assertEqual(self.cursor.execute.call_count, 1)
+
+    def test_primary_key_load_restores_empty_selection_and_rejects_invalid_data(self):
+        fingerprint = mapping_sql_fingerprint("SELECT pid FROM person")
+        self.cursor.fetchone.return_value = (fingerprint, "[]")
+        with patch("sync_engine.get_district_connection", return_value=self.connection):
+            self.assertEqual(
+                get_mapping_primary_keys({}, 12),
+                {"sql_sha256": fingerprint, "columns": []},
+            )
+            self.cursor.fetchone.return_value = (fingerprint, '["PID", "pid"]')
+            with self.assertRaisesRegex(ValueError, "ซ้ำ"):
+                get_mapping_primary_keys({}, 12)
+
+    def test_primary_key_save_rejects_invalid_names_before_connecting(self):
+        with patch("sync_engine.get_district_connection") as connect:
+            with self.assertRaises(ValueError):
+                save_mapping_primary_keys({}, 12, "SELECT pid FROM person", ["pid", "PID"])
+        connect.assert_not_called()
+
     def test_metadata_query_does_not_fetch_source_rows(self):
         self.cursor.description = [("pid", 3, None, None)]
         with patch("sync_engine.get_jhcis_connection", return_value=self.connection):
@@ -180,6 +224,100 @@ class MappingDatabaseTests(unittest.TestCase):
                     {"district_table": "org_person", "host_staging_table": "custom"},
                     [{"name": "pid"}], config={},
                 )
+        connect.assert_not_called()
+
+    def test_comparison_includes_all_names_and_reserved_columns(self):
+        district, host = MagicMock(), MagicMock()
+        schemas = {
+            "org_person": [("pid",), ("district_synced_at",), ("district_only",)],
+            "custom_stage": [("PID",), ("batch_id",), ("host_only",)],
+        }
+        with patch("schema_provisioner.get_district_db_config", return_value={}), \
+             patch("schema_provisioner.get_district_connection", return_value=district), \
+             patch("schema_provisioner.get_hostatom_connection", return_value=host), \
+             patch("schema_provisioner._table_exists", return_value=True), \
+             patch("schema_provisioner._describe", side_effect=lambda _c, t: schemas[t]):
+            result = inspect_mapping_column_comparison(
+                {"district_table": "org_person", "host_staging_table": "custom_stage"},
+                [{"name": "Pid"}, {"name": "sql_only"}], {},
+            )
+        self.assertEqual(
+            result["rows"],
+            [
+                {"values": ["Pid", "pid", "PID"], "status": "ครบ"},
+                {"values": ["sql_only", None, None], "status": "ไม่ครบ"},
+                {"values": [None, "district_synced_at", None], "status": "ไม่ครบ"},
+                {"values": [None, "district_only", None], "status": "ไม่ครบ"},
+                {"values": [None, None, "batch_id"], "status": "ไม่ครบ"},
+                {"values": [None, None, "host_only"], "status": "ไม่ครบ"},
+            ],
+        )
+        district.close.assert_called_once()
+        host.close.assert_called_once()
+
+    def test_comparison_keeps_available_results_when_host_fails(self):
+        district = MagicMock()
+        with patch("schema_provisioner.get_district_db_config", return_value={}), \
+             patch("schema_provisioner.get_district_connection", return_value=district), \
+             patch("schema_provisioner.get_hostatom_connection", side_effect=RuntimeError("offline")), \
+             patch("schema_provisioner._table_exists", return_value=True), \
+             patch("schema_provisioner._describe", return_value=[("pid",)]):
+            result = inspect_mapping_column_comparison(
+                {"district_table": "org_person", "host_staging_table": "store_person"},
+                None, {},
+            )
+        self.assertFalse(result["source_available"])
+        self.assertEqual(result["targets"][1]["error"], "offline")
+        self.assertEqual(result["rows"], [{"values": [None, "pid", None], "status": "ตรวจไม่ครบ"}])
+
+    def test_comparison_queries_only_mapped_table_metadata(self):
+        district, host = MagicMock(), MagicMock()
+        for connection, columns in (
+            (district, [("pid",), ("district_only",)]),
+            (host, [("PID",), ("host_only",)]),
+        ):
+            cursor = connection.cursor.return_value
+            cursor.fetchone.return_value = (1,)
+            cursor.fetchall.return_value = columns
+        with patch("schema_provisioner.get_district_db_config", return_value={}), \
+             patch("schema_provisioner.get_district_connection", return_value=district), \
+             patch("schema_provisioner.get_hostatom_connection", return_value=host):
+            result = inspect_mapping_column_comparison(
+                {"district_table": "org_person", "host_staging_table": "store_person"},
+                [{"name": "pid"}], {},
+            )
+        self.assertEqual([row["status"] for row in result["rows"]], ["ครบ", "ไม่ครบ", "ไม่ครบ"])
+        for connection, table in ((district, "org_person"), (host, "store_person")):
+            cursor = connection.cursor.return_value
+            calls = cursor.execute.call_args_list
+            self.assertEqual(len(calls), 2)
+            self.assertIn("information_schema.tables", calls[0].args[0])
+            self.assertEqual(calls[0].args[1], (table,))
+            self.assertEqual(calls[1].args[0], f"DESCRIBE `{table}`")
+            cursor.close.assert_called_once()
+            connection.close.assert_called_once()
+
+    def test_comparison_reports_missing_table_without_losing_other_target(self):
+        district, host = MagicMock(), MagicMock()
+        district.cursor.return_value.fetchone.return_value = (0,)
+        host.cursor.return_value.fetchone.return_value = (1,)
+        host.cursor.return_value.fetchall.return_value = [("pid",)]
+        with patch("schema_provisioner.get_district_db_config", return_value={}), \
+             patch("schema_provisioner.get_district_connection", return_value=district), \
+             patch("schema_provisioner.get_hostatom_connection", return_value=host):
+            result = inspect_mapping_column_comparison(
+                {"district_table": "missing", "host_staging_table": "store_person"},
+                [{"name": "pid"}], {},
+            )
+        self.assertIn("ไม่พบตาราง", result["targets"][0]["error"])
+        self.assertEqual(result["rows"], [{"values": ["pid", None, "pid"], "status": "ตรวจไม่ครบ"}])
+        district.cursor.return_value.close.assert_called_once()
+        district.close.assert_called_once()
+
+    def test_comparison_rejects_duplicate_sql_aliases_without_connections(self):
+        with patch("schema_provisioner.get_district_connection") as connect:
+            with self.assertRaisesRegex(ValueError, "ซ้ำ"):
+                inspect_mapping_column_comparison({}, [{"name": "pid"}, {"name": "PID"}], {})
         connect.assert_not_called()
 
 
@@ -284,14 +422,73 @@ class DefaultMappingTests(unittest.TestCase):
 
 
 class MappingFormTests(unittest.TestCase):
+    def test_full_refresh_interrupted_by_write_is_queued(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        app.sql_mapping_loading = True
+        app.sql_mapping_full_refresh_active = True
+        app.sql_mapping_refresh_pending = False
+        app.sql_mapping_full_refresh_pending = False
+        app.sql_mapping_request_id = 1
+        app.mapping_test_request_id = 0
+        app.mapping_form_id = None
+        app.mapping_pk_loading = False
+        app.mapping_column_widgets = []
+        app.sql_mapping_entries = {}
+        for name in (
+            "sql_mapping_active_switch", "mapping_sql_text",
+            "btn_save_sql_mapping", "btn_add_sql_mapping", "btn_create_default_mappings",
+            "btn_refresh_sql_mappings", "btn_extract_mapping_columns", "btn_test_mapping_sql",
+            "btn_inspect_mapping_schema", "btn_inspect_mapping_sources",
+            "btn_generate_mapping_ddl", "btn_delete_sql_mapping",
+            "_cancel_mapping_column_load", "_refresh_mapping_pk_status", "root",
+        ):
+            setattr(app, name, MagicMock())
+
+        app._set_mapping_write_in_progress(True)
+        self.assertTrue(app.sql_mapping_full_refresh_pending)
+        app._set_mapping_write_in_progress(False)
+        app.root.after_idle.assert_called_once_with(app._refresh_sql_mappings, True)
+
+    def test_refresh_discards_results_from_old_district_config(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        app.sql_mapping_request_id = 4
+        app.sql_mapping_loading = True
+        app.sql_mapping_refresh_pending = False
+        app.config = {"district_db": {"host": "new"}}
+        app.btn_refresh_sql_mappings = MagicMock()
+        app.sql_mapping_status_var = MagicMock()
+        app._render_sql_mappings = MagicMock()
+        app._finish_sql_mapping_refresh(
+            4, [{"id": 1}], None, full_refresh=True,
+            district_config={"host": "old"},
+        )
+        app._render_sql_mappings.assert_not_called()
+        self.assertIn("เปลี่ยนระหว่างโหลด", app.sql_mapping_status_var.set.call_args.args[0])
+
     def _mapping_form_app(self):
         app = object.__new__(JHCISPersonSyncApp)
         app.mapping_column_request_id = 0
         app.mapping_column_loading = False
         app.mapping_column_worker_active = False
         app.mapping_column_pending = None
+        app.mapping_comparison_request_id = 0
+        app.mapping_comparison_tree = MagicMock()
+        app.mapping_comparison_tree.get_children.return_value = ()
+        app.mapping_comparison_status_var = MagicMock()
         app.mapping_test_request_id = 0
         app.mapping_save_in_progress = False
+        app.mapping_form_id = None
+        app.mapping_pk_request_id = 0
+        app.mapping_pk_saved = None
+        app.mapping_pk_loading = False
+        app.mapping_pk_saving = False
+        app.mapping_pk_error = None
+        app.mapping_pk_dirty = False
+        app.mapping_pk_status_var = MagicMock()
+        app.btn_save_mapping_pk = MagicMock()
+        app.btn_reload_mapping_pk = MagicMock()
+        app.mapping_column_widgets = []
+        app._load_mapping_primary_keys = MagicMock()
         values = {}
         app.sql_mapping_entries = {
             key: MagicMock() for key in (
@@ -611,6 +808,7 @@ class MappingFormTests(unittest.TestCase):
 
     def test_new_metadata_request_invalidates_previously_generated_scripts(self):
         app = object.__new__(JHCISPersonSyncApp)
+        app.mapping_pk_dirty = False
         app.mapping_sql_text = MagicMock()
         app.mapping_sql_text.get.return_value = "SELECT pid FROM person"
         app.mapping_hospital = {"code": "001"}
@@ -622,6 +820,8 @@ class MappingFormTests(unittest.TestCase):
         app.mapping_column_defs = [{"name": "old"}]
         app.mapping_column_tabs = MagicMock()
         app._render_mapping_columns = MagicMock()
+        app._refresh_mapping_pk_status = MagicMock()
+        app._clear_mapping_comparison = MagicMock()
         app._invalidate_generated_mapping_scripts = MagicMock()
         app.btn_extract_mapping_columns = MagicMock()
         app.btn_test_mapping_sql = MagicMock()

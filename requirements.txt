@@ -1,5 +1,5 @@
 mysql-connector-python
 requests
 schedule
-customtkinter
+ttkbootstrap>=2.2.7,<3
 pyinstaller

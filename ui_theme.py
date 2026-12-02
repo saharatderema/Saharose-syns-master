@@ -8,10 +8,10 @@ import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk
 from typing import Dict, Any
-import customtkinter as ctk
+import logging
+import ttkbootstrap as bootstrap
 
-ctk.set_appearance_mode("Light")
-ctk.set_default_color_theme("blue")
+_appearance_mode = "light"
 
 
 class Colors:
@@ -155,14 +155,14 @@ class Typography:
     FONT_FAMILY_THAI = FONT_FAMILY_SANS
     FONT_FAMILY_BASE = FONT_FAMILY_SANS
     FONT_FAMILY_MONO_BASE = FONT_FAMILY_MONO
-    SIZE_XS = 12
-    SIZE_SM = 12
-    SIZE_BASE = 14
-    SIZE_LG = 15
-    SIZE_XL = 16
-    SIZE_2XL = 18
-    SIZE_3XL = 24
-    SIZE_4XL = 28
+    SIZE_XS = 9
+    SIZE_SM = 10
+    SIZE_BASE = 10
+    SIZE_LG = 11
+    SIZE_XL = 12
+    SIZE_2XL = 12
+    SIZE_3XL = 16
+    SIZE_4XL = 20
     WEIGHT_NORMAL = "normal"
     WEIGHT_MEDIUM = "bold"
     WEIGHT_BOLD = "bold"
@@ -174,9 +174,9 @@ class Typography:
     @classmethod
     def get_font(
         cls, size: int, weight: str = WEIGHT_NORMAL, family: str = None
-    ) -> ctk.CTkFont:
+    ) -> tkfont.Font:
         fam = family or cls.FONT_FAMILY_BASE
-        return ctk.CTkFont(family=fam, size=size, weight=weight)
+        return tkfont.Font(family=fam, size=size, weight=weight)
 
     CAPTION = (FONT_FAMILY_BASE, SIZE_XS, WEIGHT_NORMAL)
     LABEL = (FONT_FAMILY_BASE, SIZE_SM, WEIGHT_MEDIUM)
@@ -193,14 +193,14 @@ class Typography:
 
 
 FONT_SPECS = {
-    "H1": (24, "bold"),
-    "H2": (18, "bold"),
-    "H3": (15, "bold"),
-    "BODY": (14, "normal"),
-    "CAPTION": (12, "normal"),
-    "BUTTON": (14, "bold"),
+    "H1": (16, "bold"),
+    "H2": (12, "bold"),
+    "H3": (12, "bold"),
+    "BODY": (10, "normal"),
+    "CAPTION": (9, "normal"),
+    "BUTTON": (10, "bold"),
 }
-FONTS: Dict[str, ctk.CTkFont] = {}
+FONTS: Dict[str, tkfont.Font] = {}
 
 
 class Spacing:
@@ -278,16 +278,16 @@ def setup_default_fonts(root: tk.Tk) -> str:
     )
     FONTS.clear()
     FONTS.update({
-        name: ctk.CTkFont(family=family, size=size, weight=weight)
+        name: tkfont.Font(root=root, family=family, size=size, weight=weight)
         for name, (size, weight) in FONT_SPECS.items()
     })
     FONTS.update({
-        "BODY_LG": ctk.CTkFont(family=family, size=15, weight="normal"),
-        "HERO": ctk.CTkFont(family=family, size=28, weight="bold"),
-        "MONO": ctk.CTkFont(family=mono_family, size=14, weight="normal"),
-        "MONO_CAPTION": ctk.CTkFont(family=mono_family, size=12, weight="normal"),
-        "SQL": ctk.CTkFont(
-            family=family, size=13, weight="normal"
+        "BODY_LG": tkfont.Font(root=root, family=family, size=11, weight="normal"),
+        "HERO": tkfont.Font(root=root, family=family, size=20, weight="bold"),
+        "MONO": tkfont.Font(root=root, family=mono_family, size=10, weight="normal"),
+        "MONO_CAPTION": tkfont.Font(root=root, family=mono_family, size=9, weight="normal"),
+        "SQL": tkfont.Font(
+            root=root, family=family, size=10, weight="normal"
         ),
     })
 
@@ -296,14 +296,14 @@ def setup_default_fonts(root: tk.Tk) -> str:
     Typography.FONT_FAMILY_BASE = family
     Typography.FONT_FAMILY_MONO = mono_family
     Typography.FONT_FAMILY_MONO_BASE = mono_family
-    Typography.SIZE_XS = 12
-    Typography.SIZE_SM = 12
-    Typography.SIZE_BASE = 14
-    Typography.SIZE_LG = 15
-    Typography.SIZE_XL = 16
-    Typography.SIZE_2XL = 18
-    Typography.SIZE_3XL = 24
-    Typography.SIZE_4XL = 28
+    Typography.SIZE_XS = 9
+    Typography.SIZE_SM = 10
+    Typography.SIZE_BASE = 10
+    Typography.SIZE_LG = 11
+    Typography.SIZE_XL = 12
+    Typography.SIZE_2XL = 12
+    Typography.SIZE_3XL = 16
+    Typography.SIZE_4XL = 20
     Typography.CAPTION = FONTS["CAPTION"]
     Typography.LABEL = FONTS["BUTTON"]
     Typography.BODY = FONTS["BODY"]
@@ -317,21 +317,23 @@ def setup_default_fonts(root: tk.Tk) -> str:
     Typography.MONO_BASE = FONTS["MONO"]
     Typography.MONO_LG = FONTS["MONO"]
 
-    root.option_add("*Font", FONTS["BODY"])
-    style = ttk.Style(root)
-    try:
-        style.theme_use("clam")
-    except tk.TclError:
-        pass
-    style.configure("TButton", font=FONTS["BUTTON"])
-    style.configure("TLabel", font=FONTS["BODY"])
-    style.configure("TEntry", font=FONTS["BODY"], padding=(8, 8))
-    style.configure("Treeview", font=FONTS["BODY"], rowheight=30)
-    style.configure("Treeview.Heading", font=FONTS["H3"])
+    _configure_font_styles(root)
     return family
 
 
-def get_font(role: str) -> ctk.CTkFont:
+def _configure_font_styles(root):
+    root.option_add("*Font", FONTS["BODY"])
+    style = ttk.Style(root)
+    style.configure("TButton", font=FONTS["BUTTON"])
+    style.configure("TLabel", font=FONTS["BODY"])
+    style.configure("TEntry", font=FONTS["BODY"], padding=(8, 8))
+    style.configure("TCheckbutton", font=FONTS["BODY"])
+    style.configure("TRadiobutton", font=FONTS["BODY"])
+    style.configure("Treeview", font=FONTS["BODY"], rowheight=30)
+    style.configure("Treeview.Heading", font=FONTS["H3"])
+
+
+def get_font(role: str) -> tkfont.Font:
     try:
         return FONTS[role.upper()]
     except KeyError as error:
@@ -417,25 +419,28 @@ class Icons:
 
 
 class ThemeManager:
-    def __init__(self, root: tk.Tk):
+    def __init__(self, root: tk.Tk, theme=None):
         self.root = root
-        self.style = ttk.Style(root)
-        self._current_theme = "light"
+        default_theme = "darkly" if _appearance_mode == "dark" else "flatly"
+        self.style = bootstrap.Style(theme=default_theme)
+        self._current_theme = default_theme
         self._custom_styles = {}
-        self._setup_base_theme()
+        self.error = None
+        Typography.configure(self.root)
+        try:
+            self.set_theme(theme or default_theme)
+        except (tk.TclError, ValueError) as error:
+            self.error = f"ไม่สามารถใช้ธีม {theme}: {error}"
+            logging.error(self.error)
+            self.set_theme(default_theme)
 
     def _setup_base_theme(self):
-        self.root.configure(fg_color=Colors.BG_PRIMARY)
-        try:
-            self.style.theme_use("clam")
-        except tk.TclError:
-            pass
-        Typography.configure(self.root)
-        self.root.option_add("*Font", FONTS["BODY"])
+        self.root.configure(background=Colors.BG_PRIMARY)
+        _configure_font_styles(self.root)
         self.style.configure("Treeview", font=FONTS["BODY"], rowheight=30,
                              background=Colors.WHITE, fieldbackground=Colors.WHITE,
                              foreground=Colors.TEXT_PRIMARY, borderwidth=0)
-        self.style.configure("Compact.Treeview", font=FONTS["BODY"], rowheight=29,
+        self.style.configure("Compact.Treeview", font=FONTS["BODY"], rowheight=30,
                              background=Colors.WHITE, fieldbackground=Colors.WHITE,
                              foreground=Colors.TEXT_PRIMARY, borderwidth=0)
         self.style.configure("Treeview.Heading", font=FONTS["H3"],
@@ -451,6 +456,16 @@ class ThemeManager:
                              background=Colors.GRAY_200, troughcolor=Colors.BG_PRIMARY)
         self.style.configure("TNotebook", background=Colors.BG_PRIMARY, borderwidth=0)
         self.style.configure("TNotebook.Tab", font=FONTS["BODY"], padding=(16, 5))
+        for name, (foreground, font_role) in _LABEL_STYLES.items():
+            self.style.configure(name, foreground=foreground, font=FONTS[font_role])
+        for name, (background, _radius, _border) in _FRAME_STYLES.items():
+            self.style.configure(name, background=background)
+            if name.endswith(".TLabelframe"):
+                self.style.configure(
+                    f"{name}.Label", background=background,
+                    foreground=Colors.TEXT_PRIMARY, font=FONTS["H3"],
+                )
+        self.style.configure("Section.TFrame", background=Colors.BG_PRIMARY)
 
     def get_style(self, style_name: str) -> Dict[str, Any]:
         return self._custom_styles.get(style_name, {})
@@ -463,7 +478,23 @@ class ThemeManager:
         widget.configure(style=style_name)
     
     def set_theme(self, theme: str):
+        self.style.theme_use(theme)
+        apply_appearance_mode(self.style.theme.mode)
+        self._setup_base_theme()
+        for name, options in self._custom_styles.items():
+            self.style.configure(name, **options)
         self._current_theme = theme
+        pending = [self.root]
+        while pending:
+            widget = pending.pop()
+            pending.extend(widget.winfo_children())
+            if isinstance(widget, TkListbox):
+                widget._update_theme()
+            elif isinstance(widget, ZebraTreeview):
+                widget._update_stripe_color()
+
+    def available_themes(self):
+        return sorted(set(self.style.theme_names()) | {"flatly", "darkly"})
     
     @property
     def current_theme(self) -> str:
@@ -471,31 +502,13 @@ class ThemeManager:
 
 
 def _build_style_tables():
-    global _BUTTON_STYLES, _LABEL_STYLES, _FRAME_STYLES
-    _BUTTON_STYLES = {
-        "Primary.TButton": (Colors.PRIMARY, Colors.ON_ACCENT, Colors.PRIMARY_HOVER, 0),
-        "Small.Primary.TButton": (Colors.PRIMARY, Colors.ON_ACCENT, Colors.PRIMARY_HOVER, 0),
-        "Large.Primary.TButton": (Colors.PRIMARY, Colors.ON_ACCENT, Colors.PRIMARY_HOVER, 0),
-        "Secondary.TButton": (Colors.GRAY_100, Colors.TEXT_PRIMARY, Colors.GRAY_200, 1),
-        "Small.Secondary.TButton": (Colors.GRAY_100, Colors.TEXT_PRIMARY, Colors.GRAY_200, 1),
-        "Ghost.TButton": ("transparent", Colors.PRIMARY, Colors.PRIMARY_LIGHT, 0),
-        "Small.TButton": ("transparent", Colors.TEXT_PRIMARY, Colors.GRAY_100, 0),
-        "Danger.TButton": (Colors.DANGER, Colors.ON_ACCENT, Colors.DANGER_HOVER, 0),
-        "Small.Danger.TButton": (Colors.DANGER, Colors.ON_ACCENT, Colors.DANGER_HOVER, 0),
-        "Success.TButton": (Colors.SUCCESS, Colors.ON_ACCENT, Colors.SUCCESS_STRONG, 0),
-        "Warning.TButton": (Colors.WARNING, Colors.ON_ACCENT, Colors.WARNING_STRONG, 0),
-        "Teal.TButton": (Colors.TEAL, Colors.ON_ACCENT, Colors.TEAL_HOVER, 0),
-        "Orange.TButton": (Colors.ORANGE, Colors.ON_ACCENT, Colors.ORANGE_HOVER, 0),
-        "Info.TButton": (Colors.INFO, Colors.ON_ACCENT, Colors.INFO_STRONG, 0),
-        "Sidebar.TButton": ("transparent", Colors.TEXT_SECONDARY, Colors.GRAY_100, 0),
-        "SidebarSelected.TButton": (Colors.PRIMARY_LIGHT, Colors.PRIMARY_STRONG, Colors.PRIMARY_LIGHT, 0),
-    }
-
+    global _LABEL_STYLES, _FRAME_STYLES
     _LABEL_STYLES = {
         "Heading.TLabel": (Colors.TEXT_PRIMARY, "H3"),
         "Title.TLabel": (Colors.TEXT_PRIMARY, "H1"),
         "Hero.TLabel": (Colors.TEXT_PRIMARY, "HERO"),
         "Muted.TLabel": (Colors.TEXT_MUTED, "BODY"),
+        "Secondary.TLabel": (Colors.TEXT_SECONDARY, "BODY"),
         "Caption.TLabel": (Colors.TEXT_MUTED, "CAPTION"),
         "Success.TLabel": (Colors.SUCCESS, "BODY"),
         "Warning.TLabel": (Colors.WARNING, "BODY"),
@@ -533,460 +546,209 @@ _build_style_tables()
 
 def apply_appearance_mode(mode):
     """สลับธีม Light/Dark และอัปเดตสีทั้งหมด (ควรเรียกก่อนสร้าง Widget)."""
+    global _appearance_mode
     mode = (mode or "light").lower()
-    ctk.set_appearance_mode("Dark" if mode == "dark" else "Light")
+    _appearance_mode = "dark" if mode == "dark" else "light"
     Colors.apply_mode(mode)
     _build_style_tables()
 
 
-def _frame_options(style_name=None):
-    fg_color, radius, border_width = _FRAME_STYLES.get(
-        style_name, ("transparent", 0, 0)
-    )
-    return {
-        "fg_color": fg_color,
-        "corner_radius": radius,
-        "border_width": border_width,
-        "border_color": Colors.BORDER_LIGHT,
-    }
-
-
-def _pixel_width(character_count, font):
-    if not isinstance(character_count, (int, float)):
-        return character_count
-    try:
-        return max(1, font.measure("0" * int(character_count)))
-    except (AttributeError, tk.TclError):
-        return max(1, int(character_count * 8))
-
-
-class CTkFrameCompat(ctk.CTkFrame):
+class BootstrapButton(bootstrap.Button):
     def __init__(self, master=None, **kwargs):
         style_name = kwargs.pop("style", None)
-        kwargs.pop("padding", None)
-        kwargs.pop("relief", None)
-        kwargs.pop("borderwidth", None)
-        kwargs.pop("background", None)
-        options = _frame_options(style_name)
-        options.update(kwargs)
-        super().__init__(master, **options)
-
-    def configure(self, cnf=None, **kwargs):
-        if isinstance(cnf, dict):
-            kwargs.update(cnf)
-        style_name = kwargs.pop("style", None)
-        if style_name:
-            kwargs.update(_frame_options(style_name))
-        kwargs.pop("padding", None)
-        kwargs.pop("relief", None)
-        kwargs.pop("borderwidth", None)
-        if "background" in kwargs:
-            kwargs["fg_color"] = kwargs.pop("background")
-        return super().configure(**kwargs)
-
-    config = configure
-
-
-class _CTkLabelFrameBody(ctk.CTkFrame):
-    def __init__(self, master, text, **kwargs):
-        style_name = kwargs.pop("style", "Card.TLabelframe")
-        padding = kwargs.pop("padding", 12)
-        kwargs.pop("relief", None)
-        kwargs.pop("borderwidth", None)
-        kwargs.pop("background", None)
-        outer_options = _frame_options(style_name)
-        outer_options.update(kwargs)
-        self._outer = ctk.CTkFrame(master, **outer_options)
-        super().__init__(self._outer, fg_color="transparent", corner_radius=0)
-
-        if isinstance(padding, (tuple, list)):
-            body_padx = padding[0]
-            body_pady = padding[1] if len(padding) > 1 else padding[0]
-        else:
-            body_padx = body_pady = padding
-        if isinstance(body_pady, (int, float)):
-            body_pady = int(body_pady / 2)
-
-        self._outer.grid_columnconfigure(0, weight=1)
-        self._outer.grid_rowconfigure(1, weight=1)
-        self._title_label = ctk.CTkLabel(
-            self._outer,
-            text=text,
-            font=FONTS["H3"],
-            text_color=Colors.TEXT_PRIMARY,
-            anchor="w",
-        )
-        self._title_label.grid(
-            row=0, column=0, sticky="ew", padx=12, pady=(6, 2)
-        )
-        ctk.CTkFrame.grid(
-            self, row=1, column=0, sticky="nsew",
-            padx=body_padx, pady=(0, body_pady),
-        )
-
-    def pack(self, **kwargs):
-        return self._outer.pack(**kwargs)
-
-    def grid(self, **kwargs):
-        return self._outer.grid(**kwargs)
-
-    def place(self, **kwargs):
-        return self._outer.place(**kwargs)
-
-    def pack_forget(self):
-        self._outer.pack_forget()
-
-    def grid_remove(self):
-        self._outer.grid_remove()
-
-    def configure(self, cnf=None, **kwargs):
-        if isinstance(cnf, dict):
-            kwargs.update(cnf)
-        style_name = kwargs.pop("style", None)
-        text = kwargs.pop("text", None)
-        if style_name:
-            self._outer.configure(**_frame_options(style_name))
-        if text is not None:
-            self._title_label.configure(text=text)
-        return super().configure(**kwargs)
-
-    config = configure
-
-    def cget(self, key):
-        if key == "text":
-            return self._title_label.cget("text")
-        return super().cget(key)
-
-
-class CTkLabelFrameCompat:
-    def __new__(cls, master=None, text="", **kwargs):
-        return _CTkLabelFrameBody(master, text, **kwargs)
-
-
-class CTkLabelCompat(ctk.CTkLabel):
-    def __init__(self, master=None, **kwargs):
-        style_name = kwargs.pop("style", None)
-        textvariable = kwargs.pop("textvariable", None)
-        kwargs.pop("padding", None)
-        style_color, font_role = _LABEL_STYLES.get(
-            style_name, (Colors.TEXT_PRIMARY, "BODY")
-        )
-        kwargs["text_color"] = kwargs.pop("foreground", style_color)
-        kwargs["fg_color"] = kwargs.pop("background", "transparent")
-        kwargs.setdefault("font", FONTS[font_role])
-        if "width" in kwargs:
-            kwargs["width"] = _pixel_width(kwargs["width"], kwargs["font"])
-        if textvariable is not None:
-            kwargs["text"] = textvariable.get()
-        super().__init__(master, **kwargs)
-        if textvariable is not None:
-            textvariable.trace_add(
-                "write", lambda *_: self.configure(text=textvariable.get())
-            )
-
-    def configure(self, cnf=None, **kwargs):
-        if isinstance(cnf, dict):
-            kwargs.update(cnf)
-        style_name = kwargs.pop("style", None)
-        if style_name in _LABEL_STYLES:
-            color, font_role = _LABEL_STYLES[style_name]
-            kwargs.setdefault("text_color", color)
-            kwargs.setdefault("font", FONTS[font_role])
-        if "foreground" in kwargs:
-            kwargs["text_color"] = kwargs.pop("foreground")
-        if "background" in kwargs:
-            kwargs["fg_color"] = kwargs.pop("background")
-        kwargs.pop("padding", None)
-        return super().configure(**kwargs)
-
-    config = configure
-
-
-class CTkButtonCompat(ctk.CTkButton):
-    def __init__(self, master=None, **kwargs):
-        style_name = kwargs.pop("style", None)
-        kwargs.pop("padding", None)
-        kwargs.pop("default", None)
-        kwargs.pop("takefocus", None)
-        fg_color, text_color, hover_color, border_width = _BUTTON_STYLES.get(
-            style_name,
-            (Colors.GRAY_100, Colors.TEXT_PRIMARY, Colors.GRAY_200, 1),
-        )
-        kwargs.setdefault("fg_color", fg_color)
-        kwargs.setdefault("text_color", text_color)
-        kwargs.setdefault("hover_color", hover_color)
-        kwargs.setdefault("border_color", Colors.BORDER_MEDIUM)
-        kwargs.setdefault("border_width", border_width)
-        kwargs.setdefault("font", FONTS["BUTTON"])
-        kwargs.setdefault("height", 40)
-        kwargs.setdefault("corner_radius", 9)
-        if "width" in kwargs:
-            kwargs["width"] = _pixel_width(kwargs["width"], kwargs["font"])
-        super().__init__(master, **kwargs)
-
-    def configure(self, cnf=None, **kwargs):
-        if isinstance(cnf, dict):
-            kwargs.update(cnf)
-        style_name = kwargs.pop("style", None)
-        if style_name:
-            fg_color, text_color, hover_color, border_width = _BUTTON_STYLES.get(
-                style_name,
-                (Colors.GRAY_100, Colors.TEXT_PRIMARY, Colors.GRAY_200, 1),
-            )
-            kwargs.update(
-                fg_color=fg_color,
-                text_color=text_color,
-                hover_color=hover_color,
-                border_color=Colors.BORDER_MEDIUM,
-                border_width=border_width,
-            )
-        kwargs.pop("padding", None)
-        kwargs.pop("default", None)
-        kwargs.pop("takefocus", None)
-        return super().configure(**kwargs)
-
-    config = configure
-
-
-class CTkEntryCompat(ctk.CTkEntry):
-    def __init__(self, master=None, **kwargs):
-        kwargs.pop("style", None)
-        kwargs.pop("padding", None)
-        kwargs.pop("ipady", None)
-        kwargs.setdefault("font", FONTS["BODY"])
-        kwargs.setdefault("height", 36)
-        kwargs.setdefault("corner_radius", 8)
-        kwargs.setdefault("border_color", Colors.BORDER_MEDIUM)
-        if "width" in kwargs:
-            kwargs["width"] = _pixel_width(kwargs["width"], kwargs["font"])
+        variants = {
+            "Primary.TButton": "primary",
+            "Small.Primary.TButton": "primary",
+            "Large.Primary.TButton": "primary",
+            "Secondary.TButton": "secondary-outline",
+            "Small.Secondary.TButton": "secondary-outline",
+            "Ghost.TButton": "primary-outline",
+            "Small.TButton": "secondary-outline",
+            "Danger.TButton": "danger-outline",
+            "Small.Danger.TButton": "danger-outline",
+            "Success.TButton": "success",
+            "Warning.TButton": "warning",
+            "Teal.TButton": "info",
+            "Orange.TButton": "warning",
+            "Info.TButton": "info",
+        }
+        kwargs.setdefault("bootstyle", variants.get(style_name, "secondary-outline"))
+        height = kwargs.pop("height", None)
+        if height is not None:
+            kwargs.setdefault("padding", (10, max(4, (height - 24) // 2)))
         super().__init__(master, **kwargs)
 
 
-class CTkComboBoxCompat(ctk.CTkComboBox):
+class BootstrapLabelFrame(bootstrap.LabelFrame):
     def __init__(self, master=None, **kwargs):
-        kwargs.pop("style", None)
-        kwargs.pop("padding", None)
-        kwargs.setdefault("font", FONTS["BODY"])
-        kwargs.setdefault("height", 36)
-        kwargs.setdefault("corner_radius", 8)
-        if "width" in kwargs:
-            kwargs["width"] = _pixel_width(kwargs["width"], kwargs["font"])
-        super().__init__(master, **kwargs)
-
-    def current(self, index=None):
-        values = list(self.cget("values"))
-        if index is None:
-            try:
-                return values.index(self.get())
-            except ValueError:
-                return -1
-        if values:
-            self.set(values[index])
-
-
-class CTkCheckbuttonCompat(ctk.CTkCheckBox):
-    def __init__(self, master=None, **kwargs):
-        kwargs.pop("style", None)
-        kwargs.pop("padding", None)
-        kwargs.setdefault("font", FONTS["BODY"])
-        super().__init__(master, **kwargs)
-
-    def state(self, states=None):
-        if states is None:
-            return ("disabled",) if self.cget("state") == "disabled" else ()
-        disabled = "disabled" in states
-        self.configure(state="disabled" if disabled else "normal")
-        return self.state()
-
-
-class CTkRadiobuttonCompat(ctk.CTkRadioButton):
-    def __init__(self, master=None, **kwargs):
-        kwargs.pop("style", None)
-        kwargs.pop("padding", None)
-        kwargs.setdefault("font", FONTS["BODY"])
+        padding = kwargs.get("padding", 12)
+        if isinstance(padding, (int, float)):
+            kwargs["padding"] = (padding, int(padding / 2))
+        elif isinstance(padding, (tuple, list)) and len(padding) in (1, 2):
+            vertical = padding[1] if len(padding) == 2 else padding[0]
+            kwargs["padding"] = (padding[0], int(vertical / 2))
+        kwargs.setdefault("style", "Card.TLabelframe")
         super().__init__(master, **kwargs)
 
 
-class CTkSeparatorCompat(ctk.CTkFrame):
-    def __init__(self, master=None, orient=tk.HORIZONTAL, **kwargs):
-        kwargs.pop("style", None)
-        if orient == tk.VERTICAL:
-            kwargs.setdefault("width", 2)
-            kwargs.setdefault("height", 0)
-        else:
-            kwargs.setdefault("height", 2)
-            kwargs.setdefault("width", 0)
-        kwargs.setdefault("fg_color", Colors.BORDER_LIGHT)
-        kwargs.setdefault("corner_radius", 0)
-        super().__init__(master, **kwargs)
-
-
-class CTkScrollbarCompat(ctk.CTkScrollbar):
+class BootstrapScrollbar(bootstrap.Scrollbar):
     def __init__(self, master=None, orient=tk.VERTICAL, **kwargs):
         orientation = kwargs.pop("orientation", orient)
-        super().__init__(master, orientation=orientation, **kwargs)
+        kwargs.setdefault("bootstyle", "round")
+        super().__init__(master, orient=orientation, **kwargs)
 
 
-class CTkScrollableFrameCompat(ctk.CTkScrollableFrame):
+class ScrollableFrame(bootstrap.ScrolledFrame):
+    def __init__(self, master=None, **kwargs):
+        for option in (
+            "fg_color", "corner_radius", "border_width", "border_color",
+            "scrollbar_button_color", "scrollbar_button_hover_color",
+        ):
+            kwargs.pop(option, None)
+        kwargs.setdefault("bootstyle", "round")
+        super().__init__(master, **kwargs)
+
     def yview_scroll(self, units, what):
-        self._parent_canvas.yview_scroll(units, what)
+        self._canvas.yview_scroll(units, what)
 
 
-class CTkTextboxCompat(ctk.CTkTextbox):
+class Tabview(bootstrap.Notebook):
     def __init__(self, master=None, **kwargs):
-        height = kwargs.get("height", 200)
-        if isinstance(height, (int, float)) and 0 < height < 100:
-            kwargs["height"] = int(height * 24)
-        width = kwargs.get("width")
-        if isinstance(width, (int, float)) and 0 < width < 100:
-            kwargs["width"] = _pixel_width(width, kwargs.get("font", FONTS["BODY"]))
-        kwargs.setdefault("fg_color", Colors.WHITE)
-        kwargs.setdefault("border_color", Colors.BORDER_MEDIUM)
-        kwargs.setdefault("corner_radius", 8)
+        kwargs.pop("corner_radius", None)
+        super().__init__(master, **kwargs)
+        self._tabs_by_name = {}
+
+    def add(self, name):
+        if name in self._tabs_by_name:
+            raise ValueError(f"Duplicate tab: {name}")
+        frame = bootstrap.Frame(self)
+        super().add(frame, text=name)
+        self._tabs_by_name[name] = frame
+        return frame
+
+    def set(self, name):
+        self.select(self._tabs_by_name[name])
+
+
+class ThemedToplevel(bootstrap.Toplevel):
+    def __init__(self, master=None, **kwargs):
+        super().__init__(master=master, **kwargs)
+
+
+class ScrolledText(bootstrap.ScrolledText):
+    def __init__(self, master=None, **kwargs):
+        height = kwargs.get("height")
+        if isinstance(height, (int, float)) and height >= 100:
+            kwargs["height"] = max(1, int(height / 24))
+        for option in ("fg_color", "border_color", "corner_radius", "border_width"):
+            kwargs.pop(option, None)
+        kwargs.setdefault("font", FONTS["BODY"])
+        kwargs.setdefault("bootstyle", "round")
+        kwargs.setdefault("hbar", kwargs.get("wrap") == tk.NONE)
         super().__init__(master, **kwargs)
 
-    def edit_modified(self, value=None):
-        if value is None:
-            return self._textbox.edit_modified()
-        return self._textbox.edit_modified(value)
+    def bind(self, sequence=None, func=None, add=None):
+        if sequence == "<<Modified>>" and "_text" in self.__dict__:
+            return self.text.bind(sequence, func, add)
+        return super().bind(sequence, func, add)
 
 
-class CTkListboxCompat(ctk.CTkScrollableFrame):
-    def __init__(self, master=None, height=6, width=20, font=None, **kwargs):
-        self._items = []
-        self._selected_index = None
-        self._item_font = font or FONTS["BODY"]
-        pixel_height = int(height * 32) if height < 100 else int(height)
-        pixel_width = _pixel_width(width, self._item_font) if width < 100 else int(width)
-        kwargs.setdefault("width", pixel_width)
-        kwargs.setdefault("height", pixel_height)
-        kwargs.setdefault("fg_color", Colors.WHITE)
-        kwargs.setdefault("corner_radius", 8)
-        kwargs.setdefault("border_width", 1)
-        kwargs.setdefault("border_color", Colors.BORDER_MEDIUM)
+class ZebraTreeview(ttk.Treeview):
+    _stripe_tag = "__zebra_odd"
+
+    def __init__(self, master=None, **kwargs):
         super().__init__(master, **kwargs)
+        self._stripe_job = None
+        self._update_stripe_color()
+        self.bind("<<ThemeChanged>>", self._update_stripe_color, add="+")
 
-    def insert(self, index, *elements):
-        position = len(self._items) if index in (tk.END, "end") else int(index)
-        for offset, element in enumerate(elements):
-            self._items.insert(position + offset, str(element))
-        self._render_items()
+    def _update_stripe_color(self, event=None):
+        self.tag_configure(self._stripe_tag, background=Colors.GRAY_50)
 
-    def delete(self, first, last=None):
-        start = len(self._items) - 1 if first in (tk.END, "end") else int(first)
-        end = start if last is None else (
-            len(self._items) - 1 if last in (tk.END, "end") else int(last)
+    def _schedule_stripes(self):
+        if self._stripe_job is None:
+            self._stripe_job = self.after_idle(self._update_stripes)
+
+    def _update_stripes(self):
+        self._stripe_job = None
+        parents = [""]
+        while parents:
+            for index, item in enumerate(self.get_children(parents.pop())):
+                tags = tuple(tag for tag in self.item(item, "tags") if tag != self._stripe_tag)
+                if index % 2:
+                    tags += (self._stripe_tag,)
+                if tags != tuple(self.item(item, "tags")):
+                    self.item(item, tags=tags)
+                parents.append(item)
+
+    def insert(self, parent, index, iid=None, **kwargs):
+        item = super().insert(parent, index, iid=iid, **kwargs)
+        self._schedule_stripes()
+        return item
+
+    def delete(self, *items):
+        super().delete(*items)
+        self._schedule_stripes()
+
+    def move(self, item, parent, index):
+        super().move(item, parent, index)
+        self._schedule_stripes()
+
+    def detach(self, *items):
+        super().detach(*items)
+        self._schedule_stripes()
+
+
+class TkListbox(tk.Listbox):
+    def __init__(self, master=None, **kwargs):
+        kwargs.setdefault("font", FONTS["BODY"])
+        kwargs.setdefault("background", Colors.WHITE)
+        kwargs.setdefault("foreground", Colors.TEXT_PRIMARY)
+        kwargs.setdefault("selectbackground", Colors.PRIMARY_LIGHT)
+        kwargs.setdefault("selectforeground", Colors.PRIMARY_STRONG)
+        kwargs.setdefault("exportselection", False)
+        super().__init__(master, **kwargs)
+        self.bind("<<ThemeChanged>>", self._update_theme, add="+")
+
+    def _update_theme(self, event=None):
+        self.configure(
+            background=Colors.WHITE,
+            foreground=Colors.TEXT_PRIMARY,
+            selectbackground=Colors.PRIMARY_LIGHT,
+            selectforeground=Colors.PRIMARY_STRONG,
         )
-        del self._items[start:end + 1]
-        self._selected_index = None
-        self._render_items()
-
-    def get(self, first, last=None):
-        start = len(self._items) - 1 if first in (tk.END, "end") else int(first)
-        if last is None:
-            return self._items[start]
-        end = len(self._items) if last in (tk.END, "end") else int(last) + 1
-        return tuple(self._items[start:end])
-
-    def curselection(self):
-        if self._selected_index is None:
-            return ()
-        return (self._selected_index,)
-
-    def _render_items(self):
-        for child in self.winfo_children():
-            child.destroy()
-        for index, value in enumerate(self._items):
-            selected = index == self._selected_index
-            ctk.CTkButton(
-                self,
-                text=value,
-                anchor="w",
-                font=self._item_font,
-                height=32,
-                corner_radius=6,
-                border_spacing=8,
-                fg_color=Colors.PRIMARY_LIGHT if selected else "transparent",
-                text_color=Colors.PRIMARY_STRONG if selected else Colors.TEXT_PRIMARY,
-                hover_color=Colors.GRAY_100,
-                command=lambda selected_index=index: self._select(selected_index),
-            ).pack(fill="x", padx=4, pady=1)
-
-    def _select(self, index):
-        self._selected_index = index
-        self._render_items()
 
 
-class CTkProgressBarCompat(ctk.CTkProgressBar):
-    def __init__(self, master=None, **kwargs):
-        kwargs.pop("style", None)
-        self._maximum = kwargs.pop("maximum", 1.0)
-        variable = kwargs.pop("variable", None)
-        value = kwargs.pop("value", None)
-        kwargs.setdefault("height", 8)
-        kwargs.setdefault("progress_color", Colors.PRIMARY)
-        kwargs.setdefault("fg_color", Colors.GRAY_200)
-        super().__init__(master, **kwargs)
-        self._progress_variable = variable
-        if variable is not None:
-            variable.trace_add("write", self._sync_variable)
-            self._sync_variable()
-        elif value is not None:
-            self.set(float(value) / self._maximum)
-
-    def _sync_variable(self, *_):
-        if self._progress_variable is not None:
-            self.set(float(self._progress_variable.get()) / self._maximum)
-
-    def start(self, interval=50):
-        super().start()
-
-    def configure(self, cnf=None, **kwargs):
-        if isinstance(cnf, dict):
-            kwargs.update(cnf)
-        if "maximum" in kwargs:
-            self._maximum = kwargs.pop("maximum")
-        value = kwargs.pop("value", None)
-        result = super().configure(**kwargs)
-        if value is not None:
-            self.set(float(value) / self._maximum)
-        return result
-
-    config = configure
-
-
-class _CTkWidgets:
+class _Widgets:
     def __init__(self):
-        self.Frame = CTkFrameCompat
-        self.LabelFrame = CTkLabelFrameCompat
-        self.Label = CTkLabelCompat
-        self.Button = CTkButtonCompat
-        self.Entry = CTkEntryCompat
-        self.Combobox = CTkComboBoxCompat
-        self.Checkbutton = CTkCheckbuttonCompat
-        self.Radiobutton = CTkRadiobuttonCompat
-        self.Separator = CTkSeparatorCompat
-        self.Scrollbar = CTkScrollbarCompat
-        self.ScrollableFrame = CTkScrollableFrameCompat
-        self.Listbox = CTkListboxCompat
-        self.Text = CTkTextboxCompat
-        self.Progressbar = CTkProgressBarCompat
+        self.Frame = bootstrap.Frame
+        self.LabelFrame = BootstrapLabelFrame
+        self.Label = bootstrap.Label
+        self.Button = BootstrapButton
+        self.Entry = bootstrap.Entry
+        self.Combobox = bootstrap.Combobox
+        self.Checkbutton = bootstrap.Checkbutton
+        self.Radiobutton = bootstrap.Radiobutton
+        self.Separator = bootstrap.Separator
+        self.Scrollbar = BootstrapScrollbar
+        self.ScrollableFrame = ScrollableFrame
+        self.Tabview = Tabview
+        self.Toplevel = ThemedToplevel
+        self.Listbox = TkListbox
+        self.Text = ScrolledText
+        self.Progressbar = bootstrap.Progressbar
         self.Style = ttk.Style
-        self.Treeview = ttk.Treeview
+        self.Treeview = ZebraTreeview
         self.Notebook = ttk.Notebook
 
 
-ctk_widgets = _CTkWidgets()
+widgets = _Widgets()
 
 
-class ContentStack(ctk.CTkFrame):
+class ContentStack(bootstrap.Frame):
     """Responsive single-page container with a Notebook-compatible select API."""
 
     def __init__(self, master, **kwargs):
-        kwargs.pop("style", None)
-        kwargs.pop("padding", None)
-        kwargs.setdefault("fg_color", Colors.BG_PRIMARY)
-        kwargs.setdefault("corner_radius", 0)
         super().__init__(master, **kwargs)
         self._pages = []
         self._current_page = None
@@ -1022,15 +784,13 @@ class ContentStack(ctk.CTkFrame):
         return str(self._current_page)
 
 
-class TabbedPages(ctk.CTkFrame):
+class TabbedPages(bootstrap.Frame):
     """แท็บหัวเรื่องแบบปุ่มใหญ่ + พื้นที่เนื้อหา (สลับหน้าด้วย grid_remove).
 
     แต่ละแท็บกำหนดสีเน้น (accent) ได้ เพื่อแยกโซนงานให้ผู้ใช้เห็นชัด
     """
 
     def __init__(self, master, on_change=None, **kwargs):
-        kwargs.setdefault("fg_color", "transparent")
-        kwargs.setdefault("corner_radius", 0)
         super().__init__(master, **kwargs)
         self._on_change = on_change
         self._tabs = {}
@@ -1039,36 +799,33 @@ class TabbedPages(ctk.CTkFrame):
         self.columnconfigure(0, weight=1)
         self.rowconfigure(2, weight=1)
 
-        self._header = ctk.CTkFrame(self, fg_color="transparent", corner_radius=0)
+        self._header = bootstrap.Frame(self)
         self._header.grid(row=0, column=0, sticky="ew")
-        self._rule = ctk.CTkFrame(
-            self, height=3, corner_radius=0, fg_color=Colors.PRIMARY
-        )
+        self._rule = bootstrap.Separator(self, orient=tk.HORIZONTAL, bootstyle="primary")
         self._rule.grid(row=1, column=0, sticky="ew", pady=(4, 8))
         # ขนาดพื้นที่เนื้อหาต้องไม่ขึ้นกับหน้าที่แสดงอยู่ ไม่งั้นแท็บที่สูงกว่า
         # จะดันกล่องด้านล่างให้ขยับเมื่อสลับแท็บ — ปิด propagate ให้ grid กำหนดขนาดเอง
-        self._body = ctk.CTkFrame(
-            self, fg_color="transparent", corner_radius=0, width=1, height=1
-        )
+        self._body = bootstrap.Frame(self, width=1, height=1)
         self._body.grid_propagate(False)
         self._body.grid(row=2, column=0, sticky="nsew")
         self._body.rowconfigure(0, weight=1)
         self._body.columnconfigure(0, weight=1)
 
     def add(self, key, text, accent=None):
-        page = ctk.CTkFrame(self._body, fg_color="transparent", corner_radius=0)
+        page = bootstrap.Frame(self._body)
         page.grid(row=0, column=0, sticky="nsew")
         index = len(self._order)
-        button = ctk.CTkButton(
-            self._header, text=text, font=FONTS["BUTTON"], height=46,
-            corner_radius=10, border_width=0,
+        button = bootstrap.Button(
+            self._header, text=text, padding=(10, 10),
             command=lambda selected=key: self.select(selected),
         )
         button.grid(
             row=0, column=index, sticky="ew", padx=(0 if index == 0 else 8, 0)
         )
         self._header.columnconfigure(index, weight=1, uniform="tabs")
-        self._tabs[key] = (button, page, accent or Colors.PRIMARY)
+        self._tabs[key] = (
+            button, page, "warning" if accent == Colors.ORANGE else "primary"
+        )
         self._order.append(key)
         if self._current is None:
             self._current = key
@@ -1096,66 +853,51 @@ class TabbedPages(ctk.CTkFrame):
     def _paint(self):
         for key, (button, _page, accent) in self._tabs.items():
             if key == self._current:
-                button.configure(
-                    fg_color=accent, hover_color=accent,
-                    text_color=Colors.ON_ACCENT,
-                )
-                self._rule.configure(fg_color=accent)
+                button.configure(bootstyle=accent)
+                self._rule.configure(bootstyle=accent)
             else:
-                button.configure(
-                    fg_color=Colors.GRAY_200, hover_color=Colors.GRAY_300,
-                    text_color=Colors.TEXT_SECONDARY,
-                )
+                button.configure(bootstyle="secondary-outline")
 
 
-class SidebarNavigation(ctk.CTkFrame):
+class SidebarNavigation(bootstrap.Frame):
     def __init__(self, master, content_stack: ContentStack, pages):
-        super().__init__(
-            master, fg_color=Colors.BG_SECONDARY, width=236,
-            corner_radius=0,
-        )
+        super().__init__(master, style="Sidebar.TFrame", width=236)
         self.content_stack = content_stack
         self.pages = list(pages)
         self.buttons = []
         self.grid_propagate(False)
         self.rowconfigure(2, weight=1)
 
-        ctk.CTkLabel(
+        bootstrap.Label(
             self,
             text="SAHARose",
             font=FONTS["H2"],
-            text_color=Colors.PRIMARY,
+            style="SidebarHeader.TLabel",
         ).grid(row=0, column=0, sticky=tk.W, padx=8)
-        ctk.CTkLabel(
+        bootstrap.Label(
             self,
             text="SYNC MASTER",
             font=FONTS["CAPTION"],
-            text_color=Colors.TEXT_MUTED,
+            style="SidebarCaption.TLabel",
         ).grid(row=1, column=0, sticky=tk.W, padx=8, pady=(0, 10))
 
-        menu = ctk.CTkFrame(self, fg_color="transparent", corner_radius=0)
+        menu = bootstrap.Frame(self, style="Sidebar.TFrame")
         menu.grid(row=2, column=0, sticky=tk.NSEW)
         for icon, label, page in self.pages:
-            button = ctk.CTkButton(
+            button = bootstrap.Button(
                 menu,
                 text=f"{icon}   {label}",
-                font=FONTS["BUTTON"],
-                anchor="w",
-                height=40,
-                corner_radius=8,
-                fg_color="transparent",
-                text_color=Colors.TEXT_SECONDARY,
-                hover_color=Colors.GRAY_100,
+                padding=(10, 8),
                 command=lambda selected=page: self.content_stack.select(selected),
             )
             button.pack(fill=tk.X, pady=1)
             self.buttons.append((button, page))
 
-        ctk.CTkLabel(
+        bootstrap.Label(
             self,
             text="ระบบจัดการและซิงค์ข้อมูล",
             font=FONTS["CAPTION"],
-            text_color=Colors.TEXT_MUTED,
+            style="SidebarCaption.TLabel",
             wraplength=200,
         ).grid(row=3, column=0, sticky=tk.SW, padx=8, pady=(8, 0))
         self.content_stack.bind(
@@ -1166,14 +908,11 @@ class SidebarNavigation(ctk.CTkFrame):
     def _sync_selected_state(self, event=None):
         selected = self.content_stack.select()
         for button, page in self.buttons:
-            button.configure(
-                fg_color=Colors.PRIMARY_LIGHT if str(page) == selected else "transparent",
-                text_color=Colors.PRIMARY_STRONG if str(page) == selected else Colors.TEXT_SECONDARY,
-            )
+            button.configure(bootstyle="primary" if str(page) == selected else "secondary-outline")
 
 
 class ToastManager:
-    def __init__(self, root: tk.Tk, variable: tk.StringVar, label: ctk.CTkLabel):
+    def __init__(self, root: tk.Tk, variable: tk.StringVar, label: ttk.Label):
         self.root = root
         self.variable = variable
         self.label = label
@@ -1210,98 +949,85 @@ class ToastManager:
 
 
 def create_card(parent: tk.Widget, **kwargs) -> ttk.Frame:
-    kwargs.pop("padding", None)
-    kwargs.setdefault("fg_color", Colors.BG_SECONDARY)
-    kwargs.setdefault("corner_radius", 12)
-    kwargs.setdefault("border_width", 1)
-    kwargs.setdefault("border_color", Colors.BORDER_LIGHT)
-    return ctk.CTkFrame(parent, **kwargs)
+    kwargs.setdefault("style", "Card.TFrame")
+    return bootstrap.Frame(parent, **kwargs)
 
 def create_elevated_card(parent: tk.Widget, **kwargs) -> ttk.Frame:
-    kwargs.pop("padding", None)
-    kwargs.setdefault("fg_color", Colors.BG_SECONDARY)
-    kwargs.setdefault("corner_radius", 12)
-    return ctk.CTkFrame(parent, **kwargs)
+    kwargs.setdefault("style", "Elevated.TFrame")
+    return bootstrap.Frame(parent, **kwargs)
 
 def create_section(parent: tk.Widget, title: str = None, **kwargs) -> ttk.LabelFrame:
     if title:
-        return CTkLabelFrameCompat(
+        return BootstrapLabelFrame(
             parent, text=title, style="Section.TLabelframe", **kwargs
         )
-    return CTkFrameCompat(parent, style="Section.TLabelframe", **kwargs)
+    return bootstrap.Frame(parent, style="Section.TFrame", **kwargs)
 
 def create_card_section(parent: tk.Widget, title: str = None, **kwargs) -> ttk.LabelFrame:
     if title:
-        return CTkLabelFrameCompat(
+        return BootstrapLabelFrame(
             parent, text=title, style="Card.TLabelframe", **kwargs
         )
-    return CTkFrameCompat(parent, style="Card.TFrame", **kwargs)
+    return bootstrap.Frame(parent, style="Card.TFrame", **kwargs)
 
 def create_primary_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
-    return CTkButtonCompat(parent, text=text, command=command, style="Primary.TButton", **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style="Primary.TButton", **kwargs)
 
 def create_secondary_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
-    return CTkButtonCompat(parent, text=text, command=command, style="Secondary.TButton", **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style="Secondary.TButton", **kwargs)
 
 def create_ghost_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
-    return CTkButtonCompat(parent, text=text, command=command, style="Ghost.TButton", **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style="Ghost.TButton", **kwargs)
 
 def create_danger_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
-    return CTkButtonCompat(parent, text=text, command=command, style="Danger.TButton", **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style="Danger.TButton", **kwargs)
 
 def create_success_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
-    return CTkButtonCompat(parent, text=text, command=command, style="Success.TButton", **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style="Success.TButton", **kwargs)
 
 def create_warning_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
-    return CTkButtonCompat(parent, text=text, command=command, style="Warning.TButton", **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style="Warning.TButton", **kwargs)
 
 def create_small_button(parent: tk.Widget, text: str, variant: str = "Secondary", command=None, **kwargs) -> ttk.Button:
     style_map = {"Primary": "Small.Primary.TButton", "Secondary": "Small.Secondary.TButton", "Danger": "Small.Danger.TButton", "Ghost": "Small.TButton"}
-    return CTkButtonCompat(parent, text=text, command=command, style=style_map.get(variant, "Small.Secondary.TButton"), **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style=style_map.get(variant, "Small.Secondary.TButton"), **kwargs)
 
 def create_large_button(parent: tk.Widget, text: str, variant: str = "Primary", command=None, **kwargs) -> ttk.Button:
     style_map = {"Primary": "Large.Primary.TButton"}
-    return CTkButtonCompat(parent, text=text, command=command, style=style_map.get(variant, "Large.Primary.TButton"), **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style=style_map.get(variant, "Large.Primary.TButton"), **kwargs)
 
 def create_heading_label(parent: tk.Widget, text: str, **kwargs) -> ttk.Label:
-    return CTkLabelCompat(parent, text=text, style="Heading.TLabel", **kwargs)
+    return bootstrap.Label(parent, text=text, style="Heading.TLabel", **kwargs)
 
 def create_title_label(parent: tk.Widget, text: str, **kwargs) -> ttk.Label:
-    return CTkLabelCompat(parent, text=text, style="Title.TLabel", **kwargs)
+    return bootstrap.Label(parent, text=text, style="Title.TLabel", **kwargs)
 
 def create_muted_label(parent: tk.Widget, text: str = None, textvariable=None, **kwargs) -> ttk.Label:
-    return CTkLabelCompat(parent, text=text, textvariable=textvariable, style="Muted.TLabel", **kwargs)
+    return bootstrap.Label(parent, text=text, textvariable=textvariable, style="Muted.TLabel", **kwargs)
 
 def create_caption_label(parent: tk.Widget, text: str, **kwargs) -> ttk.Label:
-    return CTkLabelCompat(parent, text=text, style="Caption.TLabel", **kwargs)
+    return bootstrap.Label(parent, text=text, style="Caption.TLabel", **kwargs)
 
 def create_status_label(parent: tk.Widget, text: str, status: str = "default", **kwargs) -> ttk.Label:
     style_map = {"success": "Success.TLabel", "warning": "Warning.TLabel", "danger": "Danger.TLabel", "error": "Danger.TLabel", "info": "Info.TLabel", "pending": "Info.TLabel", "online": "Success.TLabel", "offline": "Danger.TLabel"}
-    return CTkLabelCompat(parent, text=text, style=style_map.get(status.lower(), "Muted.TLabel"), **kwargs)
+    return bootstrap.Label(parent, text=text, style=style_map.get(status.lower(), "Muted.TLabel"), **kwargs)
 
 def create_teal_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
-    return CTkButtonCompat(parent, text=text, command=command, style="Teal.TButton", **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style="Teal.TButton", **kwargs)
 
 def create_orange_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
-    return CTkButtonCompat(parent, text=text, command=command, style="Orange.TButton", **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style="Orange.TButton", **kwargs)
 
 def create_info_button(parent: tk.Widget, text: str, command=None, **kwargs) -> ttk.Button:
-    return CTkButtonCompat(parent, text=text, command=command, style="Info.TButton", **kwargs)
+    return BootstrapButton(parent, text=text, command=command, style="Info.TButton", **kwargs)
 
 def create_treeview(parent: tk.Widget, columns: list, show: str = "headings", compact: bool = False, **kwargs) -> ttk.Treeview:
     style = "Compact.Treeview" if compact else "Treeview"
-    return ttk.Treeview(parent, columns=columns, show=show, style=style, **kwargs)
+    return ZebraTreeview(parent, columns=columns, show=show, style=style, **kwargs)
 
-def create_progressbar(parent: tk.Widget, variant: str = "default", **kwargs) -> ctk.CTkProgressBar:
-    progress_colors = {
-        "success": Colors.SUCCESS,
-        "warning": Colors.WARNING,
-        "danger": Colors.DANGER,
-        "info": Colors.INFO,
-    }
-    kwargs.setdefault("progress_color", progress_colors.get(variant, Colors.PRIMARY))
-    kwargs.setdefault("fg_color", Colors.GRAY_200)
-    return CTkProgressBarCompat(parent, **kwargs)
+def create_progressbar(parent: tk.Widget, variant: str = "default", **kwargs) -> ttk.Progressbar:
+    kwargs.setdefault("bootstyle", "primary" if variant == "default" else variant)
+    return bootstrap.Progressbar(parent, **kwargs)
 
 def add_tooltip(widget: tk.Widget, text: str):
     tooltip = None
@@ -1310,13 +1036,13 @@ def add_tooltip(widget: tk.Widget, text: str):
         if tooltip: return
         x = widget.winfo_rootx() + 20
         y = widget.winfo_rooty() + widget.winfo_height() + 5
-        tooltip = ctk.CTkToplevel(widget)
+        tooltip = tk.Toplevel(widget)
         tooltip.wm_overrideredirect(True)
         tooltip.wm_geometry(f"+{x}+{y}")
-        lbl = ctk.CTkLabel(
-            tooltip, text=text, fg_color=Colors.GRAY_900,
-            text_color=Colors.ON_ACCENT, font=FONTS["CAPTION"],
-            corner_radius=6,
+        lbl = tk.Label(
+            tooltip, text=text, background=Colors.BG_INVERSE,
+            foreground=Colors.TEXT_INVERSE, font=FONTS["CAPTION"],
+            padx=6, pady=4,
         )
         lbl.pack()
     def hide_tooltip(event):
@@ -1337,18 +1063,12 @@ def center_window(window: tk.Tk, width: int = None, height: int = None):
     y = max(0, (screen_height - height) // 2)
     window.geometry(f"{width}x{height}+{x}+{y}")
 
-def init_theme(root: tk.Tk) -> ThemeManager:
-    return ThemeManager(root)
-
-
-def enable_windows_high_dpi_awareness() -> bool:
-    """Compatibility shim; CustomTkinter applies DPI scaling automatically."""
-    return True
+def init_theme(root: tk.Tk, theme=None) -> ThemeManager:
+    return ThemeManager(root, theme)
 
 
 if __name__ == "__main__":
-    root = ctk.CTk()
-    widgets = ctk_widgets
+    root = tk.Tk()
     setup_default_fonts(root)
     root.title("SAHARose UI Theme Demo")
     root.geometry("900x700")

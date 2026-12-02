@@ -2,8 +2,224 @@ import unittest
 import threading
 from unittest.mock import MagicMock, patch
 
+import main
 from main import JHCISPersonSyncApp
 from sync_engine import run_sync_task
+
+
+class ProjectVenvLauncherTests(unittest.TestCase):
+    def test_external_python_forwards_arguments_and_exit_code(self):
+        with patch("main.os.path.isfile", return_value=True), \
+             patch("main.os.path.samefile", return_value=False), \
+             patch("main.sys.argv", ["main.py", "--example"]), \
+             patch("main.subprocess.call", return_value=7) as run:
+            self.assertEqual(main._run_with_project_venv(), 7)
+        command = run.call_args.args[0]
+        self.assertTrue(command[0].endswith("python.exe") if main.os.name == "nt"
+                        else command[0].endswith("python"))
+        self.assertEqual(command[1], main.os.path.abspath(main.__file__))
+        self.assertEqual(command[2:], ["--example"])
+
+    def test_active_project_venv_does_not_restart(self):
+        with patch("main.os.path.isfile", return_value=True), \
+             patch("main.os.path.samefile", return_value=True), \
+             patch("main.subprocess.call") as run:
+            self.assertIsNone(main._run_with_project_venv())
+        run.assert_not_called()
+
+    @unittest.skipUnless(main.os.name == "nt", "Windows pythonw launcher")
+    def test_pythonw_handoff_preserves_windowed_interpreter(self):
+        with patch("main.os.path.isfile", return_value=True), \
+             patch("main.os.path.samefile", return_value=False), \
+             patch("main.sys.executable", r"C:\Python\pythonw.exe"), \
+             patch("main.subprocess.call", return_value=0) as run:
+            self.assertEqual(main._run_with_project_venv(), 0)
+        self.assertTrue(run.call_args.args[0][0].endswith(r"Scripts\pythonw.exe"))
+
+    def test_missing_venv_keeps_current_interpreter(self):
+        with patch("main.os.path.isfile", return_value=False), \
+             patch("main.subprocess.call") as run:
+            self.assertIsNone(main._run_with_project_venv())
+        run.assert_not_called()
+
+    def test_failure_to_start_venv_returns_error(self):
+        with patch("main.os.path.isfile", return_value=True), \
+             patch("main.os.path.samefile", return_value=False), \
+             patch("main.subprocess.call", side_effect=OSError("cannot start")), \
+             patch("main.sys.stderr") as stderr:
+            self.assertEqual(main._run_with_project_venv(), 1)
+        self.assertIn("cannot start", "".join(call.args[0] for call in stderr.write.call_args_list))
+
+    def test_windowed_handoff_failure_is_visible(self):
+        with patch("main.os.path.isfile", return_value=True), \
+             patch("main.os.path.samefile", return_value=False), \
+             patch("main.subprocess.call", side_effect=OSError("cannot start")), \
+             patch("main.sys.stderr", None), \
+             patch("tkinter.messagebox.showerror") as error:
+            self.assertEqual(main._run_with_project_venv(), 1)
+        error.assert_called_once()
+        self.assertIn("cannot start", error.call_args.args[1])
+
+
+class NotificationUiTests(unittest.TestCase):
+    def test_notification_network_call_runs_off_ui_thread(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        window, button = MagicMock(), MagicMock()
+        release = threading.Event()
+        worker_threads = []
+        real_thread = threading.Thread
+        ui_thread = threading.get_ident()
+        call_threads = []
+
+        def thread_factory(*, target, daemon):
+            thread = real_thread(target=target, daemon=daemon)
+            worker_threads.append(thread)
+            return thread
+
+        def send(*_args):
+            call_threads.append(threading.get_ident())
+            if not release.wait(5):
+                raise TimeoutError("test worker was not released")
+            return True, "ok"
+
+        with patch("main.threading.Thread", side_effect=thread_factory), \
+             patch("notifier.send_telegram_message", side_effect=send), \
+             patch("main.messagebox.showinfo") as show:
+            try:
+                app._test_notification_async(window, button, ("token", "chat"), None)
+            finally:
+                release.set()
+            worker_threads[0].join(timeout=5)
+            self.assertFalse(worker_threads[0].is_alive())
+            self.assertEqual(len(call_threads), 1)
+            self.assertNotEqual(call_threads[0], ui_thread)
+            show.assert_not_called()
+            window.after.call_args.args[1]()
+            show.assert_called_once()
+
+    def test_notification_result_is_applied_by_ui_callback(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        window = MagicMock()
+        button = MagicMock()
+
+        def thread_factory(*, target, daemon):
+            thread = MagicMock()
+            thread.start.side_effect = target
+            return thread
+
+        with patch("main.threading.Thread", side_effect=thread_factory), \
+             patch("notifier.send_telegram_message", return_value=(True, "ok")) as send, \
+             patch("main.messagebox.showinfo") as show:
+            app._test_notification_async(window, button, ("token", "chat"), None)
+            send.assert_called_once()
+            show.assert_not_called()
+            self.assertEqual(button.configure.call_args.kwargs["state"], "disabled")
+            window.after.call_args.args[1]()
+            show.assert_called_once()
+            self.assertEqual(button.configure.call_args.kwargs["state"], "normal")
+
+    def test_notification_without_channel_does_not_start_worker(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        with patch("main.threading.Thread") as thread, \
+             patch("main.messagebox.showwarning") as warn:
+            app._test_notification_async(MagicMock(), MagicMock(), None, None)
+        thread.assert_not_called()
+        warn.assert_called_once()
+
+    def test_notification_worker_failure_is_reported_without_credentials(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        window, button = MagicMock(), MagicMock()
+
+        def thread_factory(*, target, daemon):
+            thread = MagicMock()
+            thread.start.side_effect = target
+            return thread
+
+        with patch("main.threading.Thread", side_effect=thread_factory), \
+             patch("notifier.send_telegram_message", side_effect=ValueError("token")), \
+             patch("main.log_error"), patch("main.messagebox.showerror") as error:
+            app._test_notification_async(window, button, ("token", "chat"), None)
+            window.after.call_args.args[1]()
+        self.assertEqual(button.configure.call_args.kwargs["state"], "normal")
+        error.assert_called_once()
+        self.assertNotIn("token", error.call_args.args[1])
+
+
+class ThemePreferenceTests(unittest.TestCase):
+    def test_save_failure_does_not_claim_success_or_offer_restart(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        app.config = {"appearance_mode": "light"}
+        app.root = MagicMock()
+        app.toast_manager = MagicMock()
+        app.theme = MagicMock()
+        app.theme.current_theme = "flatly"
+        app.theme.style.theme.mode = "light"
+        app.theme_var = MagicMock()
+        app._apply_ui_theme = MagicMock()
+        with patch("main.save_config", return_value=False), \
+             patch("main.messagebox.showerror") as error, \
+             patch("main.messagebox.askyesno") as restart:
+            app._toggle_appearance()
+        self.assertEqual(app.config["appearance_mode"], "light")
+        error.assert_called_once()
+        restart.assert_not_called()
+        app.toast_manager.show.assert_not_called()
+        self.assertEqual(
+            [call.args[0] for call in app._apply_ui_theme.call_args_list],
+            ["darkly", "flatly"],
+        )
+
+    def test_theme_change_persists_without_restart(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        app.config = {"appearance_mode": "light", "other": 1}
+        app.theme = MagicMock()
+        app.theme.current_theme = "flatly"
+        app.theme.style.theme.mode = "dark"
+        app.theme_var = MagicMock()
+        app.toast_manager = MagicMock()
+        app._apply_ui_theme = MagicMock()
+        with patch("main.save_config", return_value=True) as save:
+            app._change_theme("darkly")
+        save.assert_called_once_with(
+            {"appearance_mode": "dark", "other": 1, "ui_theme": "darkly"}
+        )
+        self.assertEqual(app.config["ui_theme"], "darkly")
+        app._apply_ui_theme.assert_called_once_with("darkly")
+
+
+class SchedulerUiTests(unittest.TestCase):
+    def setUp(self):
+        self.app = object.__new__(JHCISPersonSyncApp)
+        self.app.root = MagicMock()
+        self.app.config = {"schedule": {"sync_times": ["12:00"]}}
+        self.app.schedule_running = False
+        self.app.schedule_stop = threading.Event()
+        self.app._auto_sync_job = MagicMock()
+
+    def test_restart_stops_old_jobs_without_waiting_on_ui_thread(self):
+        with patch("main.threading.Thread") as thread, \
+             patch("main.time.sleep") as sleep, patch("main.log_info"):
+            self.app._start_scheduler()
+            old_scheduler, old_stop = thread.call_args.kwargs["args"]
+            self.app._restart_scheduler()
+            new_scheduler, new_stop = thread.call_args.kwargs["args"]
+            old_scheduler.jobs[0].job_func()
+            self.app._auto_sync_job.assert_not_called()
+            new_scheduler.jobs[0].job_func()
+            self.app._auto_sync_job.assert_called_once()
+            self.assertTrue(old_stop.is_set())
+            self.assertFalse(new_stop.is_set())
+            self.assertIsNot(old_scheduler, new_scheduler)
+            sleep.assert_not_called()
+
+    def test_invalid_schedule_is_reported_without_starting_worker(self):
+        self.app.config["schedule"]["sync_times"] = ["invalid"]
+        with patch("main.threading.Thread") as thread, \
+             patch("main.log_error"), patch("main.messagebox.showerror") as error:
+            self.app._start_scheduler()
+        thread.assert_not_called()
+        error.assert_called_once()
+        self.assertFalse(self.app.schedule_running)
 
 
 class FullSyncFlowTests(unittest.TestCase):

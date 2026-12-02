@@ -428,6 +428,51 @@ def inspect_mapping_columns(mapping, source_columns, config=None):
         return results
 
 
+def inspect_mapping_column_comparison(mapping, source_columns, config):
+    """Read both mapped tables independently and compare every column by name."""
+    names = None if source_columns is None else [column["name"] for column in source_columns]
+    if names is not None and len({name.casefold() for name in names}) != len(names):
+        raise ValueError("พบชื่อคอลัมน์ SQL ซ้ำ กรุณาแก้ alias ก่อนเปรียบเทียบ")
+
+    targets = []
+    for label, key in (("District", "district_table"), ("Host staging", "host_staging_table")):
+        table = mapping.get(key, "")
+        try:
+            table = _validate_dynamic_identifier(table, label + " table")
+            with ExitStack() as stack:
+                if key == "district_table":
+                    connection = get_district_connection(get_district_db_config(config))
+                else:
+                    connection = get_hostatom_connection(dict(config.get("hostatom_db", {})))
+                stack.callback(connection.close)
+                cursor = connection.cursor()
+                stack.callback(cursor.close)
+                if not _table_exists(cursor, table):
+                    raise ValueError(f"ไม่พบตาราง {table}")
+                columns = [str(row[0]) for row in _describe(cursor, table)]
+            targets.append({"label": label, "table": table, "columns": columns, "error": None})
+        except Exception as error:
+            targets.append({"label": label, "table": table, "columns": None, "error": str(error)})
+
+    sources = [names, targets[0]["columns"], targets[1]["columns"]]
+    indexed = [
+        None if columns is None else {name.casefold(): name for name in columns}
+        for columns in sources
+    ]
+    ordered = {}
+    for columns in sources:
+        for name in columns or []:
+            ordered.setdefault(name.casefold(), name)
+    rows = []
+    for key in ordered:
+        values = [None if index is None else index.get(key) for index in indexed]
+        status = "ตรวจไม่ครบ" if any(index is None for index in indexed) else (
+            "ครบ" if all(value is not None for value in values) else "ไม่ครบ"
+        )
+        rows.append({"values": values, "status": status})
+    return {"rows": rows, "targets": targets, "source_available": names is not None}
+
+
 def inspect_43_tables(config=None):
     """Return read-only readiness status for the district and Host DB schemas."""
     district_db, hostatom_db = _configuration(config)

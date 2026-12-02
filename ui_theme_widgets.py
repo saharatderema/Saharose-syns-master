@@ -1,4 +1,4 @@
-"""Compatibility exports for the shared CustomTkinter design system."""
+"""Compatibility exports for the shared ttkbootstrap design system."""
 
 from ui_theme import (
     Colors,

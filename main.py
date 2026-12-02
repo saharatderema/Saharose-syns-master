@@ -5,17 +5,57 @@ main.py - หน้าต่างหลักของโปรแกรม SAH
 รองรับการซิงค์แบบ Manual, Auto-Schedule และการแจ้งเตือนทาง Telegram / LINE
 """
 
-import tkinter as tk
-from tkinter import filedialog, messagebox, simpledialog
-import customtkinter as ctk
-import copy
-import json
 import logging
 import os
+import subprocess
+import sys
+
+
+def _run_with_project_venv():
+    venv_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".venv")
+    windows_executable = (
+        "pythonw.exe" if os.path.basename(sys.executable).lower() == "pythonw.exe"
+        else "python.exe"
+    )
+    executable = (
+        os.path.join(venv_dir, "Scripts", windows_executable)
+        if os.name == "nt" else os.path.join(venv_dir, "bin", "python")
+    )
+    if not os.path.isfile(executable) or os.path.samefile(sys.prefix, venv_dir):
+        return None
+    try:
+        return subprocess.call([executable, os.path.abspath(__file__), *sys.argv[1:]])
+    except OSError as error:
+        message = f"Cannot start project virtual environment: {error}"
+        if sys.stderr is None:
+            from tkinter import messagebox as startup_messagebox
+            startup_messagebox.showerror("Application startup failed", message)
+        else:
+            print(message, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__" and not getattr(sys, "frozen", False):
+    exit_code = _run_with_project_venv()
+    if exit_code is not None:
+        sys.exit(exit_code)
+
+if sys.platform == "win32":
+    import ctypes
+
+    try:
+        _dpi_result = ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        if _dpi_result and (_dpi_result & 0xFFFFFFFF) != 0x80070005:
+            logging.warning("SetProcessDpiAwareness failed: 0x%08X", _dpi_result & 0xFFFFFFFF)
+    except (AttributeError, OSError) as error:
+        logging.warning("Windows DPI awareness unavailable: %s", error)
+
+import tkinter as tk
+from tkinter import filedialog, messagebox, simpledialog
+import copy
+import json
 import queue
 import re
-import sys
-import subprocess
 import threading
 import time
 from datetime import datetime
@@ -45,6 +85,7 @@ from sync_engine import (
     get_hospital_port, get_district_db_config,
     test_district_connection, test_district_sync_hostatom_connection,
     get_sql_mappings, save_sql_mapping, delete_sql_mapping,
+    get_mapping_primary_keys, save_mapping_primary_keys, mapping_sql_fingerprint,
     inspect_jhcis_select_columns, inspect_jhcis_mapping_sources, execute_generated_ddl,
     run_sync_task, sync_jhcis_to_district, count_jhcis_incremental,
     normalize_sync_options, log_info, log_error, setup_logging
@@ -57,7 +98,7 @@ from f43_standard_registry import (
 )
 from schema_provisioner import (
     create_default_mappings, inspect_43_tables, inspect_mapping_columns,
-    provision_43_tables,
+    inspect_mapping_column_comparison, provision_43_tables,
 )
 from ddl_generator import (
     SUPPORTED_COLUMN_TYPES, generate_mapping_scripts, suggested_column_type
@@ -68,7 +109,7 @@ from incremental_window import IncrementalSyncPanel
 
 # Import UI Theme System
 from ui_theme import (
-    init_theme, setup_default_fonts, ctk_widgets as ttk,
+    init_theme, setup_default_fonts, widgets as ttk,
     ContentStack, FONTS,
     SidebarNavigation, TabbedPages, ToastManager, Colors, Spacing, VSpacing, Icons,
     create_card, create_section, create_card_section,
@@ -184,11 +225,10 @@ class JHCISPersonSyncApp:
         self.root.minsize(minimum_width, minimum_height)
         center_window(self.root, 1280, 820)
 
-        # Initialize UI Theme System
-        self.theme = init_theme(root)
-
         self.config_path = os.path.join(get_app_dir(), CONFIG_FILE)
         self.config = self._load_config_safe()
+        apply_appearance_mode(self.config.get("appearance_mode", "light"))
+        self.theme = init_theme(root, self.config.get("ui_theme"))
         self.config.setdefault("district_sync_schedule", {
             "enabled": False, "sync_times": ["12:00", "17:00"], "notify_on_auto": True
         })
@@ -208,6 +248,7 @@ class JHCISPersonSyncApp:
         self._first_run_win = None
         self.schedule_thread = None
         self.schedule_running = False
+        self.schedule_stop = threading.Event()
         self.sync_lock = threading.Lock()
         self.auto_sync_job_id = None
         self.vpn_indicator_states = {}
@@ -261,6 +302,10 @@ class JHCISPersonSyncApp:
             self.root.after_idle(lambda error=self.startup_error: messagebox.showerror(
                 "ตั้งค่าเริ่มพร้อม Windows ไม่สำเร็จ", error
             ))
+        if self.theme.error:
+            self.root.after_idle(lambda error=self.theme.error: messagebox.showwarning(
+                "ไม่สามารถใช้ธีมที่บันทึกไว้", error, parent=self.root
+            ))
 
     def _load_config_safe(self):
         cfg = load_config()
@@ -295,7 +340,7 @@ class JHCISPersonSyncApp:
         """App-specific custom styles - base styles are handled by ui_theme"""
         style = ttk.Style()
         # App-specific treeview style for hospital list
-        style.configure("Hospital.Treeview", rowheight=27, font=FONTS["BODY"])
+        style.configure("Hospital.Treeview", rowheight=30, font=FONTS["BODY"])
         style.configure("Hospital.Treeview.Heading", font=FONTS["H3"])
         
         # Custom status indicator styles for VPN status
@@ -303,6 +348,19 @@ class JHCISPersonSyncApp:
         style.configure("VPN.Offline.TLabel", foreground=Colors.STATUS_OFFLINE, font=FONTS["BODY"])
         style.configure("VPN.Warning.TLabel", foreground=Colors.STATUS_WARNING, font=FONTS["BODY"])
         style.configure("VPN.Syncing.TLabel", foreground=Colors.STATUS_SYNCING, font=FONTS["BODY"])
+        style.configure(
+            "Mapping.Treeview", font=FONTS["BODY"], rowheight=30,
+            background=Colors.WHITE, fieldbackground=Colors.WHITE,
+            foreground=Colors.TEXT_PRIMARY, borderwidth=0,
+        )
+        style.configure(
+            "Mapping.Treeview.Heading", font=FONTS["BUTTON"], padding=(6, 4),
+            relief="flat", background=Colors.GRAY_50, foreground=Colors.TEXT_PRIMARY,
+        )
+        style.map(
+            "Mapping.Treeview", background=[("selected", Colors.PRIMARY_LIGHT)],
+            foreground=[("selected", Colors.PRIMARY_STRONG)],
+        )
 
     def _setup_ui(self):
         app_shell = ttk.Frame(self.root, style="App.TFrame")
@@ -355,8 +413,6 @@ class JHCISPersonSyncApp:
             scrollbar_button_hover_color=Colors.GRAY_400,
         )
         settings_content.pack(fill=tk.BOTH, expand=True)
-        settings_view = settings_content
-        self.settings_canvas = settings_content
 
         # === แถบด้านบน: การตั้งค่าและเครื่องมือ ===
         top_frame = ttk.LabelFrame(
@@ -371,21 +427,34 @@ class JHCISPersonSyncApp:
                    command=self._open_hospital_manager).pack(side=tk.LEFT, padx=5)
         ttk.Button(btn_row1, text="🔔 ตั้งค่าแจ้งเตือน",
                    command=self._open_notification_settings).pack(side=tk.LEFT, padx=5)
+
+        btn_row2 = ttk.Frame(top_frame)
+        btn_row2.pack(fill=tk.X, pady=1)
         ttk.Button(
-            btn_row1,
+            btn_row2,
             text="🏢 District Dynamic Sync",
             command=self._open_district_sync
         ).pack(side=tk.LEFT, padx=5)
         ttk.Button(
-            btn_row1,
+            btn_row2,
             text="🔍 ตรวจสอบการเชื่อมต่อ",
             command=self._open_first_run_setup
         ).pack(side=tk.LEFT, padx=5)
+
+        theme_row = ttk.Frame(top_frame)
+        theme_row.pack(fill=tk.X, pady=1)
         ttk.Button(
-            btn_row1,
+            theme_row,
             text="🌓 สลับธีม Light/Dark",
             command=self._toggle_appearance
         ).pack(side=tk.LEFT, padx=5)
+        self.theme_var = tk.StringVar(value=self.theme.current_theme)
+        self.theme_selector = ttk.Combobox(
+            theme_row, textvariable=self.theme_var, state="readonly",
+            values=self.theme.available_themes(), width=18,
+        )
+        self.theme_selector.pack(side=tk.LEFT, padx=5)
+        self.theme_selector.bind("<<ComboboxSelected>>", self._on_theme_selected)
 
         district_frame = ttk.LabelFrame(
             top_frame, text="1️⃣ ตั้งค่าฐานข้อมูลอำเภอ (MySQL) — ขั้นแรก", padding=5
@@ -511,7 +580,7 @@ class JHCISPersonSyncApp:
         update_page = self.control_tabs.add(
             "update", "⚡  ส่งเฉพาะที่อัปเดต", accent=Colors.ORANGE
         )
-        full_scroll = ctk.CTkScrollableFrame(
+        full_scroll = ttk.ScrollableFrame(
             full_page, fg_color="transparent", corner_radius=0
         )
         full_scroll.pack(fill=tk.BOTH, expand=True)
@@ -531,10 +600,9 @@ class JHCISPersonSyncApp:
         monitor_toolbar = ttk.Frame(monitor_frame)
         monitor_toolbar.grid(row=0, column=0, sticky=tk.EW, pady=(0, VSpacing.XS))
         self.process_monitor_state_var = tk.StringVar(value="พร้อมทำงาน")
-        self.process_state_badge = ctk.CTkLabel(
+        self.process_state_badge = ttk.Label(
             monitor_toolbar, textvariable=self.process_monitor_state_var,
-            font=FONTS["BUTTON"], corner_radius=8, height=28, padx=12,
-            fg_color=Colors.SUCCESS_LIGHT, text_color=Colors.SUCCESS_STRONG,
+            font=FONTS["BUTTON"], padding=(12, 4), bootstyle="success-inverse",
         )
         self.process_state_badge.pack(side=tk.LEFT)
         create_small_button(
@@ -635,7 +703,6 @@ class JHCISPersonSyncApp:
         )
         toast_label.pack(side=tk.RIGHT, padx=Spacing.XS)
         self.toast_manager = ToastManager(self.root, self.toast_var, toast_label)
-        self._bind_settings_scroll(settings_view)
 
     def _resize_sync_layout(self, control_root, full_scroll):
         if self.control_tabs.current() != "full":
@@ -643,9 +710,9 @@ class JHCISPersonSyncApp:
             weight, minsize = 5, 380
             monitor_weight, spare_weight = 1, 0
         else:
-            if not self.full_sync_auto_frame.master.winfo_manager():
+            if not self.full_sync_auto_frame.winfo_manager():
                 self.full_sync_auto_frame.grid()
-            auto_height = self.full_sync_auto_frame.master.winfo_reqheight()
+            auto_height = self.full_sync_auto_frame.winfo_reqheight()
             content_height = full_scroll.winfo_reqheight()
             if control_root.winfo_height() <= 1 or auto_height <= 1 or content_height <= 1:
                 return
@@ -759,8 +826,8 @@ class JHCISPersonSyncApp:
         create_caption_label(
             scope, text="รายชื่อสถานบริการในขอบเขต (เลื่อนดูได้)"
         ).pack(anchor=tk.W, pady=(VSpacing.XS, 0))
-        self.sync_scope_hospital_list = ctk.CTkTextbox(
-            scope, height=76, wrap=tk.WORD, font=FONTS["BODY"],
+        self.sync_scope_hospital_list = ttk.Text(
+            scope, height=3, wrap=tk.WORD, font=FONTS["BODY"],
             fg_color=Colors.WHITE, state=tk.DISABLED,
         )
         self.sync_scope_hospital_list.pack(fill=tk.X)
@@ -816,8 +883,7 @@ class JHCISPersonSyncApp:
             self.process_monitor_state_var.set(state)
             try:
                 self.process_state_badge.configure(
-                    fg_color=Colors.WARNING_LIGHT if busy else Colors.SUCCESS_LIGHT,
-                    text_color=Colors.WARNING_STRONG if busy else Colors.SUCCESS_STRONG,
+                    bootstyle="warning-inverse" if busy else "success-inverse",
                 )
             except (tk.TclError, AttributeError):
                 pass
@@ -860,20 +926,6 @@ class JHCISPersonSyncApp:
         self.process_monitor_text.configure(state=tk.NORMAL)
         self.process_monitor_text.delete("1.0", tk.END)
         self.process_monitor_text.configure(state=tk.DISABLED)
-
-    def _bind_settings_scroll(self, widget):
-        widget.bind("<MouseWheel>", self._on_settings_mousewheel, add="+")
-        for child in widget.winfo_children():
-            self._bind_settings_scroll(child)
-
-    def _on_settings_mousewheel(self, event):
-        if self.content_notebook.select() != str(self.settings_tab):
-            return
-        units = int(-event.delta / 120)
-        if units == 0:
-            units = -1 if event.delta > 0 else 1
-        self.settings_canvas.yview_scroll(units, "units")
-        return "break"
 
     def _setup_developer_tab(self, tab):
         frame = create_card_section(tab, title=f"{Icons.INFO} ข้อมูลผู้พัฒนา", padding=Spacing.XXL)
@@ -925,6 +977,8 @@ class JHCISPersonSyncApp:
         self.sql_mapping_loaded = False
         self.sql_mapping_loading = False
         self.sql_mapping_refresh_pending = False
+        self.sql_mapping_full_refresh_pending = False
+        self.sql_mapping_full_refresh_active = False
         self.sql_mapping_request_id = 0
         self.mapping_column_request_id = 0
         self.mapping_column_loading = False
@@ -933,6 +987,15 @@ class JHCISPersonSyncApp:
         self.mapping_test_request_id = 0
         self.mapping_column_defs = []
         self.mapping_column_widgets = []
+        self.mapping_comparison_request_id = 0
+        self.mapping_comparison_busy = False
+        self.mapping_full_refresh = None
+        self.mapping_pk_request_id = 0
+        self.mapping_pk_saved = None
+        self.mapping_pk_loading = False
+        self.mapping_pk_saving = False
+        self.mapping_pk_error = None
+        self.mapping_pk_dirty = False
         self.generated_mapping_scripts = None
         self.mapping_form_id = None
         self.mapping_form_dirty = False
@@ -970,7 +1033,7 @@ class JHCISPersonSyncApp:
         )
         self.btn_refresh_sql_mappings = create_small_button(
             toolbar, text=f"{Icons.REFRESH} รีเฟรช", variant="Primary",
-            command=self._refresh_sql_mappings
+            command=lambda: self._refresh_sql_mappings(full_refresh=True)
         )
         self.btn_refresh_sql_mappings.pack(side=tk.RIGHT, padx=Spacing.SM)
 
@@ -1051,34 +1114,11 @@ class JHCISPersonSyncApp:
         )
         self.sql_mapping_tree.bind("<Double-1>", self._on_sql_mapping_double_click)
 
-        self.mapping_work_area = ctk.CTkScrollableFrame(
+        self.mapping_work_area = ttk.ScrollableFrame(
             workspace,
             corner_radius=12,
             fg_color=Colors.BG_PRIMARY,
             scrollbar_button_color=Colors.GRAY_300,
-        )
-        mapping_tree_style = ttk.Style(self.root)
-        mapping_tree_style.configure(
-            "Mapping.Treeview",
-            font=FONTS["BODY"],
-            rowheight=26,
-            background=Colors.WHITE,
-            fieldbackground=Colors.WHITE,
-            foreground=Colors.TEXT_PRIMARY,
-            borderwidth=0,
-        )
-        mapping_tree_style.configure(
-            "Mapping.Treeview.Heading",
-            font=FONTS["BUTTON"],
-            padding=(6, 4),
-            relief="flat",
-            background=Colors.GRAY_50,
-            foreground=Colors.TEXT_PRIMARY,
-        )
-        mapping_tree_style.map(
-            "Mapping.Treeview",
-            background=[("selected", Colors.PRIMARY_LIGHT)],
-            foreground=[("selected", Colors.PRIMARY_STRONG)],
         )
         self.mapping_work_area.grid(row=0, column=1, sticky=tk.NSEW)
         self.mapping_work_area.grid_columnconfigure(0, weight=1)
@@ -1365,18 +1405,15 @@ class JHCISPersonSyncApp:
         self.sql_mapping_entries = {}
         self.sql_mapping_entry_vars = {}
         for key, label, row, column in field_defs:
-            ctk.CTkLabel(
+            ttk.Label(
                 form_card, text=label, font=FONTS["CAPTION"],
-                text_color=Colors.TEXT_SECONDARY, anchor="w",
+                style="Secondary.TLabel", anchor="w",
             ).grid(
                 row=row * 2, column=column, sticky=tk.W,
                 padx=Spacing.XS, pady=(Spacing.XS, 0)
             )
             variable = tk.StringVar()
-            entry = ctk.CTkEntry(
-                form_card, height=36, corner_radius=8, font=FONTS["BODY"],
-                textvariable=variable,
-            )
+            entry = ttk.Entry(form_card, font=FONTS["BODY"], textvariable=variable)
             entry.grid(
                 row=row * 2 + 1, column=column, columnspan=2, sticky=tk.EW,
                 padx=Spacing.XS, pady=(Spacing.XXS // 2, Spacing.XXS // 2)
@@ -1394,11 +1431,11 @@ class JHCISPersonSyncApp:
                 )
 
         self.sql_mapping_active_var = tk.BooleanVar(value=True)
-        self.sql_mapping_active_switch = ctk.CTkSwitch(
+        self.sql_mapping_active_switch = ttk.Checkbutton(
             form_card,
             text="เปิดใช้งาน Mapping",
             variable=self.sql_mapping_active_var,
-            font=FONTS["BODY"],
+            bootstyle="round-toggle",
             command=self._on_mapping_form_changed,
         )
         self.sql_mapping_active_switch.grid(
@@ -1406,18 +1443,18 @@ class JHCISPersonSyncApp:
             padx=Spacing.XS, pady=Spacing.XS
         )
         self.mapping_form_status_var = tk.StringVar(value="เลือกรายการหรือเพิ่ม Mapping ใหม่")
-        ctk.CTkLabel(
+        ttk.Label(
             form_card,
             textvariable=self.mapping_form_status_var,
             font=FONTS["CAPTION"],
-            text_color=Colors.TEXT_SECONDARY,
+            style="Secondary.TLabel",
             anchor="w",
         ).grid(
             row=8, column=2, columnspan=2, sticky=tk.EW,
             padx=Spacing.XS, pady=Spacing.XS
         )
 
-        form_buttons = ctk.CTkFrame(form_card, fg_color="transparent")
+        form_buttons = ttk.Frame(form_card)
         form_buttons.grid(
             row=9, column=0, columnspan=4, sticky=tk.EW,
             padx=Spacing.XS, pady=(0, Spacing.XS)
@@ -1440,20 +1477,20 @@ class JHCISPersonSyncApp:
         )
         sql_card.pack(fill=tk.X, padx=Spacing.XS, pady=(0, Spacing.XS))
         sql_card.grid_columnconfigure(0, weight=1)
-        ctk.CTkLabel(
+        ttk.Label(
             sql_card,
             text=(
                 "SQL ของแฟ้มที่เลือกบันทึกใน sql_mapping.jhcis_extract_sql เมื่อกดบันทึก Mapping "
                 "ต้องเป็น SELECT แบบอ่านอย่างเดียวและชื่อคอลัมน์ตรงกับ District Table"
             ),
             font=FONTS["CAPTION"],
-            text_color=Colors.TEXT_SECONDARY,
+            style="Secondary.TLabel",
             anchor="w", justify=tk.LEFT, wraplength=800,
         ).grid(row=0, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(Spacing.XXS // 2, 0))
         self.mapping_sql_context_var = tk.StringVar(value="เลือก Mapping เพื่อแสดง SQL")
-        ctk.CTkLabel(
+        ttk.Label(
             sql_card, textvariable=self.mapping_sql_context_var,
-            font=FONTS["CAPTION"], text_color=Colors.PRIMARY, anchor="w",
+            font=FONTS["CAPTION"], style="SidebarHeader.TLabel", anchor="w",
             wraplength=800, justify=tk.LEFT,
         ).grid(row=1, column=0, sticky=tk.EW, padx=Spacing.XS)
         self.mapping_sql_text = ttk.Text(
@@ -1468,7 +1505,7 @@ class JHCISPersonSyncApp:
             row=2, column=0, sticky=tk.EW, padx=Spacing.XS, pady=Spacing.XS
         )
         self.mapping_sql_text.bind("<<Modified>>", self._on_mapping_sql_changed)
-        sql_toolbar = ctk.CTkFrame(sql_card, fg_color="transparent")
+        sql_toolbar = ttk.Frame(sql_card)
         sql_toolbar.grid(
             row=3, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XXS // 2)
         )
@@ -1500,8 +1537,8 @@ class JHCISPersonSyncApp:
             command=self._copy_sql_mapping_query,
         ).grid(row=1, column=1, sticky=tk.EW, padx=(Spacing.XS, 0), pady=Spacing.XXS)
 
-        self.mapping_column_tabs = ctk.CTkTabview(
-            sql_card, height=260, corner_radius=8,
+        self.mapping_column_tabs = ttk.Tabview(
+            sql_card, height=340, corner_radius=8,
         )
         self.mapping_column_tabs.grid(
             row=4, column=0, sticky=tk.EW, padx=Spacing.XS, pady=Spacing.XS
@@ -1509,8 +1546,9 @@ class JHCISPersonSyncApp:
         actual_tab = self.mapping_column_tabs.add("ผล SQL จาก JHCIS")
         standard_tab = self.mapping_column_tabs.add("อ้างอิงมาตรฐาน v2.4")
         actual_tab.grid_columnconfigure(0, weight=1)
+        actual_tab.grid_rowconfigure(0, weight=1)
         standard_tab.grid_columnconfigure(0, weight=1)
-        self.mapping_column_frame = ctk.CTkScrollableFrame(
+        self.mapping_column_frame = ttk.ScrollableFrame(
             actual_tab,
             height=190,
             corner_radius=8,
@@ -1519,19 +1557,36 @@ class JHCISPersonSyncApp:
             border_color=Colors.BORDER_LIGHT,
         )
         self.mapping_column_frame.grid(
-            row=0, column=0, sticky=tk.EW, padx=Spacing.XS, pady=Spacing.XS
+            row=0, column=0, sticky=tk.NSEW, padx=Spacing.XS, pady=Spacing.XS
         )
-        self.mapping_column_rows_container = ctk.CTkFrame(
-            self.mapping_column_frame, fg_color="transparent"
-        )
+        self.mapping_column_rows_container = ttk.Frame(self.mapping_column_frame)
         self.mapping_column_rows_container.pack(fill=tk.BOTH, expand=True)
         self._render_mapping_columns([])
+        self.mapping_pk_status_var = tk.StringVar(value="เลือก Mapping เพื่อดู PK ล่าสุด")
+        ttk.Label(
+            actual_tab, textvariable=self.mapping_pk_status_var,
+            font=FONTS["CAPTION"], style="Secondary.TLabel",
+            anchor=tk.W, justify=tk.LEFT, wraplength=800,
+        ).grid(row=1, column=0, sticky=tk.EW, padx=Spacing.XS)
+        pk_actions = ttk.Frame(actual_tab)
+        pk_actions.grid(row=2, column=0, sticky=tk.EW, padx=Spacing.XS, pady=Spacing.XS)
+        self.btn_save_mapping_pk = create_primary_button(
+            pk_actions, text=f"{Icons.SAVE} บันทึก PK", command=self._save_mapping_primary_keys
+        )
+        self.btn_save_mapping_pk.pack(side=tk.LEFT, padx=(0, Spacing.SM))
+        self.btn_save_mapping_pk.configure(state=tk.DISABLED)
+        self.btn_reload_mapping_pk = create_secondary_button(
+            pk_actions, text=f"{Icons.REFRESH} โหลด PK ล่าสุด",
+            command=self._reload_mapping_primary_keys,
+        )
+        self.btn_reload_mapping_pk.pack(side=tk.LEFT)
+        self.btn_reload_mapping_pk.configure(state=tk.DISABLED)
         self.mapping_standard_status_var = tk.StringVar(
             value="เลือก Mapping เพื่อดูคอลัมน์อ้างอิง"
         )
-        ctk.CTkLabel(
+        ttk.Label(
             standard_tab, textvariable=self.mapping_standard_status_var,
-            font=FONTS["CAPTION"], text_color=Colors.TEXT_SECONDARY,
+            font=FONTS["CAPTION"], style="Secondary.TLabel",
             anchor="w", justify=tk.LEFT, wraplength=800,
         ).grid(row=0, column=0, columnspan=2, sticky=tk.EW, padx=Spacing.XS)
         self.mapping_standard_tree = create_treeview(
@@ -1559,11 +1614,11 @@ class JHCISPersonSyncApp:
         self.mapping_column_status_var = tk.StringVar(
             value="ยังไม่ได้ดึงโครงสร้างคอลัมน์"
         )
-        ctk.CTkLabel(
+        ttk.Label(
             sql_card,
             textvariable=self.mapping_column_status_var,
             font=FONTS["CAPTION"],
-            text_color=Colors.TEXT_SECONDARY,
+            style="Secondary.TLabel",
             anchor="w",
         ).grid(row=5, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XXS // 2))
         self.btn_generate_mapping_ddl = create_primary_button(
@@ -1590,7 +1645,7 @@ class JHCISPersonSyncApp:
         )
         output_card.pack(fill=tk.BOTH, expand=True, padx=Spacing.XS, pady=(0, Spacing.XXS // 2))
         output_card.grid_columnconfigure(0, weight=1)
-        self.mapping_output_tabs = ctk.CTkTabview(
+        self.mapping_output_tabs = ttk.Tabview(
             output_card, corner_radius=12, height=390
         )
         self.mapping_output_tabs.grid(
@@ -1608,7 +1663,7 @@ class JHCISPersonSyncApp:
             output_tab = self.mapping_output_tabs.add(tab_name)
             output_tab.grid_columnconfigure(0, weight=1)
             output_tab.grid_rowconfigure(1, weight=1)
-            output_toolbar = ctk.CTkFrame(output_tab, fg_color="transparent")
+            output_toolbar = ttk.Frame(output_tab)
             output_toolbar.grid(
                 row=0, column=0, sticky=tk.EW, padx=Spacing.XXS // 2, pady=Spacing.XXS // 2
             )
@@ -1627,7 +1682,7 @@ class JHCISPersonSyncApp:
             )
             execute_button.pack(side=tk.RIGHT, padx=(Spacing.XS, 0))
             self.mapping_execute_buttons[key] = execute_button
-            output_text = ctk.CTkTextbox(
+            output_text = ttk.Text(
                 output_tab,
                 wrap="none",
                 font=FONTS["SQL"],
@@ -1641,13 +1696,60 @@ class JHCISPersonSyncApp:
             )
             self.mapping_output_texts[key] = output_text
         self.mapping_ddl_status_var = tk.StringVar(value="สร้างสคริปต์เพื่อเริ่มใช้งาน")
-        ctk.CTkLabel(
+        ttk.Label(
             output_card,
             textvariable=self.mapping_ddl_status_var,
             font=FONTS["CAPTION"],
-            text_color=Colors.TEXT_SECONDARY,
+            style="Secondary.TLabel",
             anchor="w",
         ).grid(row=1, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(0, Spacing.XS))
+
+        comparison_card = create_card_section(
+            parent, title="4. เปรียบเทียบคอลัมน์ Mapping / District / Host",
+            padding=(Spacing.XS, Spacing.SM),
+        )
+        comparison_card.pack(fill=tk.BOTH, expand=True, padx=Spacing.XS, pady=(0, Spacing.XS))
+        comparison_card.grid_columnconfigure(0, weight=1)
+        comparison_card.grid_rowconfigure(2, weight=1)
+        self.btn_compare_mapping_columns = ttk.Button(
+            comparison_card, text="โหลดและเปรียบเทียบคอลัมน์",
+            command=self._compare_mapping_columns, bootstyle="danger",
+        )
+        self.btn_compare_mapping_columns.grid(
+            row=0, column=0, sticky=tk.W, padx=Spacing.XS, pady=Spacing.XS
+        )
+        self.mapping_comparison_status_var = tk.StringVar(
+            value="เลือก Mapping แล้วกดโหลดและเปรียบเทียบคอลัมน์"
+        )
+        ttk.Label(
+            comparison_card, textvariable=self.mapping_comparison_status_var,
+            font=FONTS["CAPTION"], style="Secondary.TLabel",
+            anchor=tk.W, justify=tk.LEFT, wraplength=800,
+        ).grid(row=1, column=0, columnspan=2, sticky=tk.EW, padx=Spacing.XS)
+        self.mapping_comparison_tree = create_treeview(
+            comparison_card, columns=("mapping", "district", "host", "status"),
+            show="headings", selectmode="browse", height=8,
+        )
+        for column, title, width in (
+            ("mapping", "Mapping (ผล SQL)", 180),
+            ("district", "ตารางฐานอำเภอ", 180),
+            ("host", "Host Staging Table", 180),
+            ("status", "ผลเปรียบเทียบ", 110),
+        ):
+            self.mapping_comparison_tree.heading(column, text=title)
+            self.mapping_comparison_tree.column(column, width=width, minwidth=80, anchor=tk.W)
+        comparison_y = ttk.Scrollbar(
+            comparison_card, orient=tk.VERTICAL, command=self.mapping_comparison_tree.yview
+        )
+        comparison_x = ttk.Scrollbar(
+            comparison_card, orient=tk.HORIZONTAL, command=self.mapping_comparison_tree.xview
+        )
+        self.mapping_comparison_tree.configure(
+            yscrollcommand=comparison_y.set, xscrollcommand=comparison_x.set
+        )
+        self.mapping_comparison_tree.grid(row=2, column=0, sticky=tk.NSEW, padx=(Spacing.XS, 0))
+        comparison_y.grid(row=2, column=1, sticky=tk.NS)
+        comparison_x.grid(row=3, column=0, sticky=tk.EW, padx=(Spacing.XS, 0))
 
     def _setup_43_import_tab(self, tab):
         root = ttk.Frame(tab)
@@ -2044,7 +2146,7 @@ class JHCISPersonSyncApp:
         else:
             title = "ปรับแต่งอัตโนมัติสำเร็จ"
 
-        window = ctk.CTkToplevel(self.root)
+        window = ttk.Toplevel(self.root)
         window.title(title)
         window.geometry("860x560")
         window.minsize(680, 380)
@@ -2061,7 +2163,7 @@ class JHCISPersonSyncApp:
         )
 
         text = ttk.Text(
-            container, wrap=tk.WORD, font=FONTS["BODY"], state=tk.NORMAL
+            container, wrap=tk.WORD, font=FONTS["BODY"], state=tk.NORMAL, vbar=False
         )
         scrollbar = ttk.Scrollbar(
             container, orient=tk.VERTICAL, command=text.yview
@@ -2108,7 +2210,7 @@ class JHCISPersonSyncApp:
             )
             return
 
-        window = ctk.CTkToplevel(self.root)
+        window = ttk.Toplevel(self.root)
         window.title("ปรับแต่งข้อมูลก่อนนำเข้า")
         window.geometry("940x500")
         window.minsize(720, 360)
@@ -2754,6 +2856,13 @@ class JHCISPersonSyncApp:
             self._import_event_after_id = None
 
     def _reset_sql_mapping_form(self):
+        self.mapping_full_refresh = None
+        self._clear_mapping_comparison()
+        self.mapping_pk_request_id += 1
+        self.mapping_pk_saved = None
+        self.mapping_pk_loading = False
+        self.mapping_pk_error = None
+        self.mapping_pk_dirty = False
         self._cancel_mapping_column_load()
         self.mapping_test_request_id += 1
         self.mapping_form_loading = True
@@ -2780,6 +2889,7 @@ class JHCISPersonSyncApp:
         self.btn_delete_sql_mapping.configure(state=tk.DISABLED)
         self.btn_test_mapping_sql.configure(state=tk.NORMAL)
         self.mapping_form_loading = False
+        self._refresh_mapping_pk_status()
 
     def _set_mapping_entry(self, key, value):
         entry = self.sql_mapping_entries[key]
@@ -2803,7 +2913,14 @@ class JHCISPersonSyncApp:
         }
 
     def _load_sql_mapping_form(self, mapping):
+        self.mapping_full_refresh = None
+        self._clear_mapping_comparison()
         mapping = dict(mapping)
+        self.mapping_pk_request_id += 1
+        self.mapping_pk_saved = None
+        self.mapping_pk_error = None
+        self.mapping_pk_dirty = False
+        self.mapping_pk_loading = True
         self._cancel_mapping_column_load()
         self.mapping_test_request_id += 1
         self.mapping_form_loading = True
@@ -2850,6 +2967,8 @@ class JHCISPersonSyncApp:
         self.mapping_ddl_status_var.set("สคริปต์ยังไม่ถูกสร้าง")
         self.btn_delete_sql_mapping.configure(state=tk.NORMAL)
         self.mapping_form_loading = False
+        self._refresh_mapping_pk_status()
+        self._load_mapping_primary_keys(self.mapping_form_id, self.mapping_pk_request_id)
         if query:
             self.root.after(
                 250, self._start_automatic_mapping_columns,
@@ -2887,6 +3006,8 @@ class JHCISPersonSyncApp:
     def _on_mapping_form_changed(self, event=None):
         if self.mapping_form_loading:
             return
+        self.mapping_full_refresh = None
+        self._clear_mapping_comparison()
         self.mapping_form_dirty = True
         self.mapping_form_status_var.set("มีการแก้ไขที่ยังไม่ได้บันทึก")
         self._invalidate_generated_mapping_scripts(
@@ -2899,6 +3020,16 @@ class JHCISPersonSyncApp:
         self.mapping_sql_text.edit_modified(False)
         if self.mapping_form_loading:
             return
+        self.mapping_full_refresh = None
+        self._clear_mapping_comparison()
+        if self.mapping_pk_dirty:
+            messagebox.showwarning(
+                "PK ยังไม่ได้บันทึก",
+                "SQL เปลี่ยนแล้ว จึงยกเลิกการเลือก PK ที่ยังไม่ได้บันทึก "
+                "กรุณาดึงคอลัมน์และกำหนด PK อีกครั้ง",
+                parent=self.root,
+            )
+            self.mapping_pk_dirty = False
         self._cancel_mapping_column_load()
         self.mapping_test_request_id += 1
         self.btn_test_mapping_sql.configure(state=tk.NORMAL)
@@ -2913,6 +3044,7 @@ class JHCISPersonSyncApp:
         self._invalidate_generated_mapping_scripts(
             "SQL เปลี่ยน กรุณาสร้างสคริปต์ใหม่"
         )
+        self._refresh_mapping_pk_status()
 
     def _invalidate_generated_mapping_scripts(self, status):
         if self.generated_mapping_scripts is None:
@@ -2958,11 +3090,11 @@ class JHCISPersonSyncApp:
         self.mapping_column_widgets = []
 
         for column, title in enumerate(("ชื่อคอลัมน์จาก SQL", "Data Type (แนะนำ)", "PK (ตรวจเอง)")):
-            ctk.CTkLabel(
+            ttk.Label(
                 container,
                 text=title,
                 font=FONTS["BUTTON"],
-                text_color=Colors.TEXT_SECONDARY,
+                style="Secondary.TLabel",
                 anchor="w",
             ).grid(
                 row=0, column=column, sticky=tk.EW,
@@ -2970,35 +3102,35 @@ class JHCISPersonSyncApp:
             )
 
         if not columns:
-            ctk.CTkLabel(
+            ttk.Label(
                 container,
                 text="ยังไม่มีผล SQL — ตรวจ SQL และกดรีเฟรชคอลัมน์",
                 font=FONTS["CAPTION"],
-                text_color=Colors.TEXT_MUTED,
+                style="Caption.TLabel",
             ).grid(row=1, column=0, columnspan=3, sticky=tk.W, padx=Spacing.XS)
             return
 
         task_code = self.sql_mapping_entries["task_code"].get().strip().upper()
         for index, column in enumerate(columns, start=1):
             name = str(column.get("name", "")).strip()
-            ctk.CTkLabel(
+            ttk.Label(
                 container,
                 text=name,
                 font=FONTS["BODY"],
-                text_color=Colors.TEXT_PRIMARY,
                 anchor="w",
             ).grid(
                 row=index, column=0, sticky=tk.EW,
                 padx=Spacing.XS, pady=Spacing.XXS
             )
-            data_type = ctk.CTkComboBox(
+            data_type = ttk.Combobox(
                 container,
                 values=list(SUPPORTED_COLUMN_TYPES),
                 state="readonly",
-                height=34,
-                corner_radius=8,
                 font=FONTS["BODY"],
-                command=self._on_mapping_column_changed,
+            )
+            data_type.bind(
+                "<<ComboboxSelected>>",
+                lambda event: self._on_mapping_column_changed(event.widget.get()),
             )
             data_type.set(
                 column.get("type")
@@ -3015,14 +3147,17 @@ class JHCISPersonSyncApp:
                 if task_code == "PERSON"
                 else name.casefold() == "id"
             )
-            primary_key = ctk.CTkCheckBox(
+            primary_key_var = tk.BooleanVar(
+                value=bool(column.get("primary_key", default_pk))
+            )
+            primary_key = ttk.Checkbutton(
                 container,
                 text="PK",
-                font=FONTS["CAPTION"],
-                command=self._on_mapping_column_changed,
+                variable=primary_key_var,
+                command=self._on_mapping_pk_changed,
             )
-            if column.get("primary_key", default_pk):
-                primary_key.select()
+            if self.mapping_pk_loading:
+                primary_key.configure(state=tk.DISABLED)
             primary_key.grid(
                 row=index, column=2, sticky=tk.W,
                 padx=Spacing.SM, pady=Spacing.XXS
@@ -3031,6 +3166,7 @@ class JHCISPersonSyncApp:
                 "name": name,
                 "type": data_type,
                 "primary_key": primary_key,
+                "primary_key_var": primary_key_var,
             })
 
     def _collect_mapping_columns(self):
@@ -3038,7 +3174,7 @@ class JHCISPersonSyncApp:
             {
                 "name": column["name"],
                 "type": column["type"].get(),
-                "primary_key": bool(column["primary_key"].get()),
+                "primary_key": bool(column["primary_key_var"].get()),
             }
             for column in self.mapping_column_widgets
         ]
@@ -3046,9 +3182,205 @@ class JHCISPersonSyncApp:
     def _on_mapping_column_changed(self, value=None):
         if value is not None and value not in SUPPORTED_COLUMN_TYPES:
             return
+        self.mapping_full_refresh = None
         self._invalidate_generated_mapping_scripts(
             "โครงสร้างคอลัมน์เปลี่ยน กรุณาสร้างสคริปต์ใหม่"
         )
+
+    def _on_mapping_pk_changed(self):
+        query = self.mapping_sql_text.get("1.0", "end-1c").strip()
+        saved = self.mapping_pk_saved
+        selected = [
+            column["name"].casefold()
+            for column in self.mapping_column_widgets
+            if column["primary_key_var"].get()
+        ]
+        self.mapping_pk_dirty = (
+            saved is None or saved["sql_sha256"] != mapping_sql_fingerprint(query)
+            or selected != [name.casefold() for name in saved["columns"]]
+        )
+        self._on_mapping_column_changed()
+        self._refresh_mapping_pk_status()
+
+    def _refresh_mapping_pk_status(self):
+        if self.mapping_form_id is None:
+            text = "บันทึก Mapping ก่อนกำหนด PK"
+        elif self.mapping_pk_loading:
+            text = "กำลังโหลด PK ล่าสุดจากฐานอำเภอ..."
+        elif self.mapping_pk_error:
+            text = f"โหลด PK ไม่สำเร็จ: {self.mapping_pk_error}"
+        elif self.mapping_pk_saved is None:
+            text = "ยังไม่มี PK ที่บันทึกไว้ในฐานอำเภอ"
+            if self.mapping_pk_dirty:
+                text += " — มีการเปลี่ยนแปลงที่ยังไม่บันทึก"
+        else:
+            saved = self.mapping_pk_saved["columns"]
+            text = "PK ล่าสุดที่บันทึก: " + (", ".join(saved) if saved else "(ไม่มี)")
+            query = self.mapping_sql_text.get("1.0", "end-1c").strip()
+            if self.mapping_pk_saved["sql_sha256"] != mapping_sql_fingerprint(query):
+                text += " — SQL เปลี่ยนแล้ว จึงยังไม่ใช้ PK ชุดนี้"
+            elif self.mapping_column_widgets:
+                available = {column["name"].casefold() for column in self.mapping_column_widgets}
+                missing = [name for name in saved if name.casefold() not in available]
+                if missing:
+                    text += " — ไม่พบคอลัมน์: " + ", ".join(missing)
+                selected = {
+                    column["name"].casefold()
+                    for column in self.mapping_column_widgets
+                    if column["primary_key_var"].get()
+                }
+                if selected != {name.casefold() for name in saved}:
+                    text += " — มีการเปลี่ยนแปลงที่ยังไม่บันทึก"
+            if self.mapping_pk_dirty and "ยังไม่บันทึก" not in text:
+                text += " — มีการเปลี่ยนแปลงที่ยังไม่บันทึก"
+        self.mapping_pk_status_var.set(text)
+        busy = self.mapping_pk_loading or self.mapping_pk_saving or self.mapping_save_in_progress
+        self.btn_save_mapping_pk.configure(
+            state=tk.NORMAL
+            if self.mapping_form_id is not None and self.mapping_column_widgets
+            and not busy and not self.mapping_pk_error else tk.DISABLED
+        )
+        self.btn_reload_mapping_pk.configure(
+            state=tk.NORMAL if self.mapping_form_id is not None and not busy else tk.DISABLED
+        )
+
+    def _apply_saved_mapping_primary_keys(self):
+        saved = self.mapping_pk_saved
+        query = self.mapping_sql_text.get("1.0", "end-1c").strip()
+        if saved is not None and saved["sql_sha256"] == mapping_sql_fingerprint(query):
+            names = {name.casefold() for name in saved["columns"]}
+            for column in self.mapping_column_widgets:
+                column["primary_key_var"].set(column["name"].casefold() in names)
+            self._invalidate_generated_mapping_scripts(
+                "โหลด PK ล่าสุดแล้ว กรุณาสร้างสคริปต์ใหม่"
+            )
+        elif not self.mapping_pk_loading:
+            suggested = {
+                column["name"].casefold(): bool(column["primary_key"])
+                for column in self.mapping_column_defs
+            }
+            for column in self.mapping_column_widgets:
+                column["primary_key_var"].set(suggested.get(column["name"].casefold(), False))
+        for column in self.mapping_column_widgets:
+            column["primary_key"].configure(
+                state=tk.DISABLED if self.mapping_pk_loading or self.mapping_save_in_progress
+                else tk.NORMAL
+            )
+        self._refresh_mapping_pk_status()
+
+    def _reload_mapping_primary_keys(self):
+        if self.mapping_form_id is None or self.mapping_pk_loading or self.mapping_pk_saving:
+            return
+        if self.mapping_pk_dirty and not messagebox.askyesno(
+            "โหลด PK ล่าสุด",
+            "มีการเลือก PK ที่ยังไม่ได้บันทึก ต้องการละทิ้งและโหลดจากฐานอำเภอหรือไม่?",
+            parent=self.root,
+        ):
+            return
+        self.mapping_pk_request_id += 1
+        self.mapping_pk_loading = True
+        self.mapping_pk_error = None
+        for column in self.mapping_column_widgets:
+            column["primary_key"].configure(state=tk.DISABLED)
+        self._refresh_mapping_pk_status()
+        self._load_mapping_primary_keys(self.mapping_form_id, self.mapping_pk_request_id)
+
+    def _load_mapping_primary_keys(self, mapping_id, request_id):
+        self._refresh_mapping_pk_status()
+        try:
+            district = get_district_db_config(self.config)
+        except (TypeError, ValueError) as error:
+            self._finish_mapping_primary_keys_load(mapping_id, request_id, None, error)
+            return
+
+        def worker():
+            try:
+                saved = get_mapping_primary_keys(district, mapping_id)
+                error = None
+            except Exception as caught_error:
+                saved, error = None, caught_error
+                log_error(f"โหลด PK ของ Mapping {mapping_id} ไม่สำเร็จ: {error}")
+            try:
+                self.root.after(
+                    0, self._finish_mapping_primary_keys_load,
+                    mapping_id, request_id, saved, error,
+                )
+            except (tk.TclError, RuntimeError) as error:
+                log_error(f"แจ้งผลโหลด PK ของ Mapping {mapping_id} ไม่สำเร็จ: {error}")
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            log_error(f"เริ่มโหลด PK ของ Mapping {mapping_id} ไม่สำเร็จ: {error}")
+            self._finish_mapping_primary_keys_load(mapping_id, request_id, None, error)
+
+    def _finish_mapping_primary_keys_load(self, mapping_id, request_id, saved, error):
+        if request_id != self.mapping_pk_request_id or mapping_id != self.mapping_form_id:
+            return
+        self.mapping_pk_loading = False
+        self.mapping_pk_saved = saved
+        self.mapping_pk_dirty = False
+        self.mapping_pk_error = (
+            f"{error} — ตรวจสอบตาราง sql_mapping_primary_keys ในฐานอำเภอ"
+            if error else None
+        )
+        self._apply_saved_mapping_primary_keys()
+        self._advance_full_mapping_refresh()
+
+    def _save_mapping_primary_keys(self):
+        if (
+            self.mapping_form_id is None or self.mapping_pk_loading
+            or self.mapping_pk_saving or self.mapping_pk_error
+            or self.mapping_save_in_progress or not self.mapping_column_widgets
+        ):
+            return
+        mapping_id = self.mapping_form_id
+        query = self.mapping_sql_text.get("1.0", "end-1c").strip()
+        columns = [
+            column["name"] for column in self.mapping_column_widgets
+            if column["primary_key_var"].get()
+        ]
+        try:
+            district = get_district_db_config(self.config)
+        except (TypeError, ValueError) as error:
+            messagebox.showerror("บันทึก PK ไม่สำเร็จ", str(error), parent=self.root)
+            return
+        self.mapping_pk_saving = True
+        self._refresh_mapping_pk_status()
+
+        def worker():
+            try:
+                saved = save_mapping_primary_keys(district, mapping_id, query, columns)
+                error = None
+            except Exception as caught_error:
+                saved, error = None, caught_error
+                log_error(f"บันทึก PK ของ Mapping {mapping_id} ไม่สำเร็จ: {error}")
+            try:
+                self.root.after(0, self._finish_mapping_primary_keys_save, mapping_id, saved, error)
+            except (tk.TclError, RuntimeError) as callback_error:
+                log_error(f"แจ้งผลบันทึก PK ของ Mapping {mapping_id} ไม่สำเร็จ: {callback_error}")
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            log_error(f"เริ่มบันทึก PK ของ Mapping {mapping_id} ไม่สำเร็จ: {error}")
+            self._finish_mapping_primary_keys_save(mapping_id, None, error)
+
+    def _finish_mapping_primary_keys_save(self, mapping_id, saved, error):
+        self.mapping_pk_saving = False
+        if error:
+            messagebox.showerror("บันทึก PK ไม่สำเร็จ", str(error), parent=self.root)
+        elif mapping_id == self.mapping_form_id:
+            self.mapping_pk_saved = saved
+            current = [
+                column["name"] for column in self.mapping_column_widgets
+                if column["primary_key_var"].get()
+            ]
+            self.mapping_pk_dirty = current != saved["columns"]
+            self.toast_manager.show("บันทึก PK ในฐานอำเภอแล้ว", "success")
+        else:
+            self.toast_manager.show(f"บันทึก PK ของ Mapping {mapping_id} แล้ว", "success")
+        self._refresh_mapping_pk_status()
 
     def _set_mapping_output_scripts(self, scripts):
         for key, output in self.mapping_output_texts.items():
@@ -3058,7 +3390,9 @@ class JHCISPersonSyncApp:
                 output.insert("1.0", scripts[key])
             output.configure(state=tk.DISABLED)
 
-    def _generate_mapping_ddl(self):
+    def _generate_mapping_ddl(self, automatic=False):
+        if not automatic:
+            self.mapping_full_refresh = None
         mapping = {
             "task_code": self.sql_mapping_entries["task_code"].get().strip(),
             "district_table": self.sql_mapping_entries[
@@ -3077,16 +3411,18 @@ class JHCISPersonSyncApp:
             )
         except (TypeError, ValueError) as error:
             self.mapping_ddl_status_var.set(f"สร้างสคริปต์ไม่สำเร็จ: {error}")
-            messagebox.showerror(
-                "สร้าง SQL ไม่สำเร็จ", str(error), parent=self.root
-            )
+            if not automatic:
+                messagebox.showerror(
+                    "สร้าง SQL ไม่สำเร็จ", str(error), parent=self.root
+                )
             return
         self.generated_mapping_scripts = generated
         self._set_mapping_output_scripts(generated["scripts"])
         self.mapping_output_tabs.set("สคริปต์ฝั่งอำเภอ (District Table)")
         self.mapping_ddl_status_var.set(
-            "สร้างสคริปต์แล้ว — "
-            f"District: {generated['district_table']} | "
+            ("สร้างอัตโนมัติ — ตรวจสอบ Data Type และ PK ก่อนรัน | "
+             if automatic else "สร้างสคริปต์แล้ว — ")
+            + f"District: {generated['district_table']} | "
             f"Host: {generated['host_staging_table']} / "
             f"{generated['host_real_table']}"
         )
@@ -3104,6 +3440,143 @@ class JHCISPersonSyncApp:
             log_error(f"คัดลอก SQL Mapping ไม่สำเร็จ: {error}")
             return
         self.mapping_form_status_var.set("คัดลอก SQL JHCIS แล้ว")
+
+    def _clear_mapping_comparison(self):
+        self.mapping_comparison_request_id += 1
+        tree = self.mapping_comparison_tree
+        tree.delete(*tree.get_children())
+        self.mapping_comparison_status_var.set(
+            "ข้อมูลเปลี่ยนแล้ว กดโหลดและเปรียบเทียบคอลัมน์อีกครั้ง"
+        )
+
+    def _advance_full_mapping_refresh(self):
+        state = self.mapping_full_refresh
+        if not state:
+            return
+        if (
+            state["id"] != self.mapping_form_id or self.mapping_form_dirty
+            or self.mapping_pk_dirty
+            or state["query"] != self.mapping_sql_text.get("1.0", "end-1c").strip()
+        ):
+            self.mapping_full_refresh = None
+            return
+        if state["waiting_metadata"]:
+            return
+        if state["compare"] and not self.mapping_comparison_busy:
+            state["compare"] = False
+            self._compare_mapping_columns()
+        if state["scripts"] and not self.mapping_pk_loading:
+            state["scripts"] = False
+            saved = self.mapping_pk_saved
+            query = self.mapping_sql_text.get("1.0", "end-1c").strip()
+            available = {column["name"].casefold() for column in self.mapping_column_widgets}
+            if not self.mapping_column_widgets:
+                self.mapping_ddl_status_var.set("ไม่มี metadata SQL จึงยังสร้างสคริปต์ไม่ได้")
+            elif self.mapping_pk_error:
+                self.mapping_ddl_status_var.set("โหลด PK ไม่สำเร็จ จึงยังสร้างสคริปต์ไม่ได้")
+            elif saved is not None and (
+                saved["sql_sha256"] != mapping_sql_fingerprint(query)
+                or any(name.casefold() not in available for name in saved["columns"])
+            ):
+                self.mapping_ddl_status_var.set("PK ที่บันทึกไม่ตรงกับ SQL ปัจจุบัน กรุณาตรวจสอบก่อนสร้างสคริปต์")
+            else:
+                self._generate_mapping_ddl(automatic=True)
+        if not state["compare"] and not state["scripts"]:
+            self.mapping_full_refresh = None
+
+    def _compare_mapping_columns(self):
+        if self.mapping_comparison_busy:
+            return
+        mapping = {
+            "district_table": self.sql_mapping_entries["local_source_table"].get().strip(),
+            "host_staging_table": self.sql_mapping_entries["host_staging_table"].get().strip(),
+        }
+        source = (
+            [{"name": column["name"]} for column in self.mapping_column_defs]
+            if self.mapping_column_defs and not self.mapping_column_loading else None
+        )
+        query = self.mapping_sql_text.get("1.0", "end-1c").strip()
+        config = copy.deepcopy(self.config)
+        mapping_id = self.mapping_form_id
+        self._clear_mapping_comparison()
+        request_id = self.mapping_comparison_request_id
+        self.mapping_comparison_busy = True
+        self.btn_compare_mapping_columns.configure(state=tk.DISABLED)
+        self.mapping_comparison_status_var.set("กำลังอ่านโครงสร้างตารางแบบอ่านอย่างเดียว...")
+
+        def worker():
+            try:
+                results = inspect_mapping_column_comparison(mapping, source, config)
+                error = None
+            except Exception as caught_error:
+                results, error = None, caught_error
+            try:
+                self.root.after(
+                    0, self._finish_mapping_column_comparison,
+                    request_id, mapping_id, mapping, query, source, config, results, error,
+                )
+            except (tk.TclError, RuntimeError) as callback_error:
+                log_error(f"แสดงผลเปรียบเทียบคอลัมน์ไม่สำเร็จ: {callback_error}")
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            self.mapping_comparison_busy = False
+            self.btn_compare_mapping_columns.configure(state=tk.NORMAL)
+            self.mapping_comparison_status_var.set(f"เริ่มเปรียบเทียบไม่สำเร็จ: {error}")
+            log_error(f"เริ่มเปรียบเทียบคอลัมน์ Mapping ไม่สำเร็จ: {error}")
+
+    def _finish_mapping_column_comparison(
+        self, request_id, mapping_id, mapping, query, source, config, results, error
+    ):
+        self.mapping_comparison_busy = False
+        self.btn_compare_mapping_columns.configure(state=tk.NORMAL)
+        current_source = (
+            [{"name": column["name"]} for column in self.mapping_column_defs]
+            if self.mapping_column_defs and not self.mapping_column_loading else None
+        )
+        if (
+            request_id != self.mapping_comparison_request_id
+            or mapping_id != self.mapping_form_id
+            or mapping["district_table"] != self.sql_mapping_entries["local_source_table"].get().strip()
+            or mapping["host_staging_table"] != self.sql_mapping_entries["host_staging_table"].get().strip()
+            or query != self.mapping_sql_text.get("1.0", "end-1c").strip()
+            or source != current_source
+            or config != self.config
+        ):
+            self._clear_mapping_comparison()
+            self._advance_full_mapping_refresh()
+            return
+        if error is not None:
+            self.mapping_comparison_status_var.set(f"เปรียบเทียบไม่สำเร็จ: {error}")
+            log_error(f"เปรียบเทียบคอลัมน์ Mapping ไม่สำเร็จ: {error}")
+            self._advance_full_mapping_refresh()
+            return
+        targets = results["targets"]
+        known = [results["source_available"]] + [item["error"] is None for item in targets]
+        for row in results["rows"]:
+            cells = [
+                value if value is not None else ("—" if available else "ไม่ทราบ")
+                for value, available in zip(row["values"], known)
+            ]
+            self.mapping_comparison_tree.insert("", tk.END, values=(*cells, row["status"]))
+        details = [
+            "เทียบชื่อแบบไม่แยกตัวพิมพ์เล็ก/ใหญ่; — = ไม่มี, ไม่ทราบ = อ่านไม่ได้"
+        ]
+        if not results["source_available"]:
+            details.append("Mapping: ยังไม่มี metadata จาก SQL/JHCIS กรุณารีเฟรชคอลัมน์")
+        for item in targets:
+            if item["error"] is not None:
+                details.append(f"{item['label']} ({item['table']}): {item['error']}")
+                log_error(f"เปรียบเทียบคอลัมน์ {item['label']} ไม่สำเร็จ: {item['error']}")
+            else:
+                details.append(f"{item['label']}: {item['table']} ({len(item['columns'])} คอลัมน์)")
+        details.append(
+            f"แสดง {len(results['rows'])} รายการ; เทียบชื่อเท่านั้น "
+            "ไม่ตรวจชนิดข้อมูลหรือ Host real และไม่ยืนยันว่าซิงค์ได้ครบ"
+        )
+        self.mapping_comparison_status_var.set("\n".join(details))
+        self._advance_full_mapping_refresh()
 
     def _inspect_mapping_schema(self):
         if not self.mapping_column_defs or self.mapping_column_loading:
@@ -3316,12 +3789,25 @@ class JHCISPersonSyncApp:
             self.mapping_column_status_var.set("รอการตรวจ SQL ก่อนหน้าเสร็จ...")
             return
         self._extract_mapping_columns()
+        if (
+            self.mapping_full_refresh
+            and self.mapping_full_refresh["id"] == mapping_id
+            and not self.mapping_column_loading
+        ):
+            self.mapping_full_refresh["waiting_metadata"] = False
+            self._advance_full_mapping_refresh()
 
     def _extract_mapping_columns(self):
         if self.mapping_column_worker_active:
             self.mapping_column_status_var.set(
                 "กำลังตรวจ SQL ก่อนหน้า กรุณารอแล้วกดรีเฟรชอีกครั้ง"
             )
+            return
+        if self.mapping_pk_dirty and not messagebox.askyesno(
+            "รีเฟรชคอลัมน์",
+            "มีการเลือก PK ที่ยังไม่ได้บันทึก ต้องการละทิ้งและดึงคอลัมน์ใหม่หรือไม่?",
+            parent=self.root,
+        ):
             return
         query = self.mapping_sql_text.get("1.0", "end-1c").strip()
         try:
@@ -3339,9 +3825,12 @@ class JHCISPersonSyncApp:
         if self.mapping_column_loading:
             return
 
+        self._clear_mapping_comparison()
+        self.mapping_pk_dirty = False
         self.mapping_column_tabs.set("ผล SQL จาก JHCIS")
         self.mapping_column_defs = []
         self._render_mapping_columns([])
+        self._refresh_mapping_pk_status()
         self._invalidate_generated_mapping_scripts(
             "กำลังดึงโครงสร้างใหม่ กรุณาสร้างสคริปต์อีกครั้ง"
         )
@@ -3400,6 +3889,7 @@ class JHCISPersonSyncApp:
         if request_id != self.mapping_column_request_id:
             return
         self.mapping_column_loading = False
+        self._clear_mapping_comparison()
         self.btn_extract_mapping_columns.configure(state=tk.NORMAL)
         self.btn_test_mapping_sql.configure(state=tk.NORMAL)
         self.mapping_sql_text.configure(state=tk.NORMAL)
@@ -3407,6 +3897,7 @@ class JHCISPersonSyncApp:
             self.mapping_column_status_var.set(
                 "SQL เปลี่ยนระหว่างอ่าน Metadata กรุณาดึงโครงสร้างใหม่"
             )
+            self.mapping_full_refresh = None
             return
         if error is not None:
             self.mapping_column_defs = []
@@ -3418,6 +3909,9 @@ class JHCISPersonSyncApp:
                 f"ดึงโครงสร้าง SQL Mapping จาก JHCIS "
                 f"({hospital.get('code', '')}) ไม่สำเร็จ: {error}"
             )
+            if self.mapping_full_refresh:
+                self.mapping_full_refresh["waiting_metadata"] = False
+                self._advance_full_mapping_refresh()
             return
 
         task_code = self.sql_mapping_entries["task_code"].get().strip().upper()
@@ -3439,6 +3933,7 @@ class JHCISPersonSyncApp:
                 "primary_key": primary_key,
             })
         self._render_mapping_columns(self.mapping_column_defs)
+        self._apply_saved_mapping_primary_keys()
         self.mapping_column_status_var.set(
             f"พบ {len(self.mapping_column_defs)} คอลัมน์จาก "
             f"{hospital.get('name') or hospital.get('code') or 'JHCIS'} "
@@ -3447,6 +3942,9 @@ class JHCISPersonSyncApp:
         self._invalidate_generated_mapping_scripts(
             "ดึงโครงสร้างใหม่แล้ว กรุณาสร้างสคริปต์"
         )
+        if self.mapping_full_refresh:
+            self.mapping_full_refresh["waiting_metadata"] = False
+            self._advance_full_mapping_refresh()
 
     def _test_sql_mapping_form(self):
         query = self.mapping_sql_text.get("1.0", "end-1c").strip()
@@ -3640,14 +4138,19 @@ class JHCISPersonSyncApp:
             f"สร้างโครงสร้างบน {target_name} สำเร็จ", "success"
         )
 
-    def _refresh_sql_mappings(self):
+    def _refresh_sql_mappings(self, full_refresh=False):
+        if full_refresh and self.mapping_pk_saving:
+            self.sql_mapping_status_var.set("กำลังบันทึก PK กรุณารอแล้วรีเฟรชอีกครั้ง")
+            return
         if self.sql_mapping_loading or self.mapping_save_in_progress:
             self.sql_mapping_refresh_pending = True
+            self.sql_mapping_full_refresh_pending |= full_refresh
             return
         district_config = dict(self.config.get("district_db", {}))
         self.sql_mapping_request_id += 1
         request_id = self.sql_mapping_request_id
         self.sql_mapping_loading = True
+        self.sql_mapping_full_refresh_active = full_refresh
         self.btn_refresh_sql_mappings.configure(state=tk.DISABLED)
         self.sql_mapping_status_var.set("กำลังโหลด sql_mapping...")
 
@@ -3660,7 +4163,8 @@ class JHCISPersonSyncApp:
                 error = caught_error
             try:
                 self.root.after(
-                    0, self._finish_sql_mapping_refresh, request_id, rows, error
+                    0, self._finish_sql_mapping_refresh, request_id, rows, error,
+                    None, full_refresh, district_config,
                 )
             except (tk.TclError, RuntimeError):
                 pass
@@ -3669,25 +4173,83 @@ class JHCISPersonSyncApp:
             threading.Thread(target=_load, daemon=True).start()
         except RuntimeError as error:
             self.sql_mapping_loading = False
+            self.sql_mapping_full_refresh_active = False
             self.btn_refresh_sql_mappings.configure(state=tk.NORMAL)
             self.sql_mapping_status_var.set(
                 f"เริ่มโหลด Mapping ไม่สำเร็จ: {error}"
             )
             log_error(f"เริ่มโหลด sql_mapping ไม่สำเร็จ: {error}")
 
-    def _finish_sql_mapping_refresh(self, request_id, rows, error, focus_id=None):
+    def _finish_sql_mapping_refresh(
+        self, request_id, rows, error, focus_id=None, full_refresh=False,
+        district_config=None,
+    ):
         if request_id != self.sql_mapping_request_id:
             return
         self.sql_mapping_loading = False
+        self.sql_mapping_full_refresh_active = False
         self.btn_refresh_sql_mappings.configure(state=tk.NORMAL)
         if self.sql_mapping_refresh_pending:
             self.sql_mapping_refresh_pending = False
-            self.root.after_idle(self._refresh_sql_mappings)
+            full_refresh = full_refresh or self.sql_mapping_full_refresh_pending
+            self.sql_mapping_full_refresh_pending = False
+            self.root.after_idle(self._refresh_sql_mappings, full_refresh)
+            return
+        if district_config is not None and district_config != self.config.get("district_db", {}):
+            self.sql_mapping_status_var.set(
+                "ค่าฐานอำเภอเปลี่ยนระหว่างโหลด กรุณารีเฟรชอีกครั้ง"
+            )
             return
         if error is not None:
             self.sql_mapping_loaded = False
             self.sql_mapping_status_var.set(f"โหลด Mapping ไม่สำเร็จ: {error}")
             log_error(f"โหลด sql_mapping ไม่สำเร็จ: {error}")
+            return
+        if full_refresh:
+            if self.mapping_pk_saving:
+                self.sql_mapping_status_var.set("กำลังบันทึก PK กรุณารอแล้วรีเฟรชอีกครั้ง")
+                return
+            defaults = {
+                column["name"]: column["type"] for column in self.mapping_column_defs
+            }
+            custom_types = any(
+                column["type"].get() != defaults.get(column["name"])
+                for column in self.mapping_column_widgets
+            )
+            if (
+                self.mapping_form_dirty or self.mapping_pk_dirty
+                or custom_types
+            ) and not messagebox.askyesno(
+                "รีเฟรช Mapping",
+                "การแก้ไข Mapping, PK, Data Type และสคริปต์ที่ยังไม่ได้บันทึก "
+                "หรือสร้างชั่วคราวจะถูกละทิ้ง ต้องการโหลดค่าล่าสุดหรือไม่?",
+                parent=self.root,
+            ):
+                self.sql_mapping_status_var.set("ยกเลิกรีเฟรช คงข้อมูลเดิมไว้")
+                return
+            self.mapping_form_dirty = False
+            self.mapping_pk_dirty = False
+            selected = (
+                str(self.mapping_form_id) if self.mapping_form_id is not None
+                else (str(focus_id) if focus_id is not None else None)
+            )
+            ids = {str(row["id"]) for row in rows}
+            selected_missing = selected is not None and selected not in ids
+            if selected not in ids:
+                selected = str(rows[0]["id"]) if rows else None
+            self._render_sql_mappings(rows, selected)
+            if selected is not None and self.mapping_form_id == int(selected):
+                query = self.mapping_sql_text.get("1.0", "end-1c").strip()
+                self.mapping_full_refresh = {
+                    "id": self.mapping_form_id, "waiting_metadata": bool(query),
+                    "query": query, "compare": True, "scripts": True,
+                }
+                self._advance_full_mapping_refresh()
+            if selected_missing:
+                self.sql_mapping_status_var.set(
+                    "ไม่พบ Mapping เดิมในฐานแล้ว — "
+                    + ("แสดงรายการแรก" if selected is not None else "ไม่มีรายการ Mapping")
+                )
             return
         self._render_sql_mappings(rows, focus_id)
 
@@ -3725,7 +4287,7 @@ class JHCISPersonSyncApp:
             )
             if selected_id is not None and mapping_id == selected_id:
                 selected_item = mapping_id
-        self.sql_mapping_tree.tag_configure("inactive", foreground="#888888")
+        self.sql_mapping_tree.tag_configure("inactive", foreground=Colors.TEXT_MUTED)
         if selected_item is not None:
             self.sql_mapping_tree.selection_set(selected_item)
             self.sql_mapping_tree.focus(selected_item)
@@ -3750,7 +4312,7 @@ class JHCISPersonSyncApp:
                 self.sql_mapping_tree.selection_remove(*selection)
             return
         if not selection:
-            if not self.mapping_form_dirty:
+            if not self.mapping_form_dirty and not self.mapping_pk_dirty:
                 self._reset_sql_mapping_form()
             return
         mapping_id = int(selection[0])
@@ -3763,9 +4325,11 @@ class JHCISPersonSyncApp:
         )
         if mapping is None:
             return
-        if mapping_id == self.mapping_form_id and self.mapping_form_dirty:
+        if event is not None and mapping_id == self.mapping_form_id:
             return
-        if self.mapping_form_dirty and not messagebox.askyesno(
+        if mapping_id == self.mapping_form_id and (self.mapping_form_dirty or self.mapping_pk_dirty):
+            return
+        if (self.mapping_form_dirty or self.mapping_pk_dirty) and not messagebox.askyesno(
             "ละทิ้งการแก้ไข",
             "มีการแก้ไขที่ยังไม่ได้บันทึก ต้องการละทิ้งและเปิด Mapping อื่นหรือไม่?",
             parent=self.root,
@@ -3783,7 +4347,7 @@ class JHCISPersonSyncApp:
             self._on_sql_mapping_selection()
 
     def _add_sql_mapping(self):
-        if self.mapping_form_dirty and not messagebox.askyesno(
+        if (self.mapping_form_dirty or self.mapping_pk_dirty) and not messagebox.askyesno(
             "ละทิ้งการแก้ไข",
             "มีการแก้ไขที่ยังไม่ได้บันทึก ต้องการเริ่ม Mapping ใหม่หรือไม่?",
             parent=self.root,
@@ -3818,6 +4382,10 @@ class JHCISPersonSyncApp:
     def _set_mapping_write_in_progress(self, in_progress):
         self.mapping_save_in_progress = in_progress
         if in_progress:
+            if self.sql_mapping_loading and self.sql_mapping_full_refresh_active:
+                self.sql_mapping_refresh_pending = True
+                self.sql_mapping_full_refresh_pending = True
+            self.sql_mapping_full_refresh_active = False
             self._cancel_mapping_column_load()
             self.mapping_test_request_id += 1
             self.sql_mapping_request_id += 1
@@ -3840,10 +4408,15 @@ class JHCISPersonSyncApp:
         )
         for column in self.mapping_column_widgets:
             column["type"].configure(state=tk.DISABLED if in_progress else "readonly")
-            column["primary_key"].configure(state=state)
+            column["primary_key"].configure(
+                state=tk.DISABLED if in_progress or self.mapping_pk_loading else tk.NORMAL
+            )
+        self._refresh_mapping_pk_status()
         if not in_progress and self.sql_mapping_refresh_pending:
             self.sql_mapping_refresh_pending = False
-            self.root.after_idle(self._refresh_sql_mappings)
+            full_refresh = self.sql_mapping_full_refresh_pending
+            self.sql_mapping_full_refresh_pending = False
+            self.root.after_idle(self._refresh_sql_mappings, full_refresh)
 
     def _create_default_mappings(self):
         if self.mapping_save_in_progress:
@@ -3973,7 +4546,7 @@ class JHCISPersonSyncApp:
         )
 
     def _show_default_mapping_report(self, report):
-        window = ctk.CTkToplevel(self.root)
+        window = ttk.Toplevel(self.root)
         window.title("ผลการเติม Mapping เริ่มต้น")
         window.geometry("760x540")
         window.minsize(600, 360)
@@ -3985,7 +4558,7 @@ class JHCISPersonSyncApp:
         create_heading_label(container, text="ผลการเติม Mapping เริ่มต้น").grid(
             row=0, column=0, sticky=tk.W, pady=(0, Spacing.XS)
         )
-        text = ttk.Text(container, wrap=tk.WORD, font=FONTS["BODY"])
+        text = ttk.Text(container, wrap=tk.WORD, font=FONTS["BODY"], vbar=False)
         scrollbar = ttk.Scrollbar(container, orient=tk.VERTICAL, command=text.yview)
         text.configure(yscrollcommand=scrollbar.set)
         text.grid(row=1, column=0, sticky=tk.NSEW)
@@ -3999,6 +4572,13 @@ class JHCISPersonSyncApp:
 
     def _save_sql_mapping_form(self):
         if self.mapping_save_in_progress:
+            return
+        if self.mapping_pk_dirty and not messagebox.askyesno(
+            "PK ยังไม่ได้บันทึก",
+            "การบันทึก Mapping จะโหลดข้อมูลใหม่และละทิ้ง PK ที่ยังไม่ได้บันทึก "
+            "ต้องการดำเนินการต่อหรือไม่?",
+            parent=self.root,
+        ):
             return
         entries = self.sql_mapping_entries
         task_code = entries["task_code"].get().strip().upper()
@@ -4092,6 +4672,7 @@ class JHCISPersonSyncApp:
                 "บันทึก Mapping ไม่สำเร็จ", str(error), parent=self.root
             )
             return
+        self.mapping_pk_dirty = False
         if error is not None:
             self.mapping_form_dirty = False
             if self.mapping_form_id is None and saved_id:
@@ -4246,7 +4827,7 @@ class JHCISPersonSyncApp:
 
     def _open_sql_mapping_editor(self, mapping=None):
         original = dict(mapping or {})
-        win = ctk.CTkToplevel(self.root)
+        win = ttk.Toplevel(self.root)
         win.title("เพิ่ม Mapping" if mapping is None else "แก้ไข Mapping")
         win.geometry("900x650")
         win.minsize(760, 560)
@@ -4294,7 +4875,7 @@ class JHCISPersonSyncApp:
         form.rowconfigure(4, weight=1)
         sql_frame.rowconfigure(0, weight=1)
         sql_frame.columnconfigure(0, weight=1)
-        sql_text = ttk.Text(sql_frame, wrap=tk.NONE, font=FONTS["SQL"])
+        sql_text = ttk.Text(sql_frame, wrap=tk.NONE, font=FONTS["SQL"], vbar=False, hbar=False)
         sql_y_scroll = ttk.Scrollbar(
             sql_frame, orient=tk.VERTICAL, command=sql_text.yview
         )
@@ -4632,7 +5213,7 @@ class JHCISPersonSyncApp:
         sql_frame.rowconfigure(0, weight=1)
         sql_frame.columnconfigure(0, weight=1)
         self.person_mapping_sql = ttk.Text(
-            sql_frame, wrap=tk.NONE, font=FONTS["SQL"]
+            sql_frame, wrap=tk.NONE, font=FONTS["SQL"], vbar=False, hbar=False
         )
         sql_y_scroll = ttk.Scrollbar(sql_frame, orient=tk.VERTICAL, command=self.person_mapping_sql.yview)
         sql_x_scroll = ttk.Scrollbar(sql_frame, orient=tk.HORIZONTAL, command=self.person_mapping_sql.xview)
@@ -5190,14 +5771,13 @@ class JHCISPersonSyncApp:
     # หน้าต่างจัดการ รพ.สต.
     # =====================================================================
     def _open_hospital_manager(self):
-        win = ctk.CTkToplevel(self.root)
+        win = ttk.Toplevel(self.root)
         win.title("จัดการรายชื่อ รพ.สต.")
         win.geometry("900x700")
         win.transient(self.root)
         win.grab_set()
 
         frm = ttk.Frame(win, padding=10)
-        frm.pack(fill=tk.BOTH, expand=True)
 
         cols = ("code", "name", "ip", "port", "selected")
         tree = ttk.Treeview(frm, columns=cols, show="headings", selectmode="browse")
@@ -5229,7 +5809,8 @@ class JHCISPersonSyncApp:
         vsb.pack(side=tk.RIGHT, fill=tk.Y)
 
         form = ttk.LabelFrame(win, text="เพิ่ม / แก้ไข รพ.สต.", padding=10)
-        form.pack(fill=tk.X, padx=10, pady=2)
+        form.pack(side=tk.BOTTOM, fill=tk.X, padx=10, pady=2)
+        frm.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
         form.columnconfigure(0, weight=1)
 
         hospital_frame = ttk.LabelFrame(form, text="ข้อมูล รพ.สต.", padding=6)
@@ -5542,6 +6123,8 @@ class JHCISPersonSyncApp:
         create_secondary_button(btn_frame, text=f"{Icons.VPN} ทดสอบเชื่อมต่อ DB", command=test_hospital_db).pack(side=tk.LEFT, padx=Spacing.SM)
         create_ghost_button(btn_frame, text=f"{Icons.CLOSE} ปิด", command=win.destroy).pack(side=tk.RIGHT, padx=Spacing.SM)
 
+        for entry in (ent_code, ent_name, ent_ip, ent_port, ent_database, ent_user, ent_password):
+            entry.bind("<Return>", lambda _event: save_hospital())
         win.wait_window(win)
 
     def _open_district_sync(self):
@@ -5589,8 +6172,11 @@ class JHCISPersonSyncApp:
             )
             return
 
+        database_changed = self.config.get("hostatom_db") != hostatom_db
         self.config.clear()
         self.config.update(updated_config)
+        if database_changed:
+            self._clear_mapping_comparison()
         self.hostatom_db_status_var.set("บันทึกการตั้งค่า Host DB แล้ว")
         self._check_database_connections_automatically()
         self.toast_manager.show("บันทึกการตั้งค่า Host DB แล้ว", "success")
@@ -5636,14 +6222,68 @@ class JHCISPersonSyncApp:
     # =====================================================================
     # หน้าตั้งค่าแจ้งเตือน (Telegram / LINE)
     # =====================================================================
+    def _test_notification_async(self, window, button, telegram, line):
+        if not telegram and not line:
+            messagebox.showwarning(
+                "คำเตือน", "กรุณาเปิดใช้งานและกรอกข้อมูลอย่างน้อย 1 ช่องทาง",
+                parent=window,
+            )
+            return
+
+        results_queue = queue.Queue()
+        button.configure(state=tk.DISABLED)
+
+        def worker():
+            try:
+                from notifier import send_telegram_message, send_line_message
+                msg = "🔔 ทดสอบการแจ้งเตือนจาก SAHARose Sync Master\nระบบทำงานปกติดีครับ"
+                results = []
+                if telegram:
+                    ok, message = send_telegram_message(*telegram, msg)
+                    results.append(f"Telegram: {'สำเร็จ' if ok else 'ล้มเหลว'} ({message})")
+                if line:
+                    ok, message = send_line_message(*line, msg)
+                    results.append(f"LINE: {'สำเร็จ' if ok else 'ล้มเหลว'} ({message})")
+                results_queue.put((results, None))
+            except Exception as error:
+                results_queue.put((None, error))
+
+        def poll():
+            try:
+                results, error = results_queue.get_nowait()
+            except queue.Empty:
+                window.after(100, poll)
+                return
+            button.configure(state=tk.NORMAL)
+            if error is not None:
+                log_error(f"ทดสอบการแจ้งเตือนล้มเหลว: {type(error).__name__}")
+                messagebox.showerror(
+                    "ทดสอบไม่สำเร็จ",
+                    f"เกิดข้อผิดพลาดในการทดสอบ ({type(error).__name__})",
+                    parent=window,
+                )
+            else:
+                messagebox.showinfo("ผลการทดสอบ", "\n".join(results), parent=window)
+
+        try:
+            threading.Thread(target=worker, daemon=True).start()
+        except RuntimeError as error:
+            button.configure(state=tk.NORMAL)
+            log_error(f"เริ่มเธรดทดสอบการแจ้งเตือนไม่สำเร็จ: {error}")
+            messagebox.showerror("ทดสอบไม่สำเร็จ", str(error), parent=window)
+            return
+        window.after(100, poll)
+
     def _open_notification_settings(self):
-        win = ctk.CTkToplevel(self.root)
+        win = ttk.Toplevel(self.root)
         win.title("ตั้งค่าแจ้งเตือน")
         win.geometry("500x420")
         win.transient(self.root)
         win.grab_set()
 
-        frm = ttk.Frame(win, padding=15)
+        btn_frame = ttk.Frame(win, padding=(15, 5))
+        btn_frame.pack(side=tk.BOTTOM, fill=tk.X)
+        frm = ttk.ScrollableFrame(win, padding=15)
         frm.pack(fill=tk.BOTH, expand=True)
 
         notif = self.config.get("notification", {})
@@ -5678,9 +6318,6 @@ class JHCISPersonSyncApp:
         ent_line_user.insert(0, notif.get("line_user_id", ""))
         ent_line_user.pack(fill=tk.X, pady=1, ipady=Spacing.XXS)
 
-        btn_frame = ttk.Frame(frm)
-        btn_frame.pack(fill=tk.X, pady=10)
-
         def save_notif():
             updated_config = copy.deepcopy(self.config)
             updated_config["notification"] = {
@@ -5704,25 +6341,21 @@ class JHCISPersonSyncApp:
             win.destroy()
 
         def test_notif():
-            msg = "🔔 ทดสอบการแจ้งเตือนจาก SAHARose Sync Master\nระบบทำงานปกติดีครับ"
-            results = []
-            if var_tg.get() and ent_tg_token.get().strip() and ent_tg_chat.get().strip():
-                from notifier import send_telegram_message
-                ok, m = send_telegram_message(ent_tg_token.get().strip(), ent_tg_chat.get().strip(), msg)
-                results.append(f"Telegram: {'สำเร็จ' if ok else 'ล้มเหลว'} ({m})")
-            if var_line.get() and ent_line_tok.get().strip() and ent_line_user.get().strip():
-                from notifier import send_line_message
-                ok, m = send_line_message(ent_line_tok.get().strip(), ent_line_user.get().strip(), msg)
-                results.append(f"LINE: {'สำเร็จ' if ok else 'ล้มเหลว'} ({m})")
-            if results:
-                messagebox.showinfo("ผลการทดสอบ", "\n".join(results))
-            else:
-                messagebox.showwarning("คำเตือน", "กรุณาเปิดใช้งานและกรอกข้อมูลอย่างน้อย 1 ช่องทาง")
+            tg_token, tg_chat = ent_tg_token.get().strip(), ent_tg_chat.get().strip()
+            line_token, line_user = ent_line_tok.get().strip(), ent_line_user.get().strip()
+            telegram = (tg_token, tg_chat) if var_tg.get() and tg_token and tg_chat else None
+            line = (line_token, line_user) if var_line.get() and line_token and line_user else None
+            self._test_notification_async(win, btn_test_notif, telegram, line)
 
-        create_secondary_button(btn_frame, text=f"{Icons.BELL} ทดสอบส่งข้อความ", command=test_notif).pack(side=tk.LEFT, padx=Spacing.SM)
+        btn_test_notif = create_secondary_button(
+            btn_frame, text=f"{Icons.BELL} ทดสอบส่งข้อความ", command=test_notif
+        )
+        btn_test_notif.pack(side=tk.LEFT, padx=Spacing.SM)
         create_primary_button(btn_frame, text=f"{Icons.SAVE} บันทึก", command=save_notif).pack(side=tk.LEFT, padx=Spacing.SM)
         create_ghost_button(btn_frame, text=f"{Icons.CLOSE} ยกเลิก", command=win.destroy).pack(side=tk.RIGHT, padx=Spacing.SM)
 
+        for entry in (ent_tg_token, ent_tg_chat, ent_line_tok, ent_line_user):
+            entry.bind("<Return>", lambda _event: save_notif())
         win.wait_window(win)
 
     # =====================================================================
@@ -5779,8 +6412,11 @@ class JHCISPersonSyncApp:
             )
             return
 
+        database_changed = self.config.get("district_db") != district_db
         self.config.clear()
         self.config.update(updated_config)
+        if database_changed:
+            self._clear_mapping_comparison()
         self.district_db_status_var.set("บันทึกการตั้งค่าฐานข้อมูลอำเภอแล้ว")
         self._check_database_connections_automatically()
         self.toast_manager.show("บันทึกการตั้งค่าฐานข้อมูลอำเภอแล้ว", "success")
@@ -5927,21 +6563,66 @@ class JHCISPersonSyncApp:
     # ตัวช่วยตั้งค่าครั้งแรก: บังคับตรวจสอบการเชื่อมต่อทุกระบบ
     # =====================================================================
     def _toggle_appearance(self):
-        current = str(self.config.get("appearance_mode", "light")).lower()
-        new_mode = "dark" if current != "dark" else "light"
+        target = "flatly" if self.theme.style.theme.mode == "dark" else "darkly"
+        self._change_theme(target)
+
+    def _on_theme_selected(self, event=None):
+        self._change_theme(self.theme_var.get())
+
+    def _refresh_theme_tree_tags(self, parent):
+        if isinstance(parent, ttk.Treeview):
+            parent.tag_configure("editable", foreground=Colors.TEXT_PRIMARY)
+            parent.tag_configure("readonly", foreground=Colors.TEXT_MUTED)
+            parent.tag_configure("inactive", foreground=Colors.TEXT_MUTED)
+        for child in parent.winfo_children():
+            self._refresh_theme_tree_tags(child)
+
+    def _apply_ui_theme(self, theme):
+        self.theme.set_theme(theme)
+        self._setup_styles()
+        self._refresh_theme_tree_tags(self.root)
+
+    def _restore_ui_theme(self, theme):
+        try:
+            self._apply_ui_theme(theme)
+        except (tk.TclError, ValueError) as error:
+            log_error(f"คืนธีมเดิมไม่สำเร็จ: {error}")
+            self.theme_var.set(self.theme.current_theme)
+            return str(error)
+        self.theme_var.set(theme)
+        return None
+
+    def _change_theme(self, target):
+        previous = self.theme.current_theme
+        if target == previous:
+            return
+        try:
+            self._apply_ui_theme(target)
+        except (tk.TclError, ValueError) as error:
+            log_error(f"เปลี่ยนธีมไม่สำเร็จ: {error}")
+            rollback_error = self._restore_ui_theme(previous)
+            detail = str(error)
+            if rollback_error:
+                detail += f"\nคืนธีมเดิมไม่สำเร็จ: {rollback_error}"
+            messagebox.showerror("เปลี่ยนธีมไม่สำเร็จ", detail, parent=self.root)
+            return
+
         updated = dict(self.config)
-        updated["appearance_mode"] = new_mode
-        if save_config(updated):
-            self.config.clear()
-            self.config.update(updated)
-        label = "Dark (มืด)" if new_mode == "dark" else "Light (สว่าง)"
-        self.toast_manager.show(f"ตั้งธีมเป็น {label} แล้ว · มีผลเมื่อเปิดครั้งถัดไป", "info")
-        if messagebox.askyesno(
-            "เปลี่ยนธีม",
-            f"ธีมถูกตั้งเป็น {label}\n\nต้องการเปิดโปรแกรมใหม่เพื่อใช้ธีมนี้ทันทีหรือไม่?",
-            parent=self.root,
-        ):
-            self._restart_app()
+        updated["ui_theme"] = target
+        updated["appearance_mode"] = self.theme.style.theme.mode
+        if not save_config(updated):
+            rollback_error = self._restore_ui_theme(previous)
+            detail = "ไม่สามารถบันทึกการตั้งค่าธีมได้ กรุณาตรวจสอบบันทึกข้อผิดพลาด"
+            if rollback_error:
+                detail += f"\nคืนธีมเดิมไม่สำเร็จ: {rollback_error}"
+            messagebox.showerror(
+                "เปลี่ยนธีมไม่สำเร็จ", detail, parent=self.root,
+            )
+            return
+        self.config.clear()
+        self.config.update(updated)
+        self.theme_var.set(target)
+        self.toast_manager.show(f"เปลี่ยนธีมเป็น {target} แล้ว", "info")
 
     def _restart_app(self):
         try:
@@ -5964,7 +6645,7 @@ class JHCISPersonSyncApp:
                     return
             except tk.TclError:
                 pass
-        win = ctk.CTkToplevel(self.root)
+        win = ttk.Toplevel(self.root)
         self._first_run_win = win
         win.title("เริ่มต้นใช้งาน - ตรวจสอบการเชื่อมต่อระบบ")
         win.geometry("620x480")
@@ -6240,13 +6921,15 @@ class JHCISPersonSyncApp:
     # เปิดหน้าตั้งค่า Auto-Schedule
     # =====================================================================
     def _open_auto_schedule(self):
-        win = ctk.CTkToplevel(self.root)
+        win = ttk.Toplevel(self.root)
         win.title("ตั้งค่า Auto-Schedule")
         win.geometry("500x450")
         win.transient(self.root)
         win.grab_set()
 
-        frm = ttk.Frame(win, padding=15)
+        btn_frame = ttk.Frame(win, padding=(15, 5))
+        btn_frame.pack(side=tk.BOTTOM, fill=tk.X)
+        frm = ttk.ScrollableFrame(win, padding=15)
         frm.pack(fill=tk.BOTH, expand=True)
 
         sched = self.config.get("schedule", {})
@@ -6286,6 +6969,7 @@ class JHCISPersonSyncApp:
 
         ttk.Button(time_btn_frame, text="เพิ่ม", command=add_time).pack(side=tk.LEFT, padx=2)
         ttk.Button(time_btn_frame, text="ลบ", command=remove_time).pack(side=tk.LEFT, padx=2)
+        ent_new_time.bind("<Return>", lambda _event: add_time())
 
         ttk.Label(frm, text="ขอบเขตการทำงาน:").pack(anchor=tk.W, pady=(5, 0))
         current_scope = normalize_sync_options(
@@ -6300,9 +6984,6 @@ class JHCISPersonSyncApp:
 
         var_notify = tk.BooleanVar(value=sched.get("notify_on_auto", True))
         ttk.Checkbutton(frm, text="ส่งแจ้งเตือนเข้า Telegram/LINE เมื่อซิงค์อัตโนมัติเสร็จ", variable=var_notify).pack(anchor=tk.W, pady=(5, 0))
-
-        btn_frame = ttk.Frame(frm)
-        btn_frame.pack(fill=tk.X, pady=10)
 
         def save_schedule():
             times = list_times.get(0, tk.END)
@@ -6348,7 +7029,8 @@ class JHCISPersonSyncApp:
             self._update_auto_status_label()
 
             if var_enabled.get() and schedule:
-                self._restart_scheduler()
+                if not self._restart_scheduler():
+                    return
             elif not var_enabled.get():
                 self._stop_scheduler()
 
@@ -6365,30 +7047,53 @@ class JHCISPersonSyncApp:
     # =====================================================================
     def _start_scheduler(self):
         if self.schedule_running:
-            return
+            return True
+        stop_event = threading.Event()
+        scheduler = schedule.Scheduler()
+        times = tuple(self.config.get("schedule", {}).get("sync_times", []))
+
+        def run_if_active():
+            if not stop_event.is_set():
+                self._auto_sync_job()
+
+        try:
+            for sync_time in times:
+                scheduler.every().day.at(sync_time).do(run_if_active)
+        except (ValueError, schedule.ScheduleValueError) as error:
+            log_error(f"ตั้งเวลา Auto-Scheduler ไม่สำเร็จ: {error}")
+            messagebox.showerror("ตั้งเวลาไม่สำเร็จ", str(error), parent=self.root)
+            return False
+        worker = threading.Thread(
+            target=self._scheduler_loop, args=(scheduler, stop_event), daemon=True
+        )
+        self.schedule_stop = stop_event
         self.schedule_running = True
-        self.schedule_thread = threading.Thread(target=self._scheduler_loop, daemon=True)
-        self.schedule_thread.start()
+        self.schedule_thread = worker
+        try:
+            worker.start()
+        except RuntimeError as error:
+            self.schedule_running = False
+            stop_event.set()
+            log_error(f"เริ่ม Auto-Scheduler ไม่สำเร็จ: {error}")
+            messagebox.showerror("เริ่ม Auto-Scheduler ไม่สำเร็จ", str(error), parent=self.root)
+            return False
         log_info("เริ่มต้น Auto-Scheduler แล้ว")
+        log_info(f"ตั้งเวลาซิงค์อัตโนมัติแล้ว: {', '.join(times)}")
+        return True
 
     def _stop_scheduler(self):
+        self.schedule_stop.set()
         self.schedule_running = False
         log_info("หยุด Auto-Scheduler แล้ว")
 
     def _restart_scheduler(self):
         self._stop_scheduler()
-        time.sleep(0.5)
-        self._start_scheduler()
+        return self._start_scheduler()
 
-    def _scheduler_loop(self):
-        schedule.clear()
-        sched = self.config.get("schedule", {})
-        for t in sched.get("sync_times", []):
-            schedule.every().day.at(t).do(self._auto_sync_job)
-        log_info(f"ตั้งเวลาซิงค์อัตโนมัติแล้ว: {', '.join(sched.get('sync_times', []))}")
-        while self.schedule_running:
-            schedule.run_pending()
-            time.sleep(1)
+    def _scheduler_loop(self, scheduler, stop_event):
+        while not stop_event.is_set():
+            scheduler.run_pending()
+            stop_event.wait(1)
 
     def _auto_sync_job(self):
         if not self.sync_lock.acquire(blocking=False):
@@ -6505,7 +7210,7 @@ class JHCISPersonSyncApp:
         )
 
     def _show_sync_result_popup(self, title, summary, details, success):
-        window = ctk.CTkToplevel(self.root)
+        window = ttk.Toplevel(self.root)
         window.title(title)
         window.geometry("900x600")
         window.minsize(680, 400)
@@ -6529,7 +7234,7 @@ class JHCISPersonSyncApp:
         ).grid(row=1, column=0, sticky=tk.W, pady=(0, Spacing.XS))
 
         text = ttk.Text(
-            container, wrap=tk.WORD, font=FONTS["BODY"], state=tk.NORMAL
+            container, wrap=tk.WORD, font=FONTS["BODY"], state=tk.NORMAL, vbar=False
         )
         scrollbar = ttk.Scrollbar(
             container, orient=tk.VERTICAL, command=text.yview
@@ -6708,7 +7413,7 @@ class JHCISPersonSyncApp:
             )
             return False
 
-        window = ctk.CTkToplevel(self.root)
+        window = ttk.Toplevel(self.root)
         window.title("เลือก รพ.สต. ที่จะส่ง")
         window.geometry("720x560")
         window.minsize(560, 420)
@@ -7393,15 +8098,7 @@ def main():
     # Configure logging first (must be done after chdir in frozen mode)
     setup_logging()
 
-    # Apply appearance mode (Light/Dark) from config BEFORE building the UI
-    try:
-        _prefs = load_config() or {}
-        _mode = _prefs.get("appearance_mode", "light")
-    except Exception:
-        _mode = "light"
-    apply_appearance_mode(_mode)
-
-    root = ctk.CTk()
+    root = tk.Tk()
 
     def _report_callback_exception(exc, val, tb):
         # A callback error must never terminate the windowed application.
@@ -7417,7 +8114,6 @@ def main():
             pass
 
     root.report_callback_exception = _report_callback_exception
-    setup_default_fonts(root)
     app = JHCISPersonSyncApp(root)
     root.mainloop()
 

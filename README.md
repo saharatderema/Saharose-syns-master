@@ -23,6 +23,7 @@
 | `setup_hostatom_db.sql` | สร้าง `store_person`, `real_person` และ `sp_merge_person` บน Host DB |
 | `notifier.py` | โมดูลส่งแจ้งเตือนผ่าน Telegram Bot API และ LINE Messaging API |
 | `main.py` | หน้าต่างโปรแกรม GUI (Tkinter / ttk) |
+| `run.bat` | เปิดโปรแกรมด้วย Python ใน `.venv` ของโปรเจกต์ |
 | `build.bat` | สร้างแอปแบบ onedir ด้วย PyInstaller |
 | `build_exe.bat` | คำสั่งรองรับชื่อสคริปต์ Build เดิม เรียก `build.bat` |
 | `installer.iss` | Inno Setup script สำหรับสร้าง `Setup_SAHARoseSyncMaster.exe` |
@@ -41,11 +42,10 @@
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-แพ็กเกจ `customtkinter` เป็นไลบรารี UI หลัก (ติดตั้งแยกได้ด้วย `pip install customtkinter`)
-และจัดการ High DPI scaling อัตโนมัติบน Windows
+แพ็กเกจ `ttkbootstrap` เป็นไลบรารี UI หลัก โดยใช้ Tk/ttk สำหรับหน้าจอ ฟอร์ม และตาราง
 
 หรือใช้ไฟล์ `build.bat` ซึ่งจะสร้าง venv และติดตั้งแพ็กเกจให้โดยอัตโนมัติ
 
@@ -167,19 +167,28 @@ pip install -r requirements.txt
 
 ### รันในโหมดพัฒนา (ผ่าน Python)
 ```powershell
-.venv\Scripts\activate
 python main.py
 ```
+
+หากมี `.venv` ของโปรเจกต์ โปรแกรมจะเรียก Python จาก `.venv` อัตโนมัติ
+หรือเปิด `run.bat` ซึ่งเลือก Python จาก `.venv` โดยตรง หากขึ้น
+`ModuleNotFoundError: No module named 'ttkbootstrap'` ให้สร้าง `.venv`
+และติดตั้งแพ็กเกจด้วยคำสั่งในขั้นตอนที่ 1.2
+ใน VS Code ให้เลือก interpreter `.venv\Scripts\python.exe` สำหรับโปรเจกต์นี้ด้วย
 
 ### รันในโหมด .exe (หลังจาก Build)
 ```powershell
 .\dist\SAHARoseSyncMaster\SAHARoseSyncMaster.exe
 ```
 
-หน้าต่างหลักใช้ CustomTkinter สำหรับ UI สไตล์ Modern และเลือกฟอนต์ภาษาไทยที่ติดตั้งอยู่ตามลำดับ
+หน้าต่างหลักใช้ ttkbootstrap และเลือกฟอนต์ภาษาไทยที่ติดตั้งอยู่ตามลำดับ
 Sarabun, Prompt, Leelawadee UI, Tahoma และ Segoe UI (หากไม่มีจะใช้ฟอนต์ระบบสำรอง)
-CustomTkinter จัดการ High DPI scaling โดยอัตโนมัติ โดยไม่ตั้ง DPI awareness ซ้ำผ่าน `ctypes`
+บน Windows โปรแกรมกำหนด process DPI awareness ก่อนสร้างหน้าต่าง
 หากต้องการรูปแบบ Sarabun โดยเฉพาะ ให้ติดตั้งฟอนต์ Sarabun ใน Windows ก่อนเปิดโปรแกรม
+
+หน้า **การตั้งค่า** เลือกธีมจากรายการหรือกดปุ่มสลับ Light/Dark ได้ทันทีโดยไม่ต้องเปิดใหม่
+ธีมเริ่มต้นคือ `flatly`; ปุ่มสลับโหมดใช้ `darkly` สำหรับโหมดมืด
+โปรแกรมบันทึกชื่อธีมไว้ใน `ui_theme` และยังอ่าน `appearance_mode` เดิมได้
 
 ## ระบบมาตรฐาน 43 แฟ้ม v2.4
 
@@ -298,7 +307,7 @@ build.bat
 
 สคริปต์จะ:
 1. สร้าง Virtual Environment หากยังไม่มี และติดตั้งแพ็กเกจจาก `requirements.txt`
-2. รัน PyInstaller ด้วย `--onedir --windowed` และรวบรวม assets ของ CustomTkinter กับ MySQL Connector
+2. รัน PyInstaller ด้วย `--onedir --windowed` และรวบรวม assets ของ ttkbootstrap กับ MySQL Connector
 3. Bundle เฉพาะ `config.example.json` ซึ่งไม่มี credentials; ไม่ฝัง `config.json` ของเครื่องผู้พัฒนา
 
 หลัง Build ไฟล์โปรแกรมอยู่ที่:
@@ -332,7 +341,7 @@ installer\Setup_SAHARoseSyncMaster.exe
 เมนูหลักอยู่ในแถบด้านซ้าย: **ภาพรวม**, **Mapping**, **ระบบนำเข้า Direct sync**,
 **ระบบนำเข้า 43 แฟ้ม**,
 **การตั้งค่า** และ **ผู้พัฒนา**; เลือกเมนูเพื่อสลับพื้นที่ทำงานทางด้านขวา
-หน้าต่างรองรับการย่อ-ขยายและ High DPI scaling อัตโนมัติของ CustomTkinter
+หน้าต่างรองรับการย่อ-ขยายและ High DPI บน Windows
 หน้า **การตั้งค่า** มีแถบเลื่อนแนวตั้งและรองรับการเลื่อนด้วยล้อเมาส์เมื่อเนื้อหาเกินพื้นที่แสดงผล
 
 #### แท็บการตั้งค่า
@@ -340,7 +349,7 @@ installer\Setup_SAHARoseSyncMaster.exe
 |---|---|
 | **ตั้งค่าฐานข้อมูล Cloud DB (Host DB)** | ตั้งค่า Host, Port, Database, User, Password, Batch Size ในแท็บการตั้งค่าเครื่องมือ พร้อมปุ่มทดสอบและบันทึก |
 | **🏥 จัดการรายชื่อ รพ.สต.** | คลิกเลือกรายชื่อเพื่อโหลดค่าล่าสุดลงฟอร์ม แล้วเพิ่ม, แก้ไข หรือลบ รหัส, ชื่อ, IP, Port, ชื่อฐานข้อมูล, User และ Password JHCIS รายแห่ง; บันทึกลง `config.json` และรายการเดิมที่ไม่มีค่ารายแห่งยังใช้ค่า `jhcis_default` |
-| **🔔 ตั้งค่าแจ้งเตือน** | ตั้งค่า Telegram Bot Token / Chat ID และ LINE Channel Token / User ID มีปุ่มทดสอบส่งข้อความ |
+| **🔔 ตั้งค่าแจ้งเตือน** | ตั้งค่า Telegram Bot Token / Chat ID และ LINE Channel Token / User ID มีปุ่มทดสอบส่งข้อความ โดยส่งในเธดเบื้องหลังเพื่อไม่ให้หน้าจอค้าง |
 | **เปิดโปรแกรมพร้อม Windows** | เปิด/ปิดการเริ่มโปรแกรมอัตโนมัติสำหรับบัญชี Windows ปัจจุบัน |
 | **ตั้งค่าฐานข้อมูลอำเภอ** | กำหนด Host, Port, Database, User และ Password (อนุญาตให้ว่าง) ลง `district_db` ใน `config.json`; การทดสอบและการซิงค์ใช้ค่าที่บันทึกไว้นี้ชุดเดียวกัน จึงต้องบันทึกก่อนทดสอบ |
 | **ตั้งค่าฐานข้อมูล Cloud DB** | ตั้งค่า Host, Port, Database, User, Password และ Batch Size |
@@ -398,12 +407,18 @@ Full Sync ไม่เพิ่มตัวกรองวันที่เอ�
 หน้า Mapping แยกเป็นสองแท็บย่อยเพื่อแยกงานข้อมูลเฉพาะออกจากโครงสร้างมาตรฐาน:
 
 ##### Mapping Direct
-- ใช้จัดการ SQL เฉพาะจาก JHCIS ที่ไม่ใช่โครงสร้าง F43: เลือก Mapping ทางซ้าย และแก้ไขข้อมูล/SQL/สคริปต์ทางขวา; รายการจะโหลดใหม่ทุกครั้งที่เปิดหน้า Mapping
+- ใช้จัดการ SQL เฉพาะจาก JHCIS ที่ไม่ใช่โครงสร้าง F43: เลือก Mapping ทางซ้าย และแก้ไขข้อมูล/SQL/สคริปต์ทางขวา
+- ปุ่ม **รีเฟรช** โหลดรายการจากฐานอำเภอและโหลด Mapping ที่เลือกใหม่; หากไม่ได้เลือกหรือรายการเดิมไม่มีแล้วจะเลือกรายการแรก จากนั้นโหลด PK, metadata SQL จาก JHCIS และเปรียบเทียบโครงสร้าง District/Host โดยอัตโนมัติ เมื่อข้อมูลและ PK พร้อมจะสร้างสคริปต์ตัวอย่างจาก Data Type ที่ระบบแนะนำโดยไม่รันสคริปต์ ต้องตรวจสอบ Data Type, PK และสคริปต์ก่อนใช้ หากอ่านแหล่งใดไม่ได้จะแสดงข้อผิดพลาด ไม่ถือว่ารีเฟรชส่วนนั้นสำเร็จ; หากมี Mapping, PK หรือ Data Type ที่แก้ไขไว้ ระบบจะขอยืนยันก่อนละทิ้ง การกดยกเลิกหรือโหลดรายการล้มเหลวจะคงค่าบนหน้าจอไว้
 - กด **เพิ่ม Mapping ใหม่** เพื่อเริ่มรายการ; เลือกแถวเพื่อโหลดข้อมูลเข้าฟอร์มอัตโนมัติ และกด **บันทึก Mapping** หรือ **ลบรายการ** ตามต้องการ
 - ระหว่างบันทึกหรือลบ ฟอร์มและการเปลี่ยนรายการจะถูกระงับชั่วคราว; รหัสงานซ้ำจะถูกแจ้งข้อผิดพลาด ไม่เขียนทับ Mapping เดิม
 - ช่องชื่อ `District Table`, `Host Staging Table` และ `Host Procedure Name` จะเติมค่าเริ่มต้นตาม `Task Code` โดยผู้ใช้แก้ไขได้
 - กด **ทดสอบ Mapping** เพื่อรัน SQL แบบอ่านอย่างเดียวบน JHCIS ของ รพ.สต. ที่เลือกไว้ (ถ้าไม่มีรายการที่เลือกจะใช้รายการแรก); แสดงเฉพาะสถานะ `Status: OK` หรือ `Status: ERROR` โดยไม่แสดงแถวข้อมูล
 - กด **ดึงโครงสร้างคอลัมน์จาก SQL นี้** เพื่ออ่านเฉพาะ Metadata จาก JHCIS ด้วย `LIMIT 0` แล้วกำหนด Data Type และ Primary Key ก่อนสร้าง DDL; SQL ที่ไม่ว่างต้องเป็น SELECT แบบอ่านอย่างเดียวก่อนบันทึก
+- ในแท็บ **ผล SQL จาก JHCIS** กด **บันทึก PK** เพื่อเก็บชื่อคอลัมน์ที่เลือกในฐานอำเภอ และใช้ **โหลด PK ล่าสุด** เพื่ออ่านค่าที่บันทึกใหม่; ค่านี้ใช้ร่วมกันทุกเครื่อง แต่ไม่ได้แก้ Primary Key ของตารางจริงหรือบันทึก Data Type
+- ตัวอย่าง SQL ต้นทาง `sql/extract_diagnosis_opd.sql` สำหรับ DIAGNOSIS_OPD เลือกวันรับบริการตั้งแต่ 5 ปีย้อนหลังถึงวันปัจจุบัน เชื่อม CID ด้วย `pcucodeperson` และ `pid`; ไฟล์นี้ไม่ถูกบันทึกลง Mapping หรือเปิด Sync อัตโนมัติ ต้องตรวจสอบข้อมูลและเงื่อนไขก่อนนำไปใช้ โดยเฉพาะ `DIAGCODE` ที่อาจเป็น NULL หากไม่พบโรคใน `cdisease` และ `DIAGTYPE` ที่อาจเป็น NULL หากรหัสไม่อยู่ในช่วง 01–07
+- กล่อง **4. เปรียบเทียบคอลัมน์** กด **โหลดและเปรียบเทียบคอลัมน์** เพื่อแสดงชื่อทั้งหมดจากผล SQL ของ Mapping, District Table และ Host Staging Table ตามชื่อที่ระบุในฟอร์ม รวมถึงคอลัมน์ระบบและคอลัมน์ที่มีเฉพาะบางแหล่ง; เทียบชื่อโดยไม่แยกตัวพิมพ์เล็ก/ใหญ่ `—` หมายถึงไม่มี และ `ไม่ทราบ` หมายถึงอ่านแหล่งนั้นไม่ได้ ต้องรีเฟรช metadata SQL ก่อนจึงเทียบ Mapping ได้ หากเชื่อมต่อฐานใดไม่ได้จะแสดงข้อผิดพลาดและผลจากแหล่งอื่นที่อ่านได้ เมื่อเปลี่ยนการตั้งค่าฐานและบันทึกสำเร็จ ผลเก่าจะถูกล้าง ต้องกดโหลดอีกครั้ง การตรวจนี้อ่านโครงสร้างเท่านั้น ไม่ตรวจชนิดข้อมูลหรือ Host real table และไม่ได้ยืนยันว่าซิงค์ได้ครบ
+- ฐานอำเภอที่ใช้งานอยู่ต้องให้ผู้ดูแลรัน `sql/setup_mapping_primary_keys.sql` ในฐานอำเภอหนึ่งครั้งก่อนใช้ฟังก์ชันนี้ (สำหรับฐานใหม่มีตารางนี้ใน `setup_district_db.sql` แล้ว); โปรแกรมไม่สร้างตารางนี้อัตโนมัติ
+- บันทึก SQL ของ Mapping ก่อนบันทึก PK; หาก SQL เปลี่ยนหรือคอลัมน์เดิมหาย ระบบจะแจ้งและไม่ใช้ PK เก่ากับ SQL ที่เปลี่ยนโดยอัตโนมัติ
 - กด **Generate SQL** เพื่อสร้างสคริปต์สำหรับ District Table, Host Store/Real Tables และ Host Procedure; สคริปต์ใช้ InnoDB/utf8mb4 และ Procedure จะลบข้อมูลใน staging หลัง merge
 - แต่ละแท็บรองรับ **Copy**, **บันทึก .sql** และ **รันสร้างใน District DB/Cloud DB**; การ Execute ต้องยืนยันก่อน และไม่อนุญาตให้ทำระหว่างมีงานซิงค์
 - การรัน DDL อาจ commit โดยอัตโนมัติและบางคำสั่งอาจสำเร็จก่อนคำสั่งถัดไปล้มเหลว ควรสำรองฐานข้อมูลและตรวจสอบสคริปต์ก่อนใช้งานจริง

@@ -15,7 +15,7 @@ from ui_theme import (
     add_tooltip, create_caption_label, create_card_section,
     create_ghost_button, create_info_button, create_muted_label,
     create_small_button, create_success_button, create_teal_button,
-    ctk_widgets as ttk,
+    widgets as ttk,
 )
 from sync_engine import (
     check_vpn_port, get_hospital_port, load_config,

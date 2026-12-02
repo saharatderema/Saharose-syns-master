@@ -29,7 +29,7 @@ echo Running PyInstaller...
     --onedir ^
     --windowed ^
     --icon "%CD%\app_icon.ico" ^
-    --collect-all customtkinter ^
+    --collect-all ttkbootstrap ^
     --collect-all mysql.connector ^
     --exclude-module _mysql_connector ^
     --exclude-module libmysql ^

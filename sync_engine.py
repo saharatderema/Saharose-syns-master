@@ -881,6 +881,80 @@ def get_sql_mappings(district_db):
         connection.close()
 
 
+def mapping_sql_fingerprint(query):
+    return hashlib.sha256(str(query or "").strip().encode("utf-8")).hexdigest()
+
+
+def _validate_mapping_primary_keys(columns):
+    if not isinstance(columns, list):
+        raise ValueError("รายการ PK ต้องเป็นรายการชื่อคอลัมน์")
+    seen = set()
+    for column in columns:
+        _validate_dynamic_identifier(column, "คอลัมน์ PK")
+        key = column.casefold()
+        if key in seen:
+            raise ValueError(f"พบคอลัมน์ PK ซ้ำ: {column}")
+        seen.add(key)
+    return columns
+
+
+def get_mapping_primary_keys(district_db, mapping_id):
+    connection = get_district_connection(district_db)
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            "SELECT sql_sha256, columns_json FROM sql_mapping_primary_keys WHERE mapping_id=%s",
+            (int(mapping_id),),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            return None
+        if not isinstance(row[0], str) or re.fullmatch(r"[0-9a-f]{64}", row[0]) is None:
+            raise ValueError(f"ลายนิ้วมือ SQL ของ Mapping {mapping_id} ไม่ถูกต้อง")
+        try:
+            columns = json.loads(row[1])
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"ข้อมูล PK ของ Mapping {mapping_id} ไม่ถูกต้อง") from error
+        return {"sql_sha256": row[0], "columns": _validate_mapping_primary_keys(columns)}
+    finally:
+        connection.close()
+
+
+def save_mapping_primary_keys(district_db, mapping_id, query, columns):
+    columns = _validate_mapping_primary_keys(columns)
+    if not str(query or "").strip():
+        raise ValueError("ต้องบันทึก SQL ของ Mapping ก่อนบันทึก PK")
+    fingerprint = mapping_sql_fingerprint(query)
+    connection = get_district_connection(district_db)
+    try:
+        cursor = connection.cursor()
+        cursor.execute(
+            "SELECT jhcis_extract_sql FROM sql_mapping WHERE id=%s FOR UPDATE",
+            (int(mapping_id),),
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise ValueError(f"ไม่พบ Mapping id {mapping_id}")
+        if mapping_sql_fingerprint(row[0]) != fingerprint:
+            raise ValueError("SQL ในฐานอำเภอเปลี่ยนแล้ว กรุณาโหลด Mapping ใหม่ก่อนบันทึก PK")
+        cursor.execute(
+            """
+            INSERT INTO sql_mapping_primary_keys (mapping_id, sql_sha256, columns_json)
+            VALUES (%s, %s, %s)
+            ON DUPLICATE KEY UPDATE sql_sha256=VALUES(sql_sha256),
+                                    columns_json=VALUES(columns_json)
+            """,
+            (int(mapping_id), fingerprint, json.dumps(columns, ensure_ascii=False)),
+        )
+        connection.commit()
+        return {"sql_sha256": fingerprint, "columns": list(columns)}
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
 def save_sql_mapping(district_db, mapping):
     task_code = str(mapping.get("task_code", "")).strip().upper()
     task_name = str(mapping.get("task_name", "")).strip()

@@ -11976,3 +11976,1780 @@
 2026-12-02 08:21:38,757 [INFO] [COMMUNITY_SERVICE] Step 4: merge สำเร็จ (1 แถว)
 2026-12-02 08:21:48,870 [INFO] หยุด Auto-Scheduler แล้ว
 2026-12-02 08:37:24,422 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 11:05:47,864 [INFO] package: mysql.connector.plugins
+2026-12-02 11:05:47,865 [INFO] plugin_name: caching_sha2_password
+2026-12-02 11:05:47,865 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 11:05:55,587 [INFO] package: mysql.connector.plugins
+2026-12-02 11:05:55,587 [INFO] plugin_name: mysql_native_password
+2026-12-02 11:05:55,590 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 11:06:08,458 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 11:23:43,228 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 11:23:53,878 [INFO] package: mysql.connector.plugins
+2026-12-02 11:23:53,878 [INFO] plugin_name: caching_sha2_password
+2026-12-02 11:23:53,879 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 11:23:57,030 [INFO] package: mysql.connector.plugins
+2026-12-02 11:23:57,031 [INFO] plugin_name: mysql_native_password
+2026-12-02 11:23:57,033 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 11:45:05,631 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-12-02 11:45:05,685 [INFO] [PERSON] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-12-02 11:45:05,774 [INFO] [PERSON] เริ่มบันทึกข้อมูลเข้า org_person
+2026-12-02 11:45:05,848 [INFO] [PERSON] 09491: บันทึก 500 แถวเข้า org_person
+2026-12-02 11:45:05,898 [INFO] [PERSON] 09491: บันทึก 1000 แถวเข้า org_person
+2026-12-02 11:45:05,965 [INFO] [PERSON] 09491: บันทึก 1500 แถวเข้า org_person
+2026-12-02 11:45:06,015 [INFO] [PERSON] 09491: บันทึก 2000 แถวเข้า org_person
+2026-12-02 11:45:06,070 [INFO] [PERSON] 09491: บันทึก 2500 แถวเข้า org_person
+2026-12-02 11:45:06,119 [INFO] [PERSON] 09491: บันทึก 3000 แถวเข้า org_person
+2026-12-02 11:45:06,190 [INFO] [PERSON] 09491: บันทึก 3500 แถวเข้า org_person
+2026-12-02 11:45:06,239 [INFO] [PERSON] 09491: บันทึก 4000 แถวเข้า org_person
+2026-12-02 11:45:06,295 [INFO] [PERSON] 09491: บันทึก 4500 แถวเข้า org_person
+2026-12-02 11:45:06,376 [INFO] [PERSON] 09491: บันทึก 5000 แถวเข้า org_person
+2026-12-02 11:45:06,478 [INFO] [PERSON] 09491: บันทึก 5500 แถวเข้า org_person
+2026-12-02 11:45:06,522 [INFO] [PERSON] 09491: บันทึก 5806 แถวเข้า org_person
+2026-12-02 11:45:06,522 [INFO] [PERSON] 09491: ดึงเข้า org_person สำเร็จ (5806 แถว)
+2026-12-02 11:45:06,530 [INFO] [ADDRESS] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-12-02 11:45:06,715 [INFO] [ADDRESS] เริ่มบันทึกข้อมูลเข้า org_address
+2026-12-02 11:45:06,822 [INFO] [ADDRESS] 09491: บันทึก 500 แถวเข้า org_address
+2026-12-02 11:45:06,859 [INFO] [ADDRESS] 09491: บันทึก 1000 แถวเข้า org_address
+2026-12-02 11:45:06,891 [INFO] [ADDRESS] 09491: บันทึก 1500 แถวเข้า org_address
+2026-12-02 11:45:06,947 [INFO] [ADDRESS] 09491: บันทึก 2000 แถวเข้า org_address
+2026-12-02 11:45:06,990 [INFO] [ADDRESS] 09491: บันทึก 2500 แถวเข้า org_address
+2026-12-02 11:45:07,035 [INFO] [ADDRESS] 09491: บันทึก 3000 แถวเข้า org_address
+2026-12-02 11:45:07,079 [INFO] [ADDRESS] 09491: บันทึก 3500 แถวเข้า org_address
+2026-12-02 11:45:07,124 [INFO] [ADDRESS] 09491: บันทึก 4000 แถวเข้า org_address
+2026-12-02 11:45:07,170 [INFO] [ADDRESS] 09491: บันทึก 4500 แถวเข้า org_address
+2026-12-02 11:45:07,217 [INFO] [ADDRESS] 09491: บันทึก 5000 แถวเข้า org_address
+2026-12-02 11:45:07,257 [INFO] [ADDRESS] 09491: บันทึก 5500 แถวเข้า org_address
+2026-12-02 11:45:07,306 [INFO] [ADDRESS] 09491: บันทึก 6000 แถวเข้า org_address
+2026-12-02 11:45:07,339 [INFO] [ADDRESS] 09491: บันทึก 6500 แถวเข้า org_address
+2026-12-02 11:45:07,377 [INFO] [ADDRESS] 09491: บันทึก 7000 แถวเข้า org_address
+2026-12-02 11:45:07,407 [INFO] [ADDRESS] 09491: บันทึก 7500 แถวเข้า org_address
+2026-12-02 11:45:07,455 [INFO] [ADDRESS] 09491: บันทึก 8000 แถวเข้า org_address
+2026-12-02 11:45:07,519 [INFO] [ADDRESS] 09491: บันทึก 8500 แถวเข้า org_address
+2026-12-02 11:45:07,555 [INFO] [ADDRESS] 09491: บันทึก 8834 แถวเข้า org_address
+2026-12-02 11:45:07,556 [INFO] [ADDRESS] 09491: ดึงเข้า org_address สำเร็จ (8834 แถว)
+2026-12-02 11:45:07,567 [INFO] [SERVICE] อ่าน SQL จาก JHCIS (รพ.สต.ตูหยง)
+2026-12-02 11:45:09,137 [INFO] [SERVICE] เริ่มบันทึกข้อมูลเข้า org_service
+2026-12-02 11:45:09,518 [INFO] [SERVICE] 09491: บันทึก 500 แถวเข้า org_service
+2026-12-02 11:45:09,623 [INFO] [SERVICE] 09491: บันทึก 1000 แถวเข้า org_service
+2026-12-02 11:45:09,699 [INFO] [SERVICE] 09491: บันทึก 1500 แถวเข้า org_service
+2026-12-02 11:45:09,871 [INFO] [SERVICE] 09491: บันทึก 2000 แถวเข้า org_service
+2026-12-02 11:45:10,000 [INFO] [SERVICE] 09491: บันทึก 2500 แถวเข้า org_service
+2026-12-02 11:45:10,105 [INFO] [SERVICE] 09491: บันทึก 3000 แถวเข้า org_service
+2026-12-02 11:45:10,174 [INFO] [SERVICE] 09491: บันทึก 3500 แถวเข้า org_service
+2026-12-02 11:45:10,247 [INFO] [SERVICE] 09491: บันทึก 4000 แถวเข้า org_service
+2026-12-02 11:45:10,335 [INFO] [SERVICE] 09491: บันทึก 4500 แถวเข้า org_service
+2026-12-02 11:45:10,446 [INFO] [SERVICE] 09491: บันทึก 5000 แถวเข้า org_service
+2026-12-02 11:45:10,531 [INFO] [SERVICE] 09491: บันทึก 5500 แถวเข้า org_service
+2026-12-02 11:45:10,666 [INFO] [SERVICE] 09491: บันทึก 6000 แถวเข้า org_service
+2026-12-02 11:45:10,774 [INFO] [SERVICE] 09491: บันทึก 6500 แถวเข้า org_service
+2026-12-02 11:45:10,857 [INFO] [SERVICE] 09491: บันทึก 7000 แถวเข้า org_service
+2026-12-02 11:45:10,979 [INFO] [SERVICE] 09491: บันทึก 7500 แถวเข้า org_service
+2026-12-02 11:45:11,077 [INFO] [SERVICE] 09491: บันทึก 8000 แถวเข้า org_service
+2026-12-02 11:45:11,192 [INFO] [SERVICE] 09491: บันทึก 8500 แถวเข้า org_service
+2026-12-02 11:45:11,317 [INFO] [SERVICE] 09491: บันทึก 9000 แถวเข้า org_service
+2026-12-02 11:45:11,434 [INFO] [SERVICE] 09491: บันทึก 9500 แถวเข้า org_service
+2026-12-02 11:45:11,528 [INFO] [SERVICE] 09491: บันทึก 10000 แถวเข้า org_service
+2026-12-02 11:45:11,624 [INFO] [SERVICE] 09491: บันทึก 10500 แถวเข้า org_service
+2026-12-02 11:45:11,729 [INFO] [SERVICE] 09491: บันทึก 11000 แถวเข้า org_service
+2026-12-02 11:45:11,823 [INFO] [SERVICE] 09491: บันทึก 11500 แถวเข้า org_service
+2026-12-02 11:45:11,946 [INFO] [SERVICE] 09491: บันทึก 12000 แถวเข้า org_service
+2026-12-02 11:45:12,041 [INFO] [SERVICE] 09491: บันทึก 12500 แถวเข้า org_service
+2026-12-02 11:45:12,141 [INFO] [SERVICE] 09491: บันทึก 13000 แถวเข้า org_service
+2026-12-02 11:45:12,247 [INFO] [SERVICE] 09491: บันทึก 13500 แถวเข้า org_service
+2026-12-02 11:45:12,345 [INFO] [SERVICE] 09491: บันทึก 14000 แถวเข้า org_service
+2026-12-02 11:45:12,475 [INFO] [SERVICE] 09491: บันทึก 14500 แถวเข้า org_service
+2026-12-02 11:45:12,563 [INFO] [SERVICE] 09491: บันทึก 15000 แถวเข้า org_service
+2026-12-02 11:45:12,655 [INFO] [SERVICE] 09491: บันทึก 15500 แถวเข้า org_service
+2026-12-02 11:45:12,748 [INFO] [SERVICE] 09491: บันทึก 16000 แถวเข้า org_service
+2026-12-02 11:45:12,840 [INFO] [SERVICE] 09491: บันทึก 16500 แถวเข้า org_service
+2026-12-02 11:45:12,951 [INFO] [SERVICE] 09491: บันทึก 17000 แถวเข้า org_service
+2026-12-02 11:45:13,072 [INFO] [SERVICE] 09491: บันทึก 17500 แถวเข้า org_service
+2026-12-02 11:45:13,130 [INFO] [SERVICE] 09491: บันทึก 18000 แถวเข้า org_service
+2026-12-02 11:45:13,232 [INFO] [SERVICE] 09491: บันทึก 18500 แถวเข้า org_service
+2026-12-02 11:45:13,327 [INFO] [SERVICE] 09491: บันทึก 19000 แถวเข้า org_service
+2026-12-02 11:45:13,415 [INFO] [SERVICE] 09491: บันทึก 19500 แถวเข้า org_service
+2026-12-02 11:45:13,511 [INFO] [SERVICE] 09491: บันทึก 20000 แถวเข้า org_service
+2026-12-02 11:45:13,577 [INFO] [SERVICE] 09491: บันทึก 20500 แถวเข้า org_service
+2026-12-02 11:45:13,680 [INFO] [SERVICE] 09491: บันทึก 21000 แถวเข้า org_service
+2026-12-02 11:45:13,759 [INFO] [SERVICE] 09491: บันทึก 21500 แถวเข้า org_service
+2026-12-02 11:45:13,868 [INFO] [SERVICE] 09491: บันทึก 22000 แถวเข้า org_service
+2026-12-02 11:45:13,924 [INFO] [SERVICE] 09491: บันทึก 22500 แถวเข้า org_service
+2026-12-02 11:45:14,012 [INFO] [SERVICE] 09491: บันทึก 23000 แถวเข้า org_service
+2026-12-02 11:45:14,097 [INFO] [SERVICE] 09491: บันทึก 23500 แถวเข้า org_service
+2026-12-02 11:45:14,184 [INFO] [SERVICE] 09491: บันทึก 24000 แถวเข้า org_service
+2026-12-02 11:45:14,286 [INFO] [SERVICE] 09491: บันทึก 24500 แถวเข้า org_service
+2026-12-02 11:45:14,400 [INFO] [SERVICE] 09491: บันทึก 25000 แถวเข้า org_service
+2026-12-02 11:45:14,532 [INFO] [SERVICE] 09491: บันทึก 25500 แถวเข้า org_service
+2026-12-02 11:45:14,631 [INFO] [SERVICE] 09491: บันทึก 26000 แถวเข้า org_service
+2026-12-02 11:45:14,763 [INFO] [SERVICE] 09491: บันทึก 26500 แถวเข้า org_service
+2026-12-02 11:45:14,890 [INFO] [SERVICE] 09491: บันทึก 27000 แถวเข้า org_service
+2026-12-02 11:45:14,997 [INFO] [SERVICE] 09491: บันทึก 27500 แถวเข้า org_service
+2026-12-02 11:45:15,076 [INFO] [SERVICE] 09491: บันทึก 28000 แถวเข้า org_service
+2026-12-02 11:45:15,193 [INFO] [SERVICE] 09491: บันทึก 28500 แถวเข้า org_service
+2026-12-02 11:45:15,314 [INFO] [SERVICE] 09491: บันทึก 29000 แถวเข้า org_service
+2026-12-02 11:45:15,432 [INFO] [SERVICE] 09491: บันทึก 29500 แถวเข้า org_service
+2026-12-02 11:45:15,545 [INFO] [SERVICE] 09491: บันทึก 30000 แถวเข้า org_service
+2026-12-02 11:45:15,669 [INFO] [SERVICE] 09491: บันทึก 30500 แถวเข้า org_service
+2026-12-02 11:45:15,782 [INFO] [SERVICE] 09491: บันทึก 31000 แถวเข้า org_service
+2026-12-02 11:45:15,891 [INFO] [SERVICE] 09491: บันทึก 31500 แถวเข้า org_service
+2026-12-02 11:45:15,993 [INFO] [SERVICE] 09491: บันทึก 32000 แถวเข้า org_service
+2026-12-02 11:45:16,059 [INFO] [SERVICE] 09491: บันทึก 32500 แถวเข้า org_service
+2026-12-02 11:45:16,471 [INFO] [SERVICE] 09491: บันทึก 33000 แถวเข้า org_service
+2026-12-02 11:45:16,537 [INFO] [SERVICE] 09491: บันทึก 33500 แถวเข้า org_service
+2026-12-02 11:45:16,624 [INFO] [SERVICE] 09491: บันทึก 34000 แถวเข้า org_service
+2026-12-02 11:45:16,696 [INFO] [SERVICE] 09491: บันทึก 34500 แถวเข้า org_service
+2026-12-02 11:45:16,746 [INFO] [SERVICE] 09491: บันทึก 35000 แถวเข้า org_service
+2026-12-02 11:45:16,819 [INFO] [SERVICE] 09491: บันทึก 35500 แถวเข้า org_service
+2026-12-02 11:45:16,938 [INFO] [SERVICE] 09491: บันทึก 36000 แถวเข้า org_service
+2026-12-02 11:45:17,011 [INFO] [SERVICE] 09491: บันทึก 36500 แถวเข้า org_service
+2026-12-02 11:45:17,146 [INFO] [SERVICE] 09491: บันทึก 37000 แถวเข้า org_service
+2026-12-02 11:45:17,223 [INFO] [SERVICE] 09491: บันทึก 37500 แถวเข้า org_service
+2026-12-02 11:45:17,317 [INFO] [SERVICE] 09491: บันทึก 38000 แถวเข้า org_service
+2026-12-02 11:45:17,403 [INFO] [SERVICE] 09491: บันทึก 38500 แถวเข้า org_service
+2026-12-02 11:45:17,451 [INFO] [SERVICE] 09491: บันทึก 39000 แถวเข้า org_service
+2026-12-02 11:45:17,539 [INFO] [SERVICE] 09491: บันทึก 39500 แถวเข้า org_service
+2026-12-02 11:45:17,615 [INFO] [SERVICE] 09491: บันทึก 40000 แถวเข้า org_service
+2026-12-02 11:45:17,698 [INFO] [SERVICE] 09491: บันทึก 40500 แถวเข้า org_service
+2026-12-02 11:45:17,799 [INFO] [SERVICE] 09491: บันทึก 41000 แถวเข้า org_service
+2026-12-02 11:45:17,878 [INFO] [SERVICE] 09491: บันทึก 41500 แถวเข้า org_service
+2026-12-02 11:45:18,300 [INFO] [SERVICE] 09491: บันทึก 42000 แถวเข้า org_service
+2026-12-02 11:45:18,367 [INFO] [SERVICE] 09491: บันทึก 42500 แถวเข้า org_service
+2026-12-02 11:45:18,447 [INFO] [SERVICE] 09491: บันทึก 43000 แถวเข้า org_service
+2026-12-02 11:45:18,534 [INFO] [SERVICE] 09491: บันทึก 43500 แถวเข้า org_service
+2026-12-02 11:45:18,636 [INFO] [SERVICE] 09491: บันทึก 44000 แถวเข้า org_service
+2026-12-02 11:45:18,805 [INFO] [SERVICE] 09491: บันทึก 44500 แถวเข้า org_service
+2026-12-02 11:45:18,862 [INFO] [SERVICE] 09491: บันทึก 45000 แถวเข้า org_service
+2026-12-02 11:45:18,936 [INFO] [SERVICE] 09491: บันทึก 45500 แถวเข้า org_service
+2026-12-02 11:45:18,993 [INFO] [SERVICE] 09491: บันทึก 46000 แถวเข้า org_service
+2026-12-02 11:45:19,132 [INFO] [SERVICE] 09491: บันทึก 46500 แถวเข้า org_service
+2026-12-02 11:45:19,451 [INFO] [SERVICE] 09491: บันทึก 47000 แถวเข้า org_service
+2026-12-02 11:45:19,588 [INFO] [SERVICE] 09491: บันทึก 47500 แถวเข้า org_service
+2026-12-02 11:45:19,653 [INFO] [SERVICE] 09491: บันทึก 48000 แถวเข้า org_service
+2026-12-02 11:45:19,753 [INFO] [SERVICE] 09491: บันทึก 48500 แถวเข้า org_service
+2026-12-02 11:45:19,840 [INFO] [SERVICE] 09491: บันทึก 49000 แถวเข้า org_service
+2026-12-02 11:45:19,933 [INFO] [SERVICE] 09491: บันทึก 49500 แถวเข้า org_service
+2026-12-02 11:45:20,070 [INFO] [SERVICE] 09491: บันทึก 50000 แถวเข้า org_service
+2026-12-02 11:45:20,153 [INFO] [SERVICE] 09491: บันทึก 50500 แถวเข้า org_service
+2026-12-02 11:45:20,273 [INFO] [SERVICE] 09491: บันทึก 51000 แถวเข้า org_service
+2026-12-02 11:45:20,355 [INFO] [SERVICE] 09491: บันทึก 51500 แถวเข้า org_service
+2026-12-02 11:45:20,492 [INFO] [SERVICE] 09491: บันทึก 52000 แถวเข้า org_service
+2026-12-02 11:45:20,568 [INFO] [SERVICE] 09491: บันทึก 52500 แถวเข้า org_service
+2026-12-02 11:45:20,684 [INFO] [SERVICE] 09491: บันทึก 53000 แถวเข้า org_service
+2026-12-02 11:45:20,980 [INFO] [SERVICE] 09491: บันทึก 53500 แถวเข้า org_service
+2026-12-02 11:45:21,097 [INFO] [SERVICE] 09491: บันทึก 54000 แถวเข้า org_service
+2026-12-02 11:45:21,180 [INFO] [SERVICE] 09491: บันทึก 54500 แถวเข้า org_service
+2026-12-02 11:45:21,297 [INFO] [SERVICE] 09491: บันทึก 55000 แถวเข้า org_service
+2026-12-02 11:45:21,442 [INFO] [SERVICE] 09491: บันทึก 55500 แถวเข้า org_service
+2026-12-02 11:45:21,516 [INFO] [SERVICE] 09491: บันทึก 56000 แถวเข้า org_service
+2026-12-02 11:45:21,584 [INFO] [SERVICE] 09491: บันทึก 56500 แถวเข้า org_service
+2026-12-02 11:45:21,715 [INFO] [SERVICE] 09491: บันทึก 57000 แถวเข้า org_service
+2026-12-02 11:45:21,876 [INFO] [SERVICE] 09491: บันทึก 57500 แถวเข้า org_service
+2026-12-02 11:45:21,926 [INFO] [SERVICE] 09491: บันทึก 58000 แถวเข้า org_service
+2026-12-02 11:45:22,048 [INFO] [SERVICE] 09491: บันทึก 58500 แถวเข้า org_service
+2026-12-02 11:45:22,423 [INFO] [SERVICE] 09491: บันทึก 59000 แถวเข้า org_service
+2026-12-02 11:45:22,511 [INFO] [SERVICE] 09491: บันทึก 59500 แถวเข้า org_service
+2026-12-02 11:45:22,607 [INFO] [SERVICE] 09491: บันทึก 60000 แถวเข้า org_service
+2026-12-02 11:45:22,668 [INFO] [SERVICE] 09491: บันทึก 60500 แถวเข้า org_service
+2026-12-02 11:45:22,748 [INFO] [SERVICE] 09491: บันทึก 61000 แถวเข้า org_service
+2026-12-02 11:45:22,848 [INFO] [SERVICE] 09491: บันทึก 61500 แถวเข้า org_service
+2026-12-02 11:45:22,997 [INFO] [SERVICE] 09491: บันทึก 62000 แถวเข้า org_service
+2026-12-02 11:45:23,094 [INFO] [SERVICE] 09491: บันทึก 62500 แถวเข้า org_service
+2026-12-02 11:45:23,181 [INFO] [SERVICE] 09491: บันทึก 63000 แถวเข้า org_service
+2026-12-02 11:45:23,294 [INFO] [SERVICE] 09491: บันทึก 63500 แถวเข้า org_service
+2026-12-02 11:45:23,379 [INFO] [SERVICE] 09491: บันทึก 64000 แถวเข้า org_service
+2026-12-02 11:45:23,492 [INFO] [SERVICE] 09491: บันทึก 64500 แถวเข้า org_service
+2026-12-02 11:45:23,570 [INFO] [SERVICE] 09491: บันทึก 65000 แถวเข้า org_service
+2026-12-02 11:45:23,681 [INFO] [SERVICE] 09491: บันทึก 65500 แถวเข้า org_service
+2026-12-02 11:45:23,769 [INFO] [SERVICE] 09491: บันทึก 66000 แถวเข้า org_service
+2026-12-02 11:45:23,858 [INFO] [SERVICE] 09491: บันทึก 66500 แถวเข้า org_service
+2026-12-02 11:45:23,969 [INFO] [SERVICE] 09491: บันทึก 67000 แถวเข้า org_service
+2026-12-02 11:45:24,015 [INFO] [SERVICE] 09491: บันทึก 67500 แถวเข้า org_service
+2026-12-02 11:45:24,141 [INFO] [SERVICE] 09491: บันทึก 68000 แถวเข้า org_service
+2026-12-02 11:45:24,540 [INFO] [SERVICE] 09491: บันทึก 68500 แถวเข้า org_service
+2026-12-02 11:45:24,613 [INFO] [SERVICE] 09491: บันทึก 69000 แถวเข้า org_service
+2026-12-02 11:45:24,669 [INFO] [SERVICE] 09491: บันทึก 69500 แถวเข้า org_service
+2026-12-02 11:45:24,733 [INFO] [SERVICE] 09491: บันทึก 70000 แถวเข้า org_service
+2026-12-02 11:45:24,780 [INFO] [SERVICE] 09491: บันทึก 70500 แถวเข้า org_service
+2026-12-02 11:45:24,853 [INFO] [SERVICE] 09491: บันทึก 71000 แถวเข้า org_service
+2026-12-02 11:45:24,993 [INFO] [SERVICE] 09491: บันทึก 71500 แถวเข้า org_service
+2026-12-02 11:45:25,134 [INFO] [SERVICE] 09491: บันทึก 72000 แถวเข้า org_service
+2026-12-02 11:45:25,213 [INFO] [SERVICE] 09491: บันทึก 72500 แถวเข้า org_service
+2026-12-02 11:45:25,324 [INFO] [SERVICE] 09491: บันทึก 73000 แถวเข้า org_service
+2026-12-02 11:45:25,417 [INFO] [SERVICE] 09491: บันทึก 73500 แถวเข้า org_service
+2026-12-02 11:45:25,539 [INFO] [SERVICE] 09491: บันทึก 74000 แถวเข้า org_service
+2026-12-02 11:45:25,625 [INFO] [SERVICE] 09491: บันทึก 74500 แถวเข้า org_service
+2026-12-02 11:45:25,721 [INFO] [SERVICE] 09491: บันทึก 75000 แถวเข้า org_service
+2026-12-02 11:45:25,791 [INFO] [SERVICE] 09491: บันทึก 75500 แถวเข้า org_service
+2026-12-02 11:45:25,914 [INFO] [SERVICE] 09491: บันทึก 76000 แถวเข้า org_service
+2026-12-02 11:45:26,015 [INFO] [SERVICE] 09491: บันทึก 76500 แถวเข้า org_service
+2026-12-02 11:45:26,141 [INFO] [SERVICE] 09491: บันทึก 77000 แถวเข้า org_service
+2026-12-02 11:45:26,251 [INFO] [SERVICE] 09491: บันทึก 77500 แถวเข้า org_service
+2026-12-02 11:45:26,380 [INFO] [SERVICE] 09491: บันทึก 78000 แถวเข้า org_service
+2026-12-02 11:45:26,429 [INFO] [SERVICE] 09491: บันทึก 78500 แถวเข้า org_service
+2026-12-02 11:45:26,489 [INFO] [SERVICE] 09491: บันทึก 79000 แถวเข้า org_service
+2026-12-02 11:45:26,620 [INFO] [SERVICE] 09491: บันทึก 79440 แถวเข้า org_service
+2026-12-02 11:45:26,621 [INFO] [SERVICE] 09491: ดึงเข้า org_service สำเร็จ (79440 แถว)
+2026-12-02 11:45:32,986 [INFO] [Sync Options] บันทึก: โหมด Full | ย้อนหลัง 3 วัน | ขอบเขต เฉพาะที่เลือก
+2026-12-02 11:45:33,038 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:33,104 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 12949 รายการ
+2026-12-02 11:45:33,104 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 12949 แถว)
+2026-12-02 11:45:33,289 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 11:45:33,362 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 11:45:33,540 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/12949)
+2026-12-02 11:45:33,651 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1000/12949)
+2026-12-02 11:45:33,747 [INFO] [PERSON] Step 3: ส่งเข้า store_person (1500/12949)
+2026-12-02 11:45:33,845 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2000/12949)
+2026-12-02 11:45:33,964 [INFO] [PERSON] Step 3: ส่งเข้า store_person (2500/12949)
+2026-12-02 11:45:34,118 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3000/12949)
+2026-12-02 11:45:34,231 [INFO] [PERSON] Step 3: ส่งเข้า store_person (3500/12949)
+2026-12-02 11:45:34,358 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4000/12949)
+2026-12-02 11:45:34,492 [INFO] [PERSON] Step 3: ส่งเข้า store_person (4500/12949)
+2026-12-02 11:45:34,608 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5000/12949)
+2026-12-02 11:45:34,721 [INFO] [PERSON] Step 3: ส่งเข้า store_person (5500/12949)
+2026-12-02 11:45:34,822 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6000/12949)
+2026-12-02 11:45:34,934 [INFO] [PERSON] Step 3: ส่งเข้า store_person (6500/12949)
+2026-12-02 11:45:35,051 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7000/12949)
+2026-12-02 11:45:35,167 [INFO] [PERSON] Step 3: ส่งเข้า store_person (7500/12949)
+2026-12-02 11:45:35,281 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8000/12949)
+2026-12-02 11:45:35,399 [INFO] [PERSON] Step 3: ส่งเข้า store_person (8500/12949)
+2026-12-02 11:45:35,507 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9000/12949)
+2026-12-02 11:45:35,614 [INFO] [PERSON] Step 3: ส่งเข้า store_person (9500/12949)
+2026-12-02 11:45:35,722 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10000/12949)
+2026-12-02 11:45:35,831 [INFO] [PERSON] Step 3: ส่งเข้า store_person (10500/12949)
+2026-12-02 11:45:35,949 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11000/12949)
+2026-12-02 11:45:36,069 [INFO] [PERSON] Step 3: ส่งเข้า store_person (11500/12949)
+2026-12-02 11:45:36,186 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12000/12949)
+2026-12-02 11:45:36,303 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12500/12949)
+2026-12-02 11:45:36,399 [INFO] [PERSON] Step 3: ส่งเข้า store_person (12949/12949)
+2026-12-02 11:45:36,399 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 11:45:36,854 [INFO] [PERSON] Step 4: merge สำเร็จ (12949 แถว)
+2026-12-02 11:45:36,899 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:36,972 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 15825 รายการ
+2026-12-02 11:45:36,972 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 15825 แถว)
+2026-12-02 11:45:37,164 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 11:45:37,235 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:37,236 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 11:45:37,388 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/15825)
+2026-12-02 11:45:37,493 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (1000/15825)
+2026-12-02 11:45:37,591 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (1500/15825)
+2026-12-02 11:45:37,690 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (2000/15825)
+2026-12-02 11:45:37,797 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (2500/15825)
+2026-12-02 11:45:37,897 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (3000/15825)
+2026-12-02 11:45:37,995 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (3500/15825)
+2026-12-02 11:45:38,088 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (4000/15825)
+2026-12-02 11:45:38,176 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (4500/15825)
+2026-12-02 11:45:38,266 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (5000/15825)
+2026-12-02 11:45:38,361 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (5500/15825)
+2026-12-02 11:45:38,469 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (6000/15825)
+2026-12-02 11:45:38,573 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (6500/15825)
+2026-12-02 11:45:38,676 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (7000/15825)
+2026-12-02 11:45:38,772 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (7500/15825)
+2026-12-02 11:45:38,868 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (8000/15825)
+2026-12-02 11:45:38,957 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (8500/15825)
+2026-12-02 11:45:39,053 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (9000/15825)
+2026-12-02 11:45:39,138 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (9500/15825)
+2026-12-02 11:45:39,225 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (10000/15825)
+2026-12-02 11:45:39,316 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (10500/15825)
+2026-12-02 11:45:39,408 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (11000/15825)
+2026-12-02 11:45:39,498 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (11500/15825)
+2026-12-02 11:45:39,599 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (12000/15825)
+2026-12-02 11:45:39,696 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (12500/15825)
+2026-12-02 11:45:39,795 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (13000/15825)
+2026-12-02 11:45:39,892 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (13500/15825)
+2026-12-02 11:45:39,993 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (14000/15825)
+2026-12-02 11:45:40,098 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (14500/15825)
+2026-12-02 11:45:40,186 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (15000/15825)
+2026-12-02 11:45:40,282 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (15500/15825)
+2026-12-02 11:45:40,359 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (15825/15825)
+2026-12-02 11:45:40,360 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 11:45:41,016 [INFO] [ADDRESS] Step 4: merge สำเร็จ (15825 แถว)
+2026-12-02 11:45:41,062 [INFO] [DEATH] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:41,135 [INFO] [DEATH] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 556 รายการ
+2026-12-02 11:45:41,137 [INFO] [DEATH] Step 2: อ่าน org_death (18 คอลัมน์, 556 แถว)
+2026-12-02 11:45:41,326 [INFO] [DEATH] Step 3: ล็อก store_death สำเร็จ
+2026-12-02 11:45:41,393 [INFO] [DEATH] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:41,393 [INFO] [DEATH] Step 3: เริ่มส่งข้อมูลเข้า store_death
+2026-12-02 11:45:41,526 [INFO] [DEATH] Step 3: ส่งเข้า store_death (500/556)
+2026-12-02 11:45:41,579 [INFO] [DEATH] Step 3: ส่งเข้า store_death (556/556)
+2026-12-02 11:45:41,581 [INFO] [DEATH] Step 4: เรียก sp_merge_death เพื่อ merge ลง real table
+2026-12-02 11:45:41,666 [INFO] [DEATH] Step 4: merge สำเร็จ (556 แถว)
+2026-12-02 11:45:41,714 [INFO] [CHRONIC] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:41,773 [INFO] [CHRONIC] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 1006 รายการ
+2026-12-02 11:45:41,774 [INFO] [CHRONIC] Step 2: อ่าน org_chronic (11 คอลัมน์, 1006 แถว)
+2026-12-02 11:45:41,963 [INFO] [CHRONIC] Step 3: ล็อก store_chronic สำเร็จ
+2026-12-02 11:45:42,030 [INFO] [CHRONIC] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:42,034 [INFO] [CHRONIC] Step 3: เริ่มส่งข้อมูลเข้า store_chronic
+2026-12-02 11:45:42,153 [INFO] [CHRONIC] Step 3: ส่งเข้า store_chronic (500/1006)
+2026-12-02 11:45:42,249 [INFO] [CHRONIC] Step 3: ส่งเข้า store_chronic (1000/1006)
+2026-12-02 11:45:42,291 [INFO] [CHRONIC] Step 3: ส่งเข้า store_chronic (1006/1006)
+2026-12-02 11:45:42,292 [INFO] [CHRONIC] Step 4: เรียก sp_merge_chronic เพื่อ merge ลง real table
+2026-12-02 11:45:42,392 [INFO] [CHRONIC] Step 4: merge สำเร็จ (1006 แถว)
+2026-12-02 11:45:42,434 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:42,491 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 12023 รายการ
+2026-12-02 11:45:42,492 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 12023 แถว)
+2026-12-02 11:45:42,678 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 11:45:42,743 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:42,744 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 11:45:42,867 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/12023)
+2026-12-02 11:45:42,961 [INFO] [CARD] Step 3: ส่งเข้า store_card (1000/12023)
+2026-12-02 11:45:43,042 [INFO] [CARD] Step 3: ส่งเข้า store_card (1500/12023)
+2026-12-02 11:45:43,124 [INFO] [CARD] Step 3: ส่งเข้า store_card (2000/12023)
+2026-12-02 11:45:43,218 [INFO] [CARD] Step 3: ส่งเข้า store_card (2500/12023)
+2026-12-02 11:45:43,309 [INFO] [CARD] Step 3: ส่งเข้า store_card (3000/12023)
+2026-12-02 11:45:43,406 [INFO] [CARD] Step 3: ส่งเข้า store_card (3500/12023)
+2026-12-02 11:45:43,489 [INFO] [CARD] Step 3: ส่งเข้า store_card (4000/12023)
+2026-12-02 11:45:43,570 [INFO] [CARD] Step 3: ส่งเข้า store_card (4500/12023)
+2026-12-02 11:45:43,644 [INFO] [CARD] Step 3: ส่งเข้า store_card (5000/12023)
+2026-12-02 11:45:43,734 [INFO] [CARD] Step 3: ส่งเข้า store_card (5500/12023)
+2026-12-02 11:45:43,815 [INFO] [CARD] Step 3: ส่งเข้า store_card (6000/12023)
+2026-12-02 11:45:43,900 [INFO] [CARD] Step 3: ส่งเข้า store_card (6500/12023)
+2026-12-02 11:45:43,987 [INFO] [CARD] Step 3: ส่งเข้า store_card (7000/12023)
+2026-12-02 11:45:44,067 [INFO] [CARD] Step 3: ส่งเข้า store_card (7500/12023)
+2026-12-02 11:45:44,148 [INFO] [CARD] Step 3: ส่งเข้า store_card (8000/12023)
+2026-12-02 11:45:44,231 [INFO] [CARD] Step 3: ส่งเข้า store_card (8500/12023)
+2026-12-02 11:45:44,311 [INFO] [CARD] Step 3: ส่งเข้า store_card (9000/12023)
+2026-12-02 11:45:44,393 [INFO] [CARD] Step 3: ส่งเข้า store_card (9500/12023)
+2026-12-02 11:45:44,481 [INFO] [CARD] Step 3: ส่งเข้า store_card (10000/12023)
+2026-12-02 11:45:44,570 [INFO] [CARD] Step 3: ส่งเข้า store_card (10500/12023)
+2026-12-02 11:45:44,648 [INFO] [CARD] Step 3: ส่งเข้า store_card (11000/12023)
+2026-12-02 11:45:44,738 [INFO] [CARD] Step 3: ส่งเข้า store_card (11500/12023)
+2026-12-02 11:45:44,835 [INFO] [CARD] Step 3: ส่งเข้า store_card (12000/12023)
+2026-12-02 11:45:44,882 [INFO] [CARD] Step 3: ส่งเข้า store_card (12023/12023)
+2026-12-02 11:45:44,883 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 11:45:45,216 [INFO] [CARD] Step 4: merge สำเร็จ (12023 แถว)
+2026-12-02 11:45:45,268 [INFO] [HOME] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:45,317 [INFO] [HOME] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 980 รายการ
+2026-12-02 11:45:45,318 [INFO] [HOME] Step 2: อ่าน org_home (39 คอลัมน์, 980 แถว)
+2026-12-02 11:45:45,507 [INFO] [HOME] Step 3: ล็อก store_home สำเร็จ
+2026-12-02 11:45:45,575 [INFO] [HOME] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:45,577 [INFO] [HOME] Step 3: เริ่มส่งข้อมูลเข้า store_home
+2026-12-02 11:45:45,762 [INFO] [HOME] Step 3: ส่งเข้า store_home (500/980)
+2026-12-02 11:45:45,893 [INFO] [HOME] Step 3: ส่งเข้า store_home (980/980)
+2026-12-02 11:45:45,894 [INFO] [HOME] Step 4: เรียก sp_merge_home เพื่อ merge ลง real table
+2026-12-02 11:45:46,045 [INFO] [HOME] Step 4: merge สำเร็จ (980 แถว)
+2026-12-02 11:45:46,088 [INFO] [VILLAGE] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:46,120 [INFO] [VILLAGE] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 5 รายการ
+2026-12-02 11:45:46,121 [INFO] [VILLAGE] Step 2: อ่าน org_village (37 คอลัมน์, 5 แถว)
+2026-12-02 11:45:46,309 [INFO] [VILLAGE] Step 3: ล็อก store_village สำเร็จ
+2026-12-02 11:45:46,376 [INFO] [VILLAGE] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:46,377 [INFO] [VILLAGE] Step 3: เริ่มส่งข้อมูลเข้า store_village
+2026-12-02 11:45:46,426 [INFO] [VILLAGE] Step 3: ส่งเข้า store_village (5/5)
+2026-12-02 11:45:46,426 [INFO] [VILLAGE] Step 4: เรียก sp_merge_village เพื่อ merge ลง real table
+2026-12-02 11:45:46,494 [INFO] [VILLAGE] Step 4: merge สำเร็จ (5 แถว)
+2026-12-02 11:45:46,538 [INFO] [DISABILITY] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:46,591 [INFO] [DISABILITY] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 109 รายการ
+2026-12-02 11:45:46,592 [INFO] [DISABILITY] Step 2: อ่าน org_disability (11 คอลัมน์, 109 แถว)
+2026-12-02 11:45:46,777 [INFO] [DISABILITY] Step 3: ล็อก store_disability สำเร็จ
+2026-12-02 11:45:46,842 [INFO] [DISABILITY] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:46,843 [INFO] [DISABILITY] Step 3: เริ่มส่งข้อมูลเข้า store_disability
+2026-12-02 11:45:46,914 [INFO] [DISABILITY] Step 3: ส่งเข้า store_disability (109/109)
+2026-12-02 11:45:46,915 [INFO] [DISABILITY] Step 4: เรียก sp_merge_disability เพื่อ merge ลง real table
+2026-12-02 11:45:46,994 [INFO] [DISABILITY] Step 4: merge สำเร็จ (109 แถว)
+2026-12-02 11:45:47,038 [INFO] [PROVIDER] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:47,101 [INFO] [PROVIDER] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 47 รายการ
+2026-12-02 11:45:47,101 [INFO] [PROVIDER] Step 2: อ่าน org_provider (17 คอลัมน์, 47 แถว)
+2026-12-02 11:45:47,294 [INFO] [PROVIDER] Step 3: ล็อก store_provider สำเร็จ
+2026-12-02 11:45:47,366 [INFO] [PROVIDER] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:47,367 [INFO] [PROVIDER] Step 3: เริ่มส่งข้อมูลเข้า store_provider
+2026-12-02 11:45:47,428 [INFO] [PROVIDER] Step 3: ส่งเข้า store_provider (47/47)
+2026-12-02 11:45:47,429 [INFO] [PROVIDER] Step 4: เรียก sp_merge_provider เพื่อ merge ลง real table
+2026-12-02 11:45:47,500 [INFO] [PROVIDER] Step 4: merge สำเร็จ (47 แถว)
+2026-12-02 11:45:47,547 [INFO] [WOMEN] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:47,605 [INFO] [WOMEN] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 1593 รายการ
+2026-12-02 11:45:47,606 [INFO] [WOMEN] Step 2: อ่าน org_women (11 คอลัมน์, 1593 แถว)
+2026-12-02 11:45:47,802 [INFO] [WOMEN] Step 3: ล็อก store_women สำเร็จ
+2026-12-02 11:45:47,879 [INFO] [WOMEN] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:47,880 [INFO] [WOMEN] Step 3: เริ่มส่งข้อมูลเข้า store_women
+2026-12-02 11:45:48,006 [INFO] [WOMEN] Step 3: ส่งเข้า store_women (500/1593)
+2026-12-02 11:45:48,125 [INFO] [WOMEN] Step 3: ส่งเข้า store_women (1000/1593)
+2026-12-02 11:45:48,211 [INFO] [WOMEN] Step 3: ส่งเข้า store_women (1500/1593)
+2026-12-02 11:45:48,264 [INFO] [WOMEN] Step 3: ส่งเข้า store_women (1593/1593)
+2026-12-02 11:45:48,264 [INFO] [WOMEN] Step 4: เรียก sp_merge_women เพื่อ merge ลง real table
+2026-12-02 11:45:48,386 [INFO] [WOMEN] Step 4: merge สำเร็จ (1593 แถว)
+2026-12-02 11:45:48,431 [INFO] [DRUGALLERGY] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:48,452 [INFO] [DRUGALLERGY] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 100 รายการ
+2026-12-02 11:45:48,455 [INFO] [DRUGALLERGY] Step 2: อ่าน org_drugallergy (14 คอลัมน์, 100 แถว)
+2026-12-02 11:45:48,655 [INFO] [DRUGALLERGY] Step 3: ล็อก store_drugallergy สำเร็จ
+2026-12-02 11:45:48,728 [INFO] [DRUGALLERGY] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:48,729 [INFO] [DRUGALLERGY] Step 3: เริ่มส่งข้อมูลเข้า store_drugallergy
+2026-12-02 11:45:48,814 [INFO] [DRUGALLERGY] Step 3: ส่งเข้า store_drugallergy (100/100)
+2026-12-02 11:45:48,815 [INFO] [DRUGALLERGY] Step 4: เรียก sp_merge_drugallergy เพื่อ merge ลง real table
+2026-12-02 11:45:48,891 [INFO] [DRUGALLERGY] Step 4: merge สำเร็จ (100 แถว)
+2026-12-02 11:45:48,940 [INFO] [FUNCTIONAL] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:49,005 [INFO] [FUNCTIONAL] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:45:49,005 [INFO] [FUNCTIONAL] Step 2: อ่าน org_functional (11 คอลัมน์, 0 แถว)
+2026-12-02 11:45:49,206 [INFO] [FUNCTIONAL] Step 3: ล็อก store_functional สำเร็จ
+2026-12-02 11:45:49,286 [INFO] [FUNCTIONAL] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:49,287 [INFO] [FUNCTIONAL] Step 3: เริ่มส่งข้อมูลเข้า store_functional
+2026-12-02 11:45:49,288 [INFO] [FUNCTIONAL] Step 4: เรียก sp_merge_functional เพื่อ merge ลง real table
+2026-12-02 11:45:49,366 [INFO] [FUNCTIONAL] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:45:49,414 [INFO] [ICF] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:49,453 [INFO] [ICF] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:45:49,453 [INFO] [ICF] Step 2: อ่าน org_icf (11 คอลัมน์, 0 แถว)
+2026-12-02 11:45:49,643 [INFO] [ICF] Step 3: ล็อก store_icf สำเร็จ
+2026-12-02 11:45:49,709 [INFO] [ICF] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:49,711 [INFO] [ICF] Step 3: เริ่มส่งข้อมูลเข้า store_icf
+2026-12-02 11:45:49,712 [INFO] [ICF] Step 4: เรียก sp_merge_icf เพื่อ merge ลง real table
+2026-12-02 11:45:49,781 [INFO] [ICF] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:45:49,826 [INFO] [SERVICE] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:45:49,947 [INFO] [SERVICE] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 79489 รายการ
+2026-12-02 11:45:49,948 [INFO] [SERVICE] Step 2: อ่าน org_service (32 คอลัมน์, 79489 แถว)
+2026-12-02 11:45:50,144 [INFO] [SERVICE] Step 3: ล็อก store_service สำเร็จ
+2026-12-02 11:45:50,222 [INFO] [SERVICE] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:45:50,223 [INFO] [SERVICE] Step 3: เริ่มส่งข้อมูลเข้า store_service
+2026-12-02 11:45:50,431 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (500/79489)
+2026-12-02 11:45:50,571 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (1000/79489)
+2026-12-02 11:45:50,693 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (1500/79489)
+2026-12-02 11:45:50,809 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (2000/79489)
+2026-12-02 11:45:50,932 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (2500/79489)
+2026-12-02 11:45:51,055 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (3000/79489)
+2026-12-02 11:45:51,178 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (3500/79489)
+2026-12-02 11:45:51,301 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (4000/79489)
+2026-12-02 11:45:51,429 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (4500/79489)
+2026-12-02 11:45:51,559 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (5000/79489)
+2026-12-02 11:45:51,679 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (5500/79489)
+2026-12-02 11:45:51,787 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (6000/79489)
+2026-12-02 11:45:51,923 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (6500/79489)
+2026-12-02 11:45:52,048 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (7000/79489)
+2026-12-02 11:45:52,178 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (7500/79489)
+2026-12-02 11:45:52,300 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (8000/79489)
+2026-12-02 11:45:52,423 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (8500/79489)
+2026-12-02 11:45:52,531 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (9000/79489)
+2026-12-02 11:45:52,661 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (9500/79489)
+2026-12-02 11:45:52,788 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (10000/79489)
+2026-12-02 11:45:52,917 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (10500/79489)
+2026-12-02 11:45:53,039 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (11000/79489)
+2026-12-02 11:45:53,161 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (11500/79489)
+2026-12-02 11:45:53,286 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (12000/79489)
+2026-12-02 11:45:53,416 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (12500/79489)
+2026-12-02 11:45:53,533 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (13000/79489)
+2026-12-02 11:45:53,659 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (13500/79489)
+2026-12-02 11:45:53,787 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (14000/79489)
+2026-12-02 11:45:53,914 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (14500/79489)
+2026-12-02 11:45:54,039 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (15000/79489)
+2026-12-02 11:45:54,160 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (15500/79489)
+2026-12-02 11:45:54,288 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (16000/79489)
+2026-12-02 11:45:54,420 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (16500/79489)
+2026-12-02 11:45:54,542 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (17000/79489)
+2026-12-02 11:45:54,677 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (17500/79489)
+2026-12-02 11:45:54,810 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (18000/79489)
+2026-12-02 11:45:54,939 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (18500/79489)
+2026-12-02 11:45:55,061 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (19000/79489)
+2026-12-02 11:45:55,439 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (19500/79489)
+2026-12-02 11:45:55,576 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (20000/79489)
+2026-12-02 11:45:55,692 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (20500/79489)
+2026-12-02 11:45:55,815 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (21000/79489)
+2026-12-02 11:45:55,943 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (21500/79489)
+2026-12-02 11:45:56,071 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (22000/79489)
+2026-12-02 11:45:56,192 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (22500/79489)
+2026-12-02 11:45:56,320 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (23000/79489)
+2026-12-02 11:45:56,447 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (23500/79489)
+2026-12-02 11:45:56,574 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (24000/79489)
+2026-12-02 11:45:56,681 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (24500/79489)
+2026-12-02 11:45:56,791 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (25000/79489)
+2026-12-02 11:45:56,915 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (25500/79489)
+2026-12-02 11:45:57,035 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (26000/79489)
+2026-12-02 11:45:57,166 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (26500/79489)
+2026-12-02 11:45:57,288 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (27000/79489)
+2026-12-02 11:45:57,400 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (27500/79489)
+2026-12-02 11:45:57,525 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (28000/79489)
+2026-12-02 11:45:57,649 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (28500/79489)
+2026-12-02 11:45:57,778 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (29000/79489)
+2026-12-02 11:45:57,899 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (29500/79489)
+2026-12-02 11:45:58,025 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (30000/79489)
+2026-12-02 11:45:58,151 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (30500/79489)
+2026-12-02 11:45:58,290 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (31000/79489)
+2026-12-02 11:45:58,427 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (31500/79489)
+2026-12-02 11:45:58,557 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (32000/79489)
+2026-12-02 11:45:58,697 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (32500/79489)
+2026-12-02 11:45:58,835 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (33000/79489)
+2026-12-02 11:45:58,962 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (33500/79489)
+2026-12-02 11:45:59,090 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (34000/79489)
+2026-12-02 11:45:59,221 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (34500/79489)
+2026-12-02 11:45:59,351 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (35000/79489)
+2026-12-02 11:45:59,484 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (35500/79489)
+2026-12-02 11:45:59,619 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (36000/79489)
+2026-12-02 11:45:59,738 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (36500/79489)
+2026-12-02 11:45:59,865 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (37000/79489)
+2026-12-02 11:45:59,998 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (37500/79489)
+2026-12-02 11:46:00,116 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (38000/79489)
+2026-12-02 11:46:00,252 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (38500/79489)
+2026-12-02 11:46:00,402 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (39000/79489)
+2026-12-02 11:46:00,528 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (39500/79489)
+2026-12-02 11:46:00,647 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (40000/79489)
+2026-12-02 11:46:00,777 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (40500/79489)
+2026-12-02 11:46:00,913 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (41000/79489)
+2026-12-02 11:46:01,042 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (41500/79489)
+2026-12-02 11:46:01,160 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (42000/79489)
+2026-12-02 11:46:01,274 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (42500/79489)
+2026-12-02 11:46:01,407 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (43000/79489)
+2026-12-02 11:46:01,540 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (43500/79489)
+2026-12-02 11:46:01,676 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (44000/79489)
+2026-12-02 11:46:01,815 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (44500/79489)
+2026-12-02 11:46:01,953 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (45000/79489)
+2026-12-02 11:46:02,082 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (45500/79489)
+2026-12-02 11:46:02,214 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (46000/79489)
+2026-12-02 11:46:02,341 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (46500/79489)
+2026-12-02 11:46:02,471 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (47000/79489)
+2026-12-02 11:46:02,604 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (47500/79489)
+2026-12-02 11:46:02,736 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (48000/79489)
+2026-12-02 11:46:02,856 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (48500/79489)
+2026-12-02 11:46:02,987 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (49000/79489)
+2026-12-02 11:46:03,118 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (49500/79489)
+2026-12-02 11:46:03,240 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (50000/79489)
+2026-12-02 11:46:03,370 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (50500/79489)
+2026-12-02 11:46:03,509 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (51000/79489)
+2026-12-02 11:46:03,646 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (51500/79489)
+2026-12-02 11:46:03,779 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (52000/79489)
+2026-12-02 11:46:03,909 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (52500/79489)
+2026-12-02 11:46:04,040 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (53000/79489)
+2026-12-02 11:46:04,175 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (53500/79489)
+2026-12-02 11:46:04,313 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (54000/79489)
+2026-12-02 11:46:04,437 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (54500/79489)
+2026-12-02 11:46:04,569 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (55000/79489)
+2026-12-02 11:46:04,703 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (55500/79489)
+2026-12-02 11:46:04,828 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (56000/79489)
+2026-12-02 11:46:04,970 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (56500/79489)
+2026-12-02 11:46:05,104 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (57000/79489)
+2026-12-02 11:46:05,237 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (57500/79489)
+2026-12-02 11:46:05,375 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (58000/79489)
+2026-12-02 11:46:05,504 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (58500/79489)
+2026-12-02 11:46:05,631 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (59000/79489)
+2026-12-02 11:46:05,751 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (59500/79489)
+2026-12-02 11:46:05,876 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (60000/79489)
+2026-12-02 11:46:06,012 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (60500/79489)
+2026-12-02 11:46:06,129 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (61000/79489)
+2026-12-02 11:46:06,258 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (61500/79489)
+2026-12-02 11:46:06,393 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (62000/79489)
+2026-12-02 11:46:06,748 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (62500/79489)
+2026-12-02 11:46:06,867 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (63000/79489)
+2026-12-02 11:46:06,995 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (63500/79489)
+2026-12-02 11:46:07,115 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (64000/79489)
+2026-12-02 11:46:07,243 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (64500/79489)
+2026-12-02 11:46:07,383 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (65000/79489)
+2026-12-02 11:46:07,505 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (65500/79489)
+2026-12-02 11:46:07,643 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (66000/79489)
+2026-12-02 11:46:07,784 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (66500/79489)
+2026-12-02 11:46:07,918 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (67000/79489)
+2026-12-02 11:46:08,042 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (67500/79489)
+2026-12-02 11:46:08,163 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (68000/79489)
+2026-12-02 11:46:08,277 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (68500/79489)
+2026-12-02 11:46:08,415 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (69000/79489)
+2026-12-02 11:46:08,540 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (69500/79489)
+2026-12-02 11:46:08,667 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (70000/79489)
+2026-12-02 11:46:08,796 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (70500/79489)
+2026-12-02 11:46:08,920 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (71000/79489)
+2026-12-02 11:46:09,046 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (71500/79489)
+2026-12-02 11:46:09,173 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (72000/79489)
+2026-12-02 11:46:09,302 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (72500/79489)
+2026-12-02 11:46:09,434 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (73000/79489)
+2026-12-02 11:46:09,563 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (73500/79489)
+2026-12-02 11:46:09,672 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (74000/79489)
+2026-12-02 11:46:09,802 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (74500/79489)
+2026-12-02 11:46:09,931 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (75000/79489)
+2026-12-02 11:46:10,054 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (75500/79489)
+2026-12-02 11:46:10,180 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (76000/79489)
+2026-12-02 11:46:10,313 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (76500/79489)
+2026-12-02 11:46:10,430 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (77000/79489)
+2026-12-02 11:46:10,559 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (77500/79489)
+2026-12-02 11:46:10,702 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (78000/79489)
+2026-12-02 11:46:10,832 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (78500/79489)
+2026-12-02 11:46:10,962 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (79000/79489)
+2026-12-02 11:46:11,091 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (79489/79489)
+2026-12-02 11:46:11,092 [INFO] [SERVICE] Step 4: เรียก sp_merge_service เพื่อ merge ลง real table
+2026-12-02 11:46:13,861 [INFO] [SERVICE] Step 4: merge สำเร็จ (79489 แถว)
+2026-12-02 11:46:13,906 [INFO] [DIAGNOSIS_OPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:13,960 [INFO] [DIAGNOSIS_OPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 1050 รายการ
+2026-12-02 11:46:13,960 [INFO] [DIAGNOSIS_OPD] Step 2: อ่าน org_diagnosis_opd (11 คอลัมน์, 1050 แถว)
+2026-12-02 11:46:14,156 [INFO] [DIAGNOSIS_OPD] Step 3: ล็อก store_diagnosis_opd สำเร็จ
+2026-12-02 11:46:14,226 [INFO] [DIAGNOSIS_OPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:14,231 [INFO] [DIAGNOSIS_OPD] Step 3: เริ่มส่งข้อมูลเข้า store_diagnosis_opd
+2026-12-02 11:46:14,365 [INFO] [DIAGNOSIS_OPD] Step 3: ส่งเข้า store_diagnosis_opd (500/1050)
+2026-12-02 11:46:14,462 [INFO] [DIAGNOSIS_OPD] Step 3: ส่งเข้า store_diagnosis_opd (1000/1050)
+2026-12-02 11:46:14,513 [INFO] [DIAGNOSIS_OPD] Step 3: ส่งเข้า store_diagnosis_opd (1050/1050)
+2026-12-02 11:46:14,514 [INFO] [DIAGNOSIS_OPD] Step 4: เรียก sp_merge_diagnosis_opd เพื่อ merge ลง real table
+2026-12-02 11:46:14,623 [INFO] [DIAGNOSIS_OPD] Step 4: merge สำเร็จ (1050 แถว)
+2026-12-02 11:46:14,724 [INFO] [DRUG_OPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:14,774 [INFO] [DRUG_OPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 702 รายการ
+2026-12-02 11:46:14,774 [INFO] [DRUG_OPD] Step 2: อ่าน org_drug_opd (16 คอลัมน์, 702 แถว)
+2026-12-02 11:46:14,963 [INFO] [DRUG_OPD] Step 3: ล็อก store_drug_opd สำเร็จ
+2026-12-02 11:46:15,040 [INFO] [DRUG_OPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:15,040 [INFO] [DRUG_OPD] Step 3: เริ่มส่งข้อมูลเข้า store_drug_opd
+2026-12-02 11:46:15,192 [INFO] [DRUG_OPD] Step 3: ส่งเข้า store_drug_opd (500/702)
+2026-12-02 11:46:15,262 [INFO] [DRUG_OPD] Step 3: ส่งเข้า store_drug_opd (702/702)
+2026-12-02 11:46:15,263 [INFO] [DRUG_OPD] Step 4: เรียก sp_merge_drug_opd เพื่อ merge ลง real table
+2026-12-02 11:46:15,359 [INFO] [DRUG_OPD] Step 4: merge สำเร็จ (702 แถว)
+2026-12-02 11:46:15,401 [INFO] [PROCEDURE_OPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:15,448 [INFO] [PROCEDURE_OPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 638 รายการ
+2026-12-02 11:46:15,449 [INFO] [PROCEDURE_OPD] Step 2: อ่าน org_procedure_opd (11 คอลัมน์, 638 แถว)
+2026-12-02 11:46:15,651 [INFO] [PROCEDURE_OPD] Step 3: ล็อก store_procedure_opd สำเร็จ
+2026-12-02 11:46:15,724 [INFO] [PROCEDURE_OPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:15,725 [INFO] [PROCEDURE_OPD] Step 3: เริ่มส่งข้อมูลเข้า store_procedure_opd
+2026-12-02 11:46:15,857 [INFO] [PROCEDURE_OPD] Step 3: ส่งเข้า store_procedure_opd (500/638)
+2026-12-02 11:46:15,917 [INFO] [PROCEDURE_OPD] Step 3: ส่งเข้า store_procedure_opd (638/638)
+2026-12-02 11:46:15,918 [INFO] [PROCEDURE_OPD] Step 4: เรียก sp_merge_procedure_opd เพื่อ merge ลง real table
+2026-12-02 11:46:16,007 [INFO] [PROCEDURE_OPD] Step 4: merge สำเร็จ (638 แถว)
+2026-12-02 11:46:16,060 [INFO] [CHARGE_OPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:16,085 [INFO] [CHARGE_OPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 1426 รายการ
+2026-12-02 11:46:16,086 [INFO] [CHARGE_OPD] Step 2: อ่าน org_charge_opd (15 คอลัมน์, 1426 แถว)
+2026-12-02 11:46:16,302 [INFO] [CHARGE_OPD] Step 3: ล็อก store_charge_opd สำเร็จ
+2026-12-02 11:46:16,369 [INFO] [CHARGE_OPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:16,370 [INFO] [CHARGE_OPD] Step 3: เริ่มส่งข้อมูลเข้า store_charge_opd
+2026-12-02 11:46:16,506 [INFO] [CHARGE_OPD] Step 3: ส่งเข้า store_charge_opd (500/1426)
+2026-12-02 11:46:16,613 [INFO] [CHARGE_OPD] Step 3: ส่งเข้า store_charge_opd (1000/1426)
+2026-12-02 11:46:16,698 [INFO] [CHARGE_OPD] Step 3: ส่งเข้า store_charge_opd (1426/1426)
+2026-12-02 11:46:16,698 [INFO] [CHARGE_OPD] Step 4: เรียก sp_merge_charge_opd เพื่อ merge ลง real table
+2026-12-02 11:46:16,815 [INFO] [CHARGE_OPD] Step 4: merge สำเร็จ (1426 แถว)
+2026-12-02 11:46:16,862 [INFO] [SURVEILLANCE] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:16,906 [INFO] [SURVEILLANCE] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 6 รายการ
+2026-12-02 11:46:16,907 [INFO] [SURVEILLANCE] Step 2: อ่าน org_surveillance (27 คอลัมน์, 6 แถว)
+2026-12-02 11:46:17,096 [INFO] [SURVEILLANCE] Step 3: ล็อก store_surveillance สำเร็จ
+2026-12-02 11:46:17,163 [INFO] [SURVEILLANCE] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:17,163 [INFO] [SURVEILLANCE] Step 3: เริ่มส่งข้อมูลเข้า store_surveillance
+2026-12-02 11:46:17,208 [INFO] [SURVEILLANCE] Step 3: ส่งเข้า store_surveillance (6/6)
+2026-12-02 11:46:17,210 [INFO] [SURVEILLANCE] Step 4: เรียก sp_merge_surveillance เพื่อ merge ลง real table
+2026-12-02 11:46:17,279 [INFO] [SURVEILLANCE] Step 4: merge สำเร็จ (6 แถว)
+2026-12-02 11:46:17,323 [INFO] [ACCIDENT] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:17,378 [INFO] [ACCIDENT] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 1 รายการ
+2026-12-02 11:46:17,378 [INFO] [ACCIDENT] Step 2: อ่าน org_accident (25 คอลัมน์, 1 แถว)
+2026-12-02 11:46:17,576 [INFO] [ACCIDENT] Step 3: ล็อก store_accident สำเร็จ
+2026-12-02 11:46:17,645 [INFO] [ACCIDENT] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:17,646 [INFO] [ACCIDENT] Step 3: เริ่มส่งข้อมูลเข้า store_accident
+2026-12-02 11:46:17,691 [INFO] [ACCIDENT] Step 3: ส่งเข้า store_accident (1/1)
+2026-12-02 11:46:17,693 [INFO] [ACCIDENT] Step 4: เรียก sp_merge_accident เพื่อ merge ลง real table
+2026-12-02 11:46:17,765 [INFO] [ACCIDENT] Step 4: merge สำเร็จ (1 แถว)
+2026-12-02 11:46:17,811 [INFO] [LABFU] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:17,854 [INFO] [LABFU] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 5 รายการ
+2026-12-02 11:46:17,854 [INFO] [LABFU] Step 2: อ่าน org_labfu (11 คอลัมน์, 5 แถว)
+2026-12-02 11:46:18,043 [INFO] [LABFU] Step 3: ล็อก store_labfu สำเร็จ
+2026-12-02 11:46:18,112 [INFO] [LABFU] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:18,113 [INFO] [LABFU] Step 3: เริ่มส่งข้อมูลเข้า store_labfu
+2026-12-02 11:46:18,159 [INFO] [LABFU] Step 3: ส่งเข้า store_labfu (5/5)
+2026-12-02 11:46:18,160 [INFO] [LABFU] Step 4: เรียก sp_merge_labfu เพื่อ merge ลง real table
+2026-12-02 11:46:18,230 [INFO] [LABFU] Step 4: merge สำเร็จ (5 แถว)
+2026-12-02 11:46:18,275 [INFO] [CHRONICFU] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:18,318 [INFO] [CHRONICFU] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 1 รายการ
+2026-12-02 11:46:18,318 [INFO] [CHRONICFU] Step 2: อ่าน org_chronicfu (16 คอลัมน์, 1 แถว)
+2026-12-02 11:46:18,517 [INFO] [CHRONICFU] Step 3: ล็อก store_chronicfu สำเร็จ
+2026-12-02 11:46:18,587 [INFO] [CHRONICFU] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:18,588 [INFO] [CHRONICFU] Step 3: เริ่มส่งข้อมูลเข้า store_chronicfu
+2026-12-02 11:46:18,635 [INFO] [CHRONICFU] Step 3: ส่งเข้า store_chronicfu (1/1)
+2026-12-02 11:46:18,636 [INFO] [CHRONICFU] Step 4: เรียก sp_merge_chronicfu เพื่อ merge ลง real table
+2026-12-02 11:46:18,712 [INFO] [CHRONICFU] Step 4: merge สำเร็จ (1 แถว)
+2026-12-02 11:46:18,759 [INFO] [ADMISSION] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:18,802 [INFO] [ADMISSION] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:18,804 [INFO] [ADMISSION] Step 2: อ่าน org_admission (33 คอลัมน์, 0 แถว)
+2026-12-02 11:46:18,986 [INFO] [ADMISSION] Step 3: ล็อก store_admission สำเร็จ
+2026-12-02 11:46:19,060 [INFO] [ADMISSION] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:19,062 [INFO] [ADMISSION] Step 3: เริ่มส่งข้อมูลเข้า store_admission
+2026-12-02 11:46:19,065 [INFO] [ADMISSION] Step 4: เรียก sp_merge_admission เพื่อ merge ลง real table
+2026-12-02 11:46:19,134 [INFO] [ADMISSION] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:19,178 [INFO] [DIAGNOSIS_IPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:19,211 [INFO] [DIAGNOSIS_IPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:19,212 [INFO] [DIAGNOSIS_IPD] Step 2: อ่าน org_diagnosis_ipd (11 คอลัมน์, 0 แถว)
+2026-12-02 11:46:19,410 [INFO] [DIAGNOSIS_IPD] Step 3: ล็อก store_diagnosis_ipd สำเร็จ
+2026-12-02 11:46:19,479 [INFO] [DIAGNOSIS_IPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:19,481 [INFO] [DIAGNOSIS_IPD] Step 3: เริ่มส่งข้อมูลเข้า store_diagnosis_ipd
+2026-12-02 11:46:19,485 [INFO] [DIAGNOSIS_IPD] Step 4: เรียก sp_merge_diagnosis_ipd เพื่อ merge ลง real table
+2026-12-02 11:46:19,557 [INFO] [DIAGNOSIS_IPD] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:19,603 [INFO] [DRUG_IPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:19,642 [INFO] [DRUG_IPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:19,642 [INFO] [DRUG_IPD] Step 2: อ่าน org_drug_ipd (19 คอลัมน์, 0 แถว)
+2026-12-02 11:46:19,832 [INFO] [DRUG_IPD] Step 3: ล็อก store_drug_ipd สำเร็จ
+2026-12-02 11:46:19,904 [INFO] [DRUG_IPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:19,908 [INFO] [DRUG_IPD] Step 3: เริ่มส่งข้อมูลเข้า store_drug_ipd
+2026-12-02 11:46:19,914 [INFO] [DRUG_IPD] Step 4: เรียก sp_merge_drug_ipd เพื่อ merge ลง real table
+2026-12-02 11:46:19,982 [INFO] [DRUG_IPD] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:20,027 [INFO] [PROCEDURE_IPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:20,076 [INFO] [PROCEDURE_IPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:20,076 [INFO] [PROCEDURE_IPD] Step 2: อ่าน org_procedure_ipd (13 คอลัมน์, 0 แถว)
+2026-12-02 11:46:20,257 [INFO] [PROCEDURE_IPD] Step 3: ล็อก store_procedure_ipd สำเร็จ
+2026-12-02 11:46:20,325 [INFO] [PROCEDURE_IPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:20,328 [INFO] [PROCEDURE_IPD] Step 3: เริ่มส่งข้อมูลเข้า store_procedure_ipd
+2026-12-02 11:46:20,335 [INFO] [PROCEDURE_IPD] Step 4: เรียก sp_merge_procedure_ipd เพื่อ merge ลง real table
+2026-12-02 11:46:20,403 [INFO] [PROCEDURE_IPD] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:20,679 [INFO] [CHARGE_IPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:20,704 [INFO] [CHARGE_IPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:20,704 [INFO] [CHARGE_IPD] Step 2: อ่าน org_charge_ipd (15 คอลัมน์, 0 แถว)
+2026-12-02 11:46:20,900 [INFO] [CHARGE_IPD] Step 3: ล็อก store_charge_ipd สำเร็จ
+2026-12-02 11:46:20,968 [INFO] [CHARGE_IPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:20,978 [INFO] [CHARGE_IPD] Step 3: เริ่มส่งข้อมูลเข้า store_charge_ipd
+2026-12-02 11:46:20,995 [INFO] [CHARGE_IPD] Step 4: เรียก sp_merge_charge_ipd เพื่อ merge ลง real table
+2026-12-02 11:46:21,077 [INFO] [CHARGE_IPD] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:21,130 [INFO] [APPOINTMENT] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:21,172 [INFO] [APPOINTMENT] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:21,173 [INFO] [APPOINTMENT] Step 2: อ่าน org_appointment (13 คอลัมน์, 0 แถว)
+2026-12-02 11:46:21,362 [INFO] [APPOINTMENT] Step 3: ล็อก store_appointment สำเร็จ
+2026-12-02 11:46:21,427 [INFO] [APPOINTMENT] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:21,429 [INFO] [APPOINTMENT] Step 3: เริ่มส่งข้อมูลเข้า store_appointment
+2026-12-02 11:46:21,432 [INFO] [APPOINTMENT] Step 4: เรียก sp_merge_appointment เพื่อ merge ลง real table
+2026-12-02 11:46:21,499 [INFO] [APPOINTMENT] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:21,541 [INFO] [DENTAL] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:21,587 [INFO] [DENTAL] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 89 รายการ
+2026-12-02 11:46:21,587 [INFO] [DENTAL] Step 2: อ่าน org_dental (32 คอลัมน์, 89 แถว)
+2026-12-02 11:46:21,784 [INFO] [DENTAL] Step 3: ล็อก store_dental สำเร็จ
+2026-12-02 11:46:21,860 [INFO] [DENTAL] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:21,861 [INFO] [DENTAL] Step 3: เริ่มส่งข้อมูลเข้า store_dental
+2026-12-02 11:46:21,942 [INFO] [DENTAL] Step 3: ส่งเข้า store_dental (89/89)
+2026-12-02 11:46:21,943 [INFO] [DENTAL] Step 4: เรียก sp_merge_dental เพื่อ merge ลง real table
+2026-12-02 11:46:22,014 [INFO] [DENTAL] Step 4: merge สำเร็จ (89 แถว)
+2026-12-02 11:46:22,060 [INFO] [REHABILITATION] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:22,107 [INFO] [REHABILITATION] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:22,108 [INFO] [REHABILITATION] Step 2: อ่าน org_rehabilitation (16 คอลัมน์, 0 แถว)
+2026-12-02 11:46:22,301 [INFO] [REHABILITATION] Step 3: ล็อก store_rehabilitation สำเร็จ
+2026-12-02 11:46:22,372 [INFO] [REHABILITATION] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:22,375 [INFO] [REHABILITATION] Step 3: เริ่มส่งข้อมูลเข้า store_rehabilitation
+2026-12-02 11:46:22,376 [INFO] [REHABILITATION] Step 4: เรียก sp_merge_rehabilitation เพื่อ merge ลง real table
+2026-12-02 11:46:22,446 [INFO] [REHABILITATION] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:22,492 [INFO] [NCDSCREEN] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:22,540 [INFO] [NCDSCREEN] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:22,541 [INFO] [NCDSCREEN] Step 2: อ่าน org_ncdscreen (23 คอลัมน์, 0 แถว)
+2026-12-02 11:46:22,729 [INFO] [NCDSCREEN] Step 3: ล็อก store_ncdscreen สำเร็จ
+2026-12-02 11:46:22,795 [INFO] [NCDSCREEN] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:22,796 [INFO] [NCDSCREEN] Step 3: เริ่มส่งข้อมูลเข้า store_ncdscreen
+2026-12-02 11:46:22,796 [INFO] [NCDSCREEN] Step 4: เรียก sp_merge_ncdscreen เพื่อ merge ลง real table
+2026-12-02 11:46:22,863 [INFO] [NCDSCREEN] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:22,904 [INFO] [FP] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:22,934 [INFO] [FP] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 29 รายการ
+2026-12-02 11:46:22,935 [INFO] [FP] Step 2: อ่าน org_fp (10 คอลัมน์, 29 แถว)
+2026-12-02 11:46:23,116 [INFO] [FP] Step 3: ล็อก store_fp สำเร็จ
+2026-12-02 11:46:23,182 [INFO] [FP] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:23,183 [INFO] [FP] Step 3: เริ่มส่งข้อมูลเข้า store_fp
+2026-12-02 11:46:23,236 [INFO] [FP] Step 3: ส่งเข้า store_fp (29/29)
+2026-12-02 11:46:23,236 [INFO] [FP] Step 4: เรียก sp_merge_fp เพื่อ merge ลง real table
+2026-12-02 11:46:23,307 [INFO] [FP] Step 4: merge สำเร็จ (29 แถว)
+2026-12-02 11:46:23,351 [INFO] [PRENATAL] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:23,387 [INFO] [PRENATAL] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:23,387 [INFO] [PRENATAL] Step 2: อ่าน org_prenatal (16 คอลัมน์, 0 แถว)
+2026-12-02 11:46:23,578 [INFO] [PRENATAL] Step 3: ล็อก store_prenatal สำเร็จ
+2026-12-02 11:46:23,647 [INFO] [PRENATAL] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:23,647 [INFO] [PRENATAL] Step 3: เริ่มส่งข้อมูลเข้า store_prenatal
+2026-12-02 11:46:23,647 [INFO] [PRENATAL] Step 4: เรียก sp_merge_prenatal เพื่อ merge ลง real table
+2026-12-02 11:46:23,718 [INFO] [PRENATAL] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:23,763 [INFO] [ANC] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:23,821 [INFO] [ANC] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:23,822 [INFO] [ANC] Step 2: อ่าน org_anc (14 คอลัมน์, 0 แถว)
+2026-12-02 11:46:24,015 [INFO] [ANC] Step 3: ล็อก store_anc สำเร็จ
+2026-12-02 11:46:24,084 [INFO] [ANC] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:24,085 [INFO] [ANC] Step 3: เริ่มส่งข้อมูลเข้า store_anc
+2026-12-02 11:46:24,088 [INFO] [ANC] Step 4: เรียก sp_merge_anc เพื่อ merge ลง real table
+2026-12-02 11:46:24,159 [INFO] [ANC] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:24,201 [INFO] [LABOR] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:24,225 [INFO] [LABOR] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 5 รายการ
+2026-12-02 11:46:24,226 [INFO] [LABOR] Step 2: อ่าน org_labor (16 คอลัมน์, 5 แถว)
+2026-12-02 11:46:24,431 [INFO] [LABOR] Step 3: ล็อก store_labor สำเร็จ
+2026-12-02 11:46:24,500 [INFO] [LABOR] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:24,500 [INFO] [LABOR] Step 3: เริ่มส่งข้อมูลเข้า store_labor
+2026-12-02 11:46:24,547 [INFO] [LABOR] Step 3: ส่งเข้า store_labor (5/5)
+2026-12-02 11:46:24,548 [INFO] [LABOR] Step 4: เรียก sp_merge_labor เพื่อ merge ลง real table
+2026-12-02 11:46:24,617 [INFO] [LABOR] Step 4: merge สำเร็จ (5 แถว)
+2026-12-02 11:46:24,661 [INFO] [POSTNATAL] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:24,715 [INFO] [POSTNATAL] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 18 รายการ
+2026-12-02 11:46:24,715 [INFO] [POSTNATAL] Step 2: อ่าน org_postnatal (12 คอลัมน์, 18 แถว)
+2026-12-02 11:46:24,905 [INFO] [POSTNATAL] Step 3: ล็อก store_postnatal สำเร็จ
+2026-12-02 11:46:24,979 [INFO] [POSTNATAL] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:24,981 [INFO] [POSTNATAL] Step 3: เริ่มส่งข้อมูลเข้า store_postnatal
+2026-12-02 11:46:25,030 [INFO] [POSTNATAL] Step 3: ส่งเข้า store_postnatal (18/18)
+2026-12-02 11:46:25,031 [INFO] [POSTNATAL] Step 4: เรียก sp_merge_postnatal เพื่อ merge ลง real table
+2026-12-02 11:46:25,100 [INFO] [POSTNATAL] Step 4: merge สำเร็จ (18 แถว)
+2026-12-02 11:46:25,148 [INFO] [NEWBORN] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:25,185 [INFO] [NEWBORN] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:25,185 [INFO] [NEWBORN] Step 2: อ่าน org_newborn (22 คอลัมน์, 0 แถว)
+2026-12-02 11:46:25,375 [INFO] [NEWBORN] Step 3: ล็อก store_newborn สำเร็จ
+2026-12-02 11:46:25,444 [INFO] [NEWBORN] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:25,445 [INFO] [NEWBORN] Step 3: เริ่มส่งข้อมูลเข้า store_newborn
+2026-12-02 11:46:25,447 [INFO] [NEWBORN] Step 4: เรียก sp_merge_newborn เพื่อ merge ลง real table
+2026-12-02 11:46:25,515 [INFO] [NEWBORN] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:25,559 [INFO] [NEWBORNCARE] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:25,608 [INFO] [NEWBORNCARE] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 2 รายการ
+2026-12-02 11:46:25,609 [INFO] [NEWBORNCARE] Step 2: อ่าน org_newborncare (12 คอลัมน์, 2 แถว)
+2026-12-02 11:46:25,814 [INFO] [NEWBORNCARE] Step 3: ล็อก store_newborncare สำเร็จ
+2026-12-02 11:46:25,900 [INFO] [NEWBORNCARE] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:25,901 [INFO] [NEWBORNCARE] Step 3: เริ่มส่งข้อมูลเข้า store_newborncare
+2026-12-02 11:46:25,946 [INFO] [NEWBORNCARE] Step 3: ส่งเข้า store_newborncare (2/2)
+2026-12-02 11:46:25,946 [INFO] [NEWBORNCARE] Step 4: เรียก sp_merge_newborncare เพื่อ merge ลง real table
+2026-12-02 11:46:26,022 [INFO] [NEWBORNCARE] Step 4: merge สำเร็จ (2 แถว)
+2026-12-02 11:46:26,067 [INFO] [EPI] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:26,138 [INFO] [EPI] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 81 รายการ
+2026-12-02 11:46:26,156 [INFO] [EPI] Step 2: อ่าน org_epi (10 คอลัมน์, 81 แถว)
+2026-12-02 11:46:26,592 [INFO] [EPI] Step 3: ล็อก store_epi สำเร็จ
+2026-12-02 11:46:26,661 [INFO] [EPI] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:26,661 [INFO] [EPI] Step 3: เริ่มส่งข้อมูลเข้า store_epi
+2026-12-02 11:46:26,716 [INFO] [EPI] Step 3: ส่งเข้า store_epi (81/81)
+2026-12-02 11:46:26,717 [INFO] [EPI] Step 4: เรียก sp_merge_epi เพื่อ merge ลง real table
+2026-12-02 11:46:26,794 [INFO] [EPI] Step 4: merge สำเร็จ (81 แถว)
+2026-12-02 11:46:26,847 [INFO] [NUTRITION] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:26,903 [INFO] [NUTRITION] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 55 รายการ
+2026-12-02 11:46:26,904 [INFO] [NUTRITION] Step 2: อ่าน org_nutrition (15 คอลัมน์, 55 แถว)
+2026-12-02 11:46:27,108 [INFO] [NUTRITION] Step 3: ล็อก store_nutrition สำเร็จ
+2026-12-02 11:46:27,180 [INFO] [NUTRITION] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:27,181 [INFO] [NUTRITION] Step 3: เริ่มส่งข้อมูลเข้า store_nutrition
+2026-12-02 11:46:27,238 [INFO] [NUTRITION] Step 3: ส่งเข้า store_nutrition (55/55)
+2026-12-02 11:46:27,239 [INFO] [NUTRITION] Step 4: เรียก sp_merge_nutrition เพื่อ merge ลง real table
+2026-12-02 11:46:27,317 [INFO] [NUTRITION] Step 4: merge สำเร็จ (55 แถว)
+2026-12-02 11:46:27,363 [INFO] [SPECIALPP] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:27,412 [INFO] [SPECIALPP] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 60 รายการ
+2026-12-02 11:46:27,412 [INFO] [SPECIALPP] Step 2: อ่าน org_specialpp (11 คอลัมน์, 60 แถว)
+2026-12-02 11:46:27,624 [INFO] [SPECIALPP] Step 3: ล็อก store_specialpp สำเร็จ
+2026-12-02 11:46:27,695 [INFO] [SPECIALPP] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:27,695 [INFO] [SPECIALPP] Step 3: เริ่มส่งข้อมูลเข้า store_specialpp
+2026-12-02 11:46:27,749 [INFO] [SPECIALPP] Step 3: ส่งเข้า store_specialpp (60/60)
+2026-12-02 11:46:27,749 [INFO] [SPECIALPP] Step 4: เรียก sp_merge_specialpp เพื่อ merge ลง real table
+2026-12-02 11:46:27,823 [INFO] [SPECIALPP] Step 4: merge สำเร็จ (60 แถว)
+2026-12-02 11:46:27,868 [INFO] [COMMUNITY_ACTIVITY] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:27,898 [INFO] [COMMUNITY_ACTIVITY] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 0 รายการ
+2026-12-02 11:46:27,898 [INFO] [COMMUNITY_ACTIVITY] Step 2: อ่าน org_community_activity (8 คอลัมน์, 0 แถว)
+2026-12-02 11:46:28,098 [INFO] [COMMUNITY_ACTIVITY] Step 3: ล็อก store_community_activity สำเร็จ
+2026-12-02 11:46:28,170 [INFO] [COMMUNITY_ACTIVITY] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:28,170 [INFO] [COMMUNITY_ACTIVITY] Step 3: เริ่มส่งข้อมูลเข้า store_community_activity
+2026-12-02 11:46:28,172 [INFO] [COMMUNITY_ACTIVITY] Step 4: เรียก sp_merge_community_activity เพื่อ merge ลง real table
+2026-12-02 11:46:28,242 [INFO] [COMMUNITY_ACTIVITY] Step 4: merge สำเร็จ (0 แถว)
+2026-12-02 11:46:28,287 [INFO] [COMMUNITY_SERVICE] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 11:46:28,344 [INFO] [COMMUNITY_SERVICE] โหมด: Full | ขอบเขต: เฉพาะที่เลือก -> พบข้อมูลต้องส่ง 1 รายการ
+2026-12-02 11:46:28,344 [INFO] [COMMUNITY_SERVICE] Step 2: อ่าน org_community_service (9 คอลัมน์, 1 แถว)
+2026-12-02 11:46:28,543 [INFO] [COMMUNITY_SERVICE] Step 3: ล็อก store_community_service สำเร็จ
+2026-12-02 11:46:28,616 [INFO] [COMMUNITY_SERVICE] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 11:46:28,618 [INFO] [COMMUNITY_SERVICE] Step 3: เริ่มส่งข้อมูลเข้า store_community_service
+2026-12-02 11:46:28,663 [INFO] [COMMUNITY_SERVICE] Step 3: ส่งเข้า store_community_service (1/1)
+2026-12-02 11:46:28,663 [INFO] [COMMUNITY_SERVICE] Step 4: เรียก sp_merge_community_service เพื่อ merge ลง real table
+2026-12-02 11:46:28,733 [INFO] [COMMUNITY_SERVICE] Step 4: merge สำเร็จ (1 แถว)
+2026-12-02 12:04:19,827 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 12:33:12,829 [INFO] package: mysql.connector.plugins
+2026-12-02 12:33:12,829 [INFO] plugin_name: caching_sha2_password
+2026-12-02 12:33:12,829 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 12:33:23,459 [INFO] package: mysql.connector.plugins
+2026-12-02 12:33:23,459 [INFO] plugin_name: mysql_native_password
+2026-12-02 12:33:23,461 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 12:58:29,173 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 13:00:02,689 [INFO] package: mysql.connector.plugins
+2026-12-02 13:00:02,691 [INFO] plugin_name: caching_sha2_password
+2026-12-02 13:00:02,692 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 13:00:09,098 [INFO] package: mysql.connector.plugins
+2026-12-02 13:00:09,098 [INFO] plugin_name: mysql_native_password
+2026-12-02 13:00:09,101 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 13:01:53,137 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 13:10:18,618 [INFO] package: mysql.connector.plugins
+2026-12-02 13:10:18,618 [INFO] plugin_name: caching_sha2_password
+2026-12-02 13:10:18,618 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 13:10:21,839 [INFO] package: mysql.connector.plugins
+2026-12-02 13:10:21,839 [INFO] plugin_name: mysql_native_password
+2026-12-02 13:10:21,841 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 13:12:28,434 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:28,509 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:28,509 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:28,711 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:28,788 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:28,788 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:28,921 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:28,921 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:29,019 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:29,063 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:29,169 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:29,169 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:29,390 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:29,468 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:29,480 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:29,620 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:29,620 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:29,723 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:29,774 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:29,867 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:29,868 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:30,073 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:30,141 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:30,143 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:30,289 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:30,290 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:30,392 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:30,441 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:30,507 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:30,507 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:30,731 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:30,806 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:30,807 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:30,960 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:30,960 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:31,058 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:31,119 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:31,211 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:31,225 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:31,442 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:31,523 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:31,524 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:31,683 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:31,683 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:31,779 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:31,823 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:31,889 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:31,890 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:32,100 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:32,183 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:32,184 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:32,310 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:32,310 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:32,406 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:32,451 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:32,522 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:32,522 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:32,730 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:32,807 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:32,807 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:32,950 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:32,950 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:33,047 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:33,096 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:33,155 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:33,155 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:33,371 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:33,446 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:33,446 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:33,589 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:33,590 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:33,700 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:33,749 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:33,808 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:33,808 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:34,020 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:34,094 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:34,095 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:34,240 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:34,240 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:34,345 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:34,390 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:34,458 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:34,458 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:34,660 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:34,744 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:34,744 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:34,873 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:34,873 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:34,967 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:35,021 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:35,083 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:35,083 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:35,280 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:35,360 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:35,361 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:35,495 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:35,495 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:35,587 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:35,630 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:35,702 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:35,704 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:35,923 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:36,003 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:36,004 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:36,131 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:36,131 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:36,237 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:36,283 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:36,340 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:36,340 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:36,547 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:36,635 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:36,635 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:36,766 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:36,766 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:36,886 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:36,933 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:36,981 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:36,983 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:37,217 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:37,295 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:37,295 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:37,440 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:37,440 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:37,555 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:37,599 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:37,651 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:37,652 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:37,854 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:37,923 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:37,925 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:38,053 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:38,053 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:38,147 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:38,194 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:38,245 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:38,246 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:38,450 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:38,530 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:38,530 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:38,668 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:38,669 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:38,761 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:38,807 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:38,904 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:38,914 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:39,120 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:39,191 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:39,191 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:39,316 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:39,317 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:39,430 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:39,474 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:39,543 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:39,543 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:39,781 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:39,858 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:39,858 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:39,992 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:39,992 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:40,084 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:40,126 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:40,185 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:40,186 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:40,384 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:40,455 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:40,455 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:40,590 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:40,591 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:40,699 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:40,752 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:40,799 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:40,799 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:40,997 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:41,069 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:41,070 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:41,207 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:41,207 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:41,310 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:41,357 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:41,407 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:41,408 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:41,638 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:41,717 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:41,718 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:41,851 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:41,852 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:41,937 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:41,991 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:42,053 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:42,054 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:42,244 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:42,313 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:42,313 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:42,444 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:42,445 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:42,543 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:42,590 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:42,668 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:42,669 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:42,879 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:42,961 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:42,961 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:43,102 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:43,103 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:43,210 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:43,264 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:43,334 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:43,336 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:43,540 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:43,627 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:43,628 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:43,766 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:43,766 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:43,861 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:43,911 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:43,955 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:43,956 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:44,171 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:44,244 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:44,244 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:44,382 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:44,382 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:44,489 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:44,541 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:44,589 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:44,589 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:44,820 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:44,890 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:44,890 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:45,030 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:45,031 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:45,121 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:45,174 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:45,239 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:45,239 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 500 แถว)
+2026-12-02 13:12:45,450 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:45,528 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:45,528 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:45,681 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (500/500)
+2026-12-02 13:12:45,681 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:45,789 [INFO] [ADDRESS] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:45,832 [INFO] [ADDRESS] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:45,888 [INFO] [ADDRESS] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 35 รายการ
+2026-12-02 13:12:45,889 [INFO] [ADDRESS] Step 2: อ่าน org_address (19 คอลัมน์, 35 แถว)
+2026-12-02 13:12:46,112 [INFO] [ADDRESS] Step 3: ล็อก store_address สำเร็จ
+2026-12-02 13:12:46,187 [INFO] [ADDRESS] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:46,188 [INFO] [ADDRESS] Step 3: เริ่มส่งข้อมูลเข้า store_address
+2026-12-02 13:12:46,240 [INFO] [ADDRESS] Step 3: ส่งเข้า store_address (35/35)
+2026-12-02 13:12:46,240 [INFO] [ADDRESS] Step 4: เรียก sp_merge_address เพื่อ merge ลง real table
+2026-12-02 13:12:46,308 [INFO] [ADDRESS] Step 4: merge สำเร็จ (35 แถว)
+2026-12-02 13:12:46,378 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:46,442 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:46,443 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:46,660 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:46,731 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:46,732 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:46,873 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:46,874 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:46,969 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:47,018 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:47,097 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:47,098 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:47,289 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:47,359 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:47,360 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:47,493 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:47,494 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:47,581 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:47,631 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:47,700 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:47,703 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:47,900 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:47,978 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:47,979 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:48,111 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:48,111 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:48,191 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:48,234 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:48,298 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:48,299 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:48,513 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:48,584 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:48,584 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:48,719 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:48,719 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:48,800 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:48,845 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:48,896 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:48,898 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:49,141 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:49,218 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:49,218 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:49,354 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:49,354 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:49,452 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:49,501 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:49,568 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:49,568 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:49,791 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:49,868 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:49,868 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:49,988 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:49,988 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:50,066 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:50,108 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:50,181 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:50,183 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:50,383 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:50,453 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:50,453 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:50,601 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:50,601 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:50,691 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:50,740 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:50,812 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:50,814 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:51,010 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:51,082 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:51,082 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:51,223 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:51,223 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:51,327 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:51,371 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:51,441 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:51,442 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:51,660 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:51,731 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:51,732 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:51,856 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:51,856 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:51,938 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:51,981 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:52,037 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:52,038 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:52,250 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:52,329 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:52,329 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:52,460 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:52,461 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:52,561 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:52,608 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:52,684 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:52,684 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:52,911 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:52,996 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:52,996 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:53,137 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:53,137 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:53,234 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:53,281 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:53,336 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:53,336 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:53,550 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:53,623 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:53,623 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:53,772 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:53,772 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:53,861 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:53,905 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:54,010 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:54,010 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:54,221 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:54,300 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:54,300 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:54,439 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:54,439 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:54,530 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:54,580 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:54,665 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:54,665 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:54,866 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:54,943 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:54,943 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:55,082 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:55,082 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:55,170 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:55,220 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:55,282 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:55,282 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:55,707 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:55,779 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:55,779 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:55,911 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:55,911 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:55,995 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:56,041 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:56,104 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:56,105 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:56,306 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:56,390 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:56,390 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:56,546 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:56,546 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:56,625 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:56,669 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:56,726 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:56,727 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:56,931 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:57,004 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:57,005 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:57,141 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:57,141 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:57,230 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:57,289 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:57,340 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:57,340 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:57,574 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:57,650 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:57,650 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:57,779 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:57,779 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:57,862 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:57,910 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:57,965 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:57,965 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:58,165 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:58,242 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:58,243 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:58,368 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:58,368 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:58,448 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:58,493 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:58,547 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:58,548 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:58,744 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:58,815 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:58,815 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:58,962 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:58,963 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:59,060 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:59,121 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:59,182 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:59,182 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:59,394 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:12:59,470 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:12:59,470 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:12:59,591 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:12:59,591 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:12:59,673 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:12:59,721 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:12:59,788 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:12:59,788 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:12:59,995 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:13:00,080 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:00,080 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:13:00,221 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:13:00,221 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:13:00,310 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:00,357 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:00,415 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:00,415 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:13:00,647 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:13:00,740 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:00,741 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:13:00,877 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:13:00,879 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:13:00,977 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:01,022 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:01,086 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:01,086 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 500 แถว)
+2026-12-02 13:13:01,289 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:13:01,373 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:01,374 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:13:01,511 [INFO] [CARD] Step 3: ส่งเข้า store_card (500/500)
+2026-12-02 13:13:01,511 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:13:01,620 [INFO] [CARD] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:01,668 [INFO] [CARD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:01,732 [INFO] [CARD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 12 รายการ
+2026-12-02 13:13:01,740 [INFO] [CARD] Step 2: อ่าน org_card (12 คอลัมน์, 12 แถว)
+2026-12-02 13:13:01,956 [INFO] [CARD] Step 3: ล็อก store_card สำเร็จ
+2026-12-02 13:13:02,039 [INFO] [CARD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:02,039 [INFO] [CARD] Step 3: เริ่มส่งข้อมูลเข้า store_card
+2026-12-02 13:13:02,087 [INFO] [CARD] Step 3: ส่งเข้า store_card (12/12)
+2026-12-02 13:13:02,087 [INFO] [CARD] Step 4: เรียก sp_merge_card เพื่อ merge ลง real table
+2026-12-02 13:13:02,170 [INFO] [CARD] Step 4: merge สำเร็จ (12 แถว)
+2026-12-02 13:13:02,221 [INFO] [CHARGE_OPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:02,247 [INFO] [CHARGE_OPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 31 รายการ
+2026-12-02 13:13:02,247 [INFO] [CHARGE_OPD] Step 2: อ่าน org_charge_opd (15 คอลัมน์, 31 แถว)
+2026-12-02 13:13:02,456 [INFO] [CHARGE_OPD] Step 3: ล็อก store_charge_opd สำเร็จ
+2026-12-02 13:13:02,540 [INFO] [CHARGE_OPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:02,540 [INFO] [CHARGE_OPD] Step 3: เริ่มส่งข้อมูลเข้า store_charge_opd
+2026-12-02 13:13:02,593 [INFO] [CHARGE_OPD] Step 3: ส่งเข้า store_charge_opd (31/31)
+2026-12-02 13:13:02,593 [INFO] [CHARGE_OPD] Step 4: เรียก sp_merge_charge_opd เพื่อ merge ลง real table
+2026-12-02 13:13:02,671 [INFO] [CHARGE_OPD] Step 4: merge สำเร็จ (31 แถว)
+2026-12-02 13:13:02,721 [INFO] [CHRONIC] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:02,789 [INFO] [CHRONIC] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:02,789 [INFO] [CHRONIC] Step 2: อ่าน org_chronic (11 คอลัมน์, 500 แถว)
+2026-12-02 13:13:03,010 [INFO] [CHRONIC] Step 3: ล็อก store_chronic สำเร็จ
+2026-12-02 13:13:03,086 [INFO] [CHRONIC] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:03,087 [INFO] [CHRONIC] Step 3: เริ่มส่งข้อมูลเข้า store_chronic
+2026-12-02 13:13:03,227 [INFO] [CHRONIC] Step 3: ส่งเข้า store_chronic (500/500)
+2026-12-02 13:13:03,227 [INFO] [CHRONIC] Step 4: เรียก sp_merge_chronic เพื่อ merge ลง real table
+2026-12-02 13:13:03,310 [INFO] [CHRONIC] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:03,358 [INFO] [CHRONIC] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:03,423 [INFO] [CHRONIC] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:03,423 [INFO] [CHRONIC] Step 2: อ่าน org_chronic (11 คอลัมน์, 500 แถว)
+2026-12-02 13:13:03,648 [INFO] [CHRONIC] Step 3: ล็อก store_chronic สำเร็จ
+2026-12-02 13:13:03,725 [INFO] [CHRONIC] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:03,725 [INFO] [CHRONIC] Step 3: เริ่มส่งข้อมูลเข้า store_chronic
+2026-12-02 13:13:03,863 [INFO] [CHRONIC] Step 3: ส่งเข้า store_chronic (500/500)
+2026-12-02 13:13:03,863 [INFO] [CHRONIC] Step 4: เรียก sp_merge_chronic เพื่อ merge ลง real table
+2026-12-02 13:13:03,952 [INFO] [CHRONIC] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:04,005 [INFO] [CHRONIC] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:04,048 [INFO] [CHRONIC] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 6 รายการ
+2026-12-02 13:13:04,048 [INFO] [CHRONIC] Step 2: อ่าน org_chronic (11 คอลัมน์, 6 แถว)
+2026-12-02 13:13:04,269 [INFO] [CHRONIC] Step 3: ล็อก store_chronic สำเร็จ
+2026-12-02 13:13:04,349 [INFO] [CHRONIC] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:04,350 [INFO] [CHRONIC] Step 3: เริ่มส่งข้อมูลเข้า store_chronic
+2026-12-02 13:13:04,396 [INFO] [CHRONIC] Step 3: ส่งเข้า store_chronic (6/6)
+2026-12-02 13:13:04,396 [INFO] [CHRONIC] Step 4: เรียก sp_merge_chronic เพื่อ merge ลง real table
+2026-12-02 13:13:04,466 [INFO] [CHRONIC] Step 4: merge สำเร็จ (6 แถว)
+2026-12-02 13:13:04,511 [INFO] [DEATH] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:04,570 [INFO] [DEATH] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:04,570 [INFO] [DEATH] Step 2: อ่าน org_death (18 คอลัมน์, 500 แถว)
+2026-12-02 13:13:04,770 [INFO] [DEATH] Step 3: ล็อก store_death สำเร็จ
+2026-12-02 13:13:04,850 [INFO] [DEATH] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:04,860 [INFO] [DEATH] Step 3: เริ่มส่งข้อมูลเข้า store_death
+2026-12-02 13:13:05,005 [INFO] [DEATH] Step 3: ส่งเข้า store_death (500/500)
+2026-12-02 13:13:05,006 [INFO] [DEATH] Step 4: เรียก sp_merge_death เพื่อ merge ลง real table
+2026-12-02 13:13:05,091 [INFO] [DEATH] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:05,141 [INFO] [DEATH] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:05,189 [INFO] [DEATH] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 56 รายการ
+2026-12-02 13:13:05,190 [INFO] [DEATH] Step 2: อ่าน org_death (18 คอลัมน์, 56 แถว)
+2026-12-02 13:13:05,389 [INFO] [DEATH] Step 3: ล็อก store_death สำเร็จ
+2026-12-02 13:13:05,460 [INFO] [DEATH] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:05,460 [INFO] [DEATH] Step 3: เริ่มส่งข้อมูลเข้า store_death
+2026-12-02 13:13:05,505 [INFO] [DEATH] Step 3: ส่งเข้า store_death (56/56)
+2026-12-02 13:13:05,506 [INFO] [DEATH] Step 4: เรียก sp_merge_death เพื่อ merge ลง real table
+2026-12-02 13:13:05,575 [INFO] [DEATH] Step 4: merge สำเร็จ (56 แถว)
+2026-12-02 13:13:05,617 [INFO] [DENTAL] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:05,655 [INFO] [DENTAL] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 1 รายการ
+2026-12-02 13:13:05,655 [INFO] [DENTAL] Step 2: อ่าน org_dental (32 คอลัมน์, 1 แถว)
+2026-12-02 13:13:05,851 [INFO] [DENTAL] Step 3: ล็อก store_dental สำเร็จ
+2026-12-02 13:13:05,928 [INFO] [DENTAL] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:05,928 [INFO] [DENTAL] Step 3: เริ่มส่งข้อมูลเข้า store_dental
+2026-12-02 13:13:05,973 [INFO] [DENTAL] Step 3: ส่งเข้า store_dental (1/1)
+2026-12-02 13:13:05,974 [INFO] [DENTAL] Step 4: เรียก sp_merge_dental เพื่อ merge ลง real table
+2026-12-02 13:13:06,043 [INFO] [DENTAL] Step 4: merge สำเร็จ (1 แถว)
+2026-12-02 13:13:06,090 [INFO] [DIAGNOSIS_OPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:06,136 [INFO] [DIAGNOSIS_OPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 33 รายการ
+2026-12-02 13:13:06,136 [INFO] [DIAGNOSIS_OPD] Step 2: อ่าน org_diagnosis_opd (11 คอลัมน์, 33 แถว)
+2026-12-02 13:13:06,339 [INFO] [DIAGNOSIS_OPD] Step 3: ล็อก store_diagnosis_opd สำเร็จ
+2026-12-02 13:13:06,409 [INFO] [DIAGNOSIS_OPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:06,409 [INFO] [DIAGNOSIS_OPD] Step 3: เริ่มส่งข้อมูลเข้า store_diagnosis_opd
+2026-12-02 13:13:06,460 [INFO] [DIAGNOSIS_OPD] Step 3: ส่งเข้า store_diagnosis_opd (33/33)
+2026-12-02 13:13:06,460 [INFO] [DIAGNOSIS_OPD] Step 4: เรียก sp_merge_diagnosis_opd เพื่อ merge ลง real table
+2026-12-02 13:13:06,551 [INFO] [DIAGNOSIS_OPD] Step 4: merge สำเร็จ (33 แถว)
+2026-12-02 13:13:06,594 [INFO] [DISABILITY] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:06,635 [INFO] [DISABILITY] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 109 รายการ
+2026-12-02 13:13:06,635 [INFO] [DISABILITY] Step 2: อ่าน org_disability (11 คอลัมน์, 109 แถว)
+2026-12-02 13:13:06,836 [INFO] [DISABILITY] Step 3: ล็อก store_disability สำเร็จ
+2026-12-02 13:13:06,922 [INFO] [DISABILITY] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:06,922 [INFO] [DISABILITY] Step 3: เริ่มส่งข้อมูลเข้า store_disability
+2026-12-02 13:13:07,001 [INFO] [DISABILITY] Step 3: ส่งเข้า store_disability (109/109)
+2026-12-02 13:13:07,001 [INFO] [DISABILITY] Step 4: เรียก sp_merge_disability เพื่อ merge ลง real table
+2026-12-02 13:13:07,073 [INFO] [DISABILITY] Step 4: merge สำเร็จ (109 แถว)
+2026-12-02 13:13:07,116 [INFO] [DRUGALLERGY] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:07,160 [INFO] [DRUGALLERGY] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 99 รายการ
+2026-12-02 13:13:07,160 [INFO] [DRUGALLERGY] Step 2: อ่าน org_drugallergy (14 คอลัมน์, 99 แถว)
+2026-12-02 13:13:07,353 [INFO] [DRUGALLERGY] Step 3: ล็อก store_drugallergy สำเร็จ
+2026-12-02 13:13:07,418 [INFO] [DRUGALLERGY] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:07,418 [INFO] [DRUGALLERGY] Step 3: เริ่มส่งข้อมูลเข้า store_drugallergy
+2026-12-02 13:13:07,492 [INFO] [DRUGALLERGY] Step 3: ส่งเข้า store_drugallergy (99/99)
+2026-12-02 13:13:07,492 [INFO] [DRUGALLERGY] Step 4: เรียก sp_merge_drugallergy เพื่อ merge ลง real table
+2026-12-02 13:13:07,560 [INFO] [DRUGALLERGY] Step 4: merge สำเร็จ (99 แถว)
+2026-12-02 13:13:07,600 [INFO] [DRUG_OPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:07,631 [INFO] [DRUG_OPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 2 รายการ
+2026-12-02 13:13:07,631 [INFO] [DRUG_OPD] Step 2: อ่าน org_drug_opd (16 คอลัมน์, 2 แถว)
+2026-12-02 13:13:07,822 [INFO] [DRUG_OPD] Step 3: ล็อก store_drug_opd สำเร็จ
+2026-12-02 13:13:07,888 [INFO] [DRUG_OPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:07,889 [INFO] [DRUG_OPD] Step 3: เริ่มส่งข้อมูลเข้า store_drug_opd
+2026-12-02 13:13:07,932 [INFO] [DRUG_OPD] Step 3: ส่งเข้า store_drug_opd (2/2)
+2026-12-02 13:13:07,932 [INFO] [DRUG_OPD] Step 4: เรียก sp_merge_drug_opd เพื่อ merge ลง real table
+2026-12-02 13:13:07,998 [INFO] [DRUG_OPD] Step 4: merge สำเร็จ (2 แถว)
+2026-12-02 13:13:08,040 [INFO] [HOME] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:08,125 [INFO] [HOME] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:08,135 [INFO] [HOME] Step 2: อ่าน org_home (39 คอลัมน์, 500 แถว)
+2026-12-02 13:13:08,340 [INFO] [HOME] Step 3: ล็อก store_home สำเร็จ
+2026-12-02 13:13:08,412 [INFO] [HOME] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:08,412 [INFO] [HOME] Step 3: เริ่มส่งข้อมูลเข้า store_home
+2026-12-02 13:13:08,594 [INFO] [HOME] Step 3: ส่งเข้า store_home (500/500)
+2026-12-02 13:13:08,595 [INFO] [HOME] Step 4: เรียก sp_merge_home เพื่อ merge ลง real table
+2026-12-02 13:13:08,696 [INFO] [HOME] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:08,737 [INFO] [HOME] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:08,773 [INFO] [HOME] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 480 รายการ
+2026-12-02 13:13:08,775 [INFO] [HOME] Step 2: อ่าน org_home (39 คอลัมน์, 480 แถว)
+2026-12-02 13:13:08,971 [INFO] [HOME] Step 3: ล็อก store_home สำเร็จ
+2026-12-02 13:13:09,051 [INFO] [HOME] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:09,051 [INFO] [HOME] Step 3: เริ่มส่งข้อมูลเข้า store_home
+2026-12-02 13:13:09,239 [INFO] [HOME] Step 3: ส่งเข้า store_home (480/480)
+2026-12-02 13:13:09,239 [INFO] [HOME] Step 4: เรียก sp_merge_home เพื่อ merge ลง real table
+2026-12-02 13:13:09,350 [INFO] [HOME] Step 4: merge สำเร็จ (480 แถว)
+2026-12-02 13:13:09,400 [INFO] [NUTRITION] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:09,442 [INFO] [NUTRITION] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 1 รายการ
+2026-12-02 13:13:09,443 [INFO] [NUTRITION] Step 2: อ่าน org_nutrition (15 คอลัมน์, 1 แถว)
+2026-12-02 13:13:09,699 [INFO] [NUTRITION] Step 3: ล็อก store_nutrition สำเร็จ
+2026-12-02 13:13:09,770 [INFO] [NUTRITION] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:09,770 [INFO] [NUTRITION] Step 3: เริ่มส่งข้อมูลเข้า store_nutrition
+2026-12-02 13:13:09,815 [INFO] [NUTRITION] Step 3: ส่งเข้า store_nutrition (1/1)
+2026-12-02 13:13:09,815 [INFO] [NUTRITION] Step 4: เรียก sp_merge_nutrition เพื่อ merge ลง real table
+2026-12-02 13:13:09,885 [INFO] [NUTRITION] Step 4: merge สำเร็จ (1 แถว)
+2026-12-02 13:13:09,944 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:09,992 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:09,993 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:10,187 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:10,256 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:10,430 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:10,430 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:10,530 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:10,573 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:10,611 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:10,611 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:10,801 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:10,867 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:11,043 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:11,043 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:11,146 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:11,190 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:11,230 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:11,230 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:11,425 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:11,493 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:11,670 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:11,670 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:11,770 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:11,812 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:11,872 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:11,873 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:12,073 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:12,156 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:12,327 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:12,328 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:12,641 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:12,684 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:12,743 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:12,743 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:12,934 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:13,011 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:13,187 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:13,187 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:13,286 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:13,331 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:13,363 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:13,365 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:13,556 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:13,625 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:13,793 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:13,794 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:13,886 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:13,929 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:13,981 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:13,982 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:14,177 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:14,252 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:14,424 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:14,424 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:14,529 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:14,574 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:14,626 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:14,627 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:14,825 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:14,896 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:15,077 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:15,078 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:15,187 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:15,235 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:15,270 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:15,271 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:15,481 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:15,554 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:15,731 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:15,731 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:15,831 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:15,878 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:15,960 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:15,968 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:16,183 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:16,254 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:16,431 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:16,431 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:16,539 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:16,582 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:16,616 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:16,616 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:16,819 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:16,892 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:17,072 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:17,072 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:17,175 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:17,222 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:17,266 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:17,267 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:17,463 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:17,531 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:17,689 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:17,691 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:17,783 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:17,829 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:17,882 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:17,883 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:18,085 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:18,158 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:18,339 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:18,340 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:18,447 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:18,493 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:18,541 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:18,541 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:18,730 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:18,813 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:18,968 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:18,968 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:19,057 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:19,099 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:19,152 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:19,153 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:19,345 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:19,420 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:19,585 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:19,585 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:19,682 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:19,727 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:19,782 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:19,783 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:19,977 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:20,050 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:20,228 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:20,228 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:20,330 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:20,385 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:20,433 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:20,434 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:20,631 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:20,702 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:20,898 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:20,898 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:21,007 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:21,052 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:21,107 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:21,107 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:21,302 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:21,372 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:21,543 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:21,543 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:21,669 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:21,710 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:21,751 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:21,751 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:21,944 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:22,021 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:22,189 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:22,189 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:22,301 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:22,344 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:22,409 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:22,410 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:22,627 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:22,701 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:22,880 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:22,880 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:22,977 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:23,024 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:23,068 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:23,070 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:23,267 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:23,333 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:23,502 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:23,502 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:23,591 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:23,633 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:23,692 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:23,702 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:23,910 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:23,991 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:24,171 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:24,172 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:24,254 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:24,297 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:24,354 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:24,354 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:24,554 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:24,624 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:24,816 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:24,816 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:24,915 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:24,957 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:25,025 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:25,025 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:25,212 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:25,289 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:25,455 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:25,456 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:25,557 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:25,604 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:25,653 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:25,653 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 500 แถว)
+2026-12-02 13:13:25,851 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:25,929 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:26,106 [INFO] [PERSON] Step 3: ส่งเข้า store_person (500/500)
+2026-12-02 13:13:26,106 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:26,203 [INFO] [PERSON] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:26,250 [INFO] [PERSON] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:26,320 [INFO] [PERSON] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 385 รายการ
+2026-12-02 13:13:26,322 [INFO] [PERSON] Step 2: อ่าน org_person (28 คอลัมน์, 385 แถว)
+2026-12-02 13:13:26,537 [INFO] [PERSON] Step 3: ล็อก store_person สำเร็จ
+2026-12-02 13:13:26,619 [INFO] [PERSON] Step 3: เริ่มส่งข้อมูลเข้า store_person
+2026-12-02 13:13:26,777 [INFO] [PERSON] Step 3: ส่งเข้า store_person (385/385)
+2026-12-02 13:13:26,778 [INFO] [PERSON] Step 4: เรียก sp_merge_person เพื่อ merge ลง real table
+2026-12-02 13:13:26,873 [INFO] [PERSON] Step 4: merge สำเร็จ (385 แถว)
+2026-12-02 13:13:26,920 [INFO] [PROCEDURE_OPD] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:26,976 [INFO] [PROCEDURE_OPD] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 30 รายการ
+2026-12-02 13:13:26,976 [INFO] [PROCEDURE_OPD] Step 2: อ่าน org_procedure_opd (11 คอลัมน์, 30 แถว)
+2026-12-02 13:13:27,170 [INFO] [PROCEDURE_OPD] Step 3: ล็อก store_procedure_opd สำเร็จ
+2026-12-02 13:13:27,239 [INFO] [PROCEDURE_OPD] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:27,241 [INFO] [PROCEDURE_OPD] Step 3: เริ่มส่งข้อมูลเข้า store_procedure_opd
+2026-12-02 13:13:27,291 [INFO] [PROCEDURE_OPD] Step 3: ส่งเข้า store_procedure_opd (30/30)
+2026-12-02 13:13:27,291 [INFO] [PROCEDURE_OPD] Step 4: เรียก sp_merge_procedure_opd เพื่อ merge ลง real table
+2026-12-02 13:13:27,365 [INFO] [PROCEDURE_OPD] Step 4: merge สำเร็จ (30 แถว)
+2026-12-02 13:13:27,410 [INFO] [PROVIDER] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:27,461 [INFO] [PROVIDER] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 47 รายการ
+2026-12-02 13:13:27,463 [INFO] [PROVIDER] Step 2: อ่าน org_provider (17 คอลัมน์, 47 แถว)
+2026-12-02 13:13:27,661 [INFO] [PROVIDER] Step 3: ล็อก store_provider สำเร็จ
+2026-12-02 13:13:27,731 [INFO] [PROVIDER] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:27,732 [INFO] [PROVIDER] Step 3: เริ่มส่งข้อมูลเข้า store_provider
+2026-12-02 13:13:27,787 [INFO] [PROVIDER] Step 3: ส่งเข้า store_provider (47/47)
+2026-12-02 13:13:27,789 [INFO] [PROVIDER] Step 4: เรียก sp_merge_provider เพื่อ merge ลง real table
+2026-12-02 13:13:27,871 [INFO] [PROVIDER] Step 4: merge สำเร็จ (47 แถว)
+2026-12-02 13:13:27,918 [INFO] [SERVICE] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:27,955 [INFO] [SERVICE] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 16 รายการ
+2026-12-02 13:13:27,955 [INFO] [SERVICE] Step 2: อ่าน org_service (32 คอลัมน์, 16 แถว)
+2026-12-02 13:13:28,151 [INFO] [SERVICE] Step 3: ล็อก store_service สำเร็จ
+2026-12-02 13:13:29,034 [INFO] [SERVICE] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:29,035 [INFO] [SERVICE] Step 3: เริ่มส่งข้อมูลเข้า store_service
+2026-12-02 13:13:29,083 [INFO] [SERVICE] Step 3: ส่งเข้า store_service (16/16)
+2026-12-02 13:13:29,084 [INFO] [SERVICE] Step 4: เรียก sp_merge_service เพื่อ merge ลง real table
+2026-12-02 13:13:29,151 [INFO] [SERVICE] Step 4: merge สำเร็จ (16 แถว)
+2026-12-02 13:13:29,196 [INFO] [VILLAGE] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:29,234 [INFO] [VILLAGE] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 5 รายการ
+2026-12-02 13:13:29,234 [INFO] [VILLAGE] Step 2: อ่าน org_village (37 คอลัมน์, 5 แถว)
+2026-12-02 13:13:29,436 [INFO] [VILLAGE] Step 3: ล็อก store_village สำเร็จ
+2026-12-02 13:13:29,512 [INFO] [VILLAGE] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:29,513 [INFO] [VILLAGE] Step 3: เริ่มส่งข้อมูลเข้า store_village
+2026-12-02 13:13:29,563 [INFO] [VILLAGE] Step 3: ส่งเข้า store_village (5/5)
+2026-12-02 13:13:29,563 [INFO] [VILLAGE] Step 4: เรียก sp_merge_village เพื่อ merge ลง real table
+2026-12-02 13:13:29,637 [INFO] [VILLAGE] Step 4: merge สำเร็จ (5 แถว)
+2026-12-02 13:13:29,688 [INFO] [WOMEN] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:29,739 [INFO] [WOMEN] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:29,739 [INFO] [WOMEN] Step 2: อ่าน org_women (11 คอลัมน์, 500 แถว)
+2026-12-02 13:13:29,935 [INFO] [WOMEN] Step 3: ล็อก store_women สำเร็จ
+2026-12-02 13:13:30,009 [INFO] [WOMEN] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:30,009 [INFO] [WOMEN] Step 3: เริ่มส่งข้อมูลเข้า store_women
+2026-12-02 13:13:30,133 [INFO] [WOMEN] Step 3: ส่งเข้า store_women (500/500)
+2026-12-02 13:13:30,134 [INFO] [WOMEN] Step 4: เรียก sp_merge_women เพื่อ merge ลง real table
+2026-12-02 13:13:30,214 [INFO] [WOMEN] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:30,262 [INFO] [WOMEN] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:30,297 [INFO] [WOMEN] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:30,297 [INFO] [WOMEN] Step 2: อ่าน org_women (11 คอลัมน์, 500 แถว)
+2026-12-02 13:13:30,491 [INFO] [WOMEN] Step 3: ล็อก store_women สำเร็จ
+2026-12-02 13:13:30,558 [INFO] [WOMEN] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:30,558 [INFO] [WOMEN] Step 3: เริ่มส่งข้อมูลเข้า store_women
+2026-12-02 13:13:30,684 [INFO] [WOMEN] Step 3: ส่งเข้า store_women (500/500)
+2026-12-02 13:13:30,684 [INFO] [WOMEN] Step 4: เรียก sp_merge_women เพื่อ merge ลง real table
+2026-12-02 13:13:30,759 [INFO] [WOMEN] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:30,803 [INFO] [WOMEN] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:30,876 [INFO] [WOMEN] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 500 รายการ
+2026-12-02 13:13:30,877 [INFO] [WOMEN] Step 2: อ่าน org_women (11 คอลัมน์, 500 แถว)
+2026-12-02 13:13:31,074 [INFO] [WOMEN] Step 3: ล็อก store_women สำเร็จ
+2026-12-02 13:13:31,144 [INFO] [WOMEN] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:31,144 [INFO] [WOMEN] Step 3: เริ่มส่งข้อมูลเข้า store_women
+2026-12-02 13:13:31,263 [INFO] [WOMEN] Step 3: ส่งเข้า store_women (500/500)
+2026-12-02 13:13:31,263 [INFO] [WOMEN] Step 4: เรียก sp_merge_women เพื่อ merge ลง real table
+2026-12-02 13:13:31,341 [INFO] [WOMEN] Step 4: merge สำเร็จ (500 แถว)
+2026-12-02 13:13:31,386 [INFO] [WOMEN] Step 1: อ่านข้อมูลจากฐานอำเภอ
+2026-12-02 13:13:31,450 [INFO] [WOMEN] โหมด: Full | ขอบเขต: เฉพาะที่เลือก | เฉพาะ Primary Key ที่นำเข้า -> พบข้อมูลต้องส่ง 91 รายการ
+2026-12-02 13:13:31,450 [INFO] [WOMEN] Step 2: อ่าน org_women (11 คอลัมน์, 91 แถว)
+2026-12-02 13:13:31,648 [INFO] [WOMEN] Step 3: ล็อก store_women สำเร็จ
+2026-12-02 13:13:31,718 [INFO] [WOMEN] Step 3: ข้ามคอลัมน์ที่ไม่มีใน staging: district_synced_at
+2026-12-02 13:13:31,720 [INFO] [WOMEN] Step 3: เริ่มส่งข้อมูลเข้า store_women
+2026-12-02 13:13:31,774 [INFO] [WOMEN] Step 3: ส่งเข้า store_women (91/91)
+2026-12-02 13:13:31,774 [INFO] [WOMEN] Step 4: เรียก sp_merge_women เพื่อ merge ลง real table
+2026-12-02 13:13:31,843 [INFO] [WOMEN] Step 4: merge สำเร็จ (91 แถว)
+2026-12-02 13:28:27,855 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 13:52:24,330 [INFO] package: mysql.connector.plugins
+2026-12-02 13:52:24,330 [INFO] plugin_name: caching_sha2_password
+2026-12-02 13:52:24,331 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 13:52:26,538 [INFO] package: mysql.connector.plugins
+2026-12-02 13:52:26,538 [INFO] plugin_name: mysql_native_password
+2026-12-02 13:52:26,540 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 13:54:08,561 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 13:54:28,801 [INFO] package: mysql.connector.plugins
+2026-12-02 13:54:28,802 [INFO] plugin_name: caching_sha2_password
+2026-12-02 13:54:28,802 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 13:54:30,545 [INFO] package: mysql.connector.plugins
+2026-12-02 13:54:30,546 [INFO] plugin_name: mysql_native_password
+2026-12-02 13:54:30,547 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 13:57:33,227 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 13:57:45,925 [INFO] package: mysql.connector.plugins
+2026-12-02 13:57:45,926 [INFO] plugin_name: caching_sha2_password
+2026-12-02 13:57:45,926 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 13:57:45,987 [INFO] package: mysql.connector.plugins
+2026-12-02 13:57:45,987 [INFO] plugin_name: mysql_native_password
+2026-12-02 13:57:45,989 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 13:58:24,025 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 13:58:33,476 [INFO] package: mysql.connector.plugins
+2026-12-02 13:58:33,476 [INFO] plugin_name: caching_sha2_password
+2026-12-02 13:58:33,476 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 13:58:36,129 [INFO] package: mysql.connector.plugins
+2026-12-02 13:58:36,129 [INFO] plugin_name: mysql_native_password
+2026-12-02 13:58:36,131 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 14:01:30,681 [INFO] หยุด Auto-Scheduler แล้ว
+2026-12-02 14:02:43,061 [INFO] package: mysql.connector.plugins
+2026-12-02 14:02:43,061 [INFO] plugin_name: caching_sha2_password
+2026-12-02 14:02:43,062 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-12-02 14:02:44,504 [INFO] package: mysql.connector.plugins
+2026-12-02 14:02:44,504 [INFO] plugin_name: mysql_native_password
+2026-12-02 14:02:44,507 [INFO] AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-12-02 14:09:37,196 [INFO] หยุด Auto-Scheduler แล้ว

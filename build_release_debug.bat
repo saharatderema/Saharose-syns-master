@@ -64,13 +64,13 @@ REM Run PyInstaller using the venv python directly - WITH CONSOLE FOR DEBUGGING
     --add-data "config.example.json;." ^
     --add-data "setup_district_db.sql;." ^
     --add-data "setup_hostatom_db.sql;." ^
+    --add-data "sql\setup_mapping_primary_keys.sql;sql" ^
     --add-data "README.md;." ^
     --collect-all mysql.connector ^
     --hidden-import=mysql.connector.locales.eng.client_error ^
     --hidden-import=mysql.connector.locales.eng.server_error ^
     --hidden-import=schedule ^
-    --hidden-import=customtkinter ^
-    --hidden-import=ctk_widgets ^
+    --collect-all ttkbootstrap ^
     --hidden-import=ui_theme ^
     --hidden-import=ddl_generator ^
     --hidden-import=notifier ^

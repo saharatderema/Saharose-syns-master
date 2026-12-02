@@ -42,6 +42,7 @@ Source: "dist\SAHARoseSyncMaster\*"; DestDir: "{app}"; Flags: ignoreversion recu
 Source: "config.example.json"; DestDir: "{app}"; DestName: "config.json"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "setup_district_db.sql"; DestDir: "{app}"; Flags: ignoreversion
 Source: "setup_hostatom_db.sql"; DestDir: "{app}"; Flags: ignoreversion
+Source: "sql\setup_mapping_primary_keys.sql"; DestDir: "{app}\sql"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"

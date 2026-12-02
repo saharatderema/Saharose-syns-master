@@ -8,7 +8,6 @@ import tkinter as tk
 from datetime import datetime
 from tkinter import messagebox
 
-import customtkinter as ctk
 import schedule
 
 import notifier
@@ -16,7 +15,7 @@ import sync_engine
 
 # Import UI Theme System
 from ui_theme import (
-    init_theme, Colors, FONTS, Spacing, VSpacing, Icons, ctk_widgets as ttk,
+    init_theme, Colors, FONTS, Spacing, VSpacing, Icons, widgets as ttk,
     create_card, create_section, create_card_section,
     create_primary_button, create_secondary_button, create_ghost_button,
     create_danger_button, create_success_button, create_warning_button,
@@ -31,7 +30,7 @@ class DistrictSyncWindow:
     def __init__(self, app):
         self.app = app
         self.root = app.root
-        self.win = ctk.CTkToplevel(self.root)
+        self.win = ttk.Toplevel(self.root)
         self.win.title(f"SAHARose Sync Master v{self.app.config.get('app_version', '1.0.0')} - District Dynamic Data Sync Manager")
         minimum_width = min(1000, max(320, self.win.winfo_screenwidth() - 40))
         minimum_height = min(650, max(240, self.win.winfo_screenheight() - 60))
@@ -250,7 +249,7 @@ class DistrictSyncWindow:
                 ),
                 tags=("inactive",) if not active else ()
             )
-        self.mapping_tree.tag_configure("inactive", foreground="#888888")
+        self.mapping_tree.tag_configure("inactive", foreground=Colors.TEXT_MUTED)
 
     def _on_tree_click(self, event):
         if self.mapping_tree.identify_region(event.x, event.y) != "cell":
@@ -316,12 +315,12 @@ class DistrictSyncWindow:
         self._append_log(f"Host DB: {hostatom_message}")
 
     def _open_db_settings(self):
-        win = ctk.CTkToplevel(self.win)
+        win = ttk.Toplevel(self.win)
         win.title("ตั้งค่าฐานข้อมูล District Sync")
         win.geometry("520x520")
         win.transient(self.win)
         win.grab_set()
-        notebook = ctk.CTkTabview(win, corner_radius=12)
+        notebook = ttk.Tabview(win, corner_radius=12)
         notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
         fields = {}
 
@@ -384,8 +383,14 @@ class DistrictSyncWindow:
             if not sync_engine.save_config(updated):
                 messagebox.showerror("บันทึกไม่สำเร็จ", "ไม่สามารถบันทึก config.json ได้", parent=win)
                 return
+            database_changed = (
+                self.config.get("district_db") != district
+                or self.config.get("hostatom_db") != hostatom
+            )
             self.app.config.clear()
             self.app.config.update(updated)
+            if database_changed:
+                self.app._clear_mapping_comparison()
             self.app._refresh_database_settings_fields()
             self.app.toast_manager.show("บันทึกการตั้งค่าฐานข้อมูลแล้ว", "success")
             win.destroy()
@@ -395,10 +400,13 @@ class DistrictSyncWindow:
         buttons.pack(fill=tk.X, padx=Spacing.MD, pady=(0, VSpacing.MD))
         create_primary_button(buttons, text=f"{Icons.SAVE} บันทึก", command=save_settings).pack(side=tk.LEFT, padx=Spacing.SM)
         create_ghost_button(buttons, text=f"{Icons.CLOSE} ปิด", command=win.destroy).pack(side=tk.RIGHT, padx=Spacing.SM)
+        for group in fields.values():
+            for entry in group.values():
+                entry.bind("<Return>", lambda _event: save_settings())
         win.wait_window(win)
 
     def _open_mapping_manager(self):
-        win = ctk.CTkToplevel(self.win)
+        win = ttk.Toplevel(self.win)
         win.title("จัดการ SQL Mapping")
         win.geometry("1080x760")
         win.transient(self.win)
@@ -887,7 +895,7 @@ class DistrictSyncWindow:
         self._append_log(message)
 
     def _open_schedule_settings(self):
-        win = ctk.CTkToplevel(self.win)
+        win = ttk.Toplevel(self.win)
         win.title("ตั้งค่า Auto-Schedule District Sync")
         win.geometry("420x430")
         win.transient(self.win)
@@ -926,6 +934,7 @@ class DistrictSyncWindow:
         time_buttons.pack(fill=tk.X, padx=10, pady=1)
         ttk.Button(time_buttons, text="เพิ่มเวลา", command=add_time).pack(side=tk.LEFT, padx=3)
         ttk.Button(time_buttons, text="ลบเวลาที่เลือก", command=remove_time).pack(side=tk.LEFT, padx=3)
+        time_input.bind("<Return>", lambda _event: add_time())
         ttk.Checkbutton(
             win,
             text="แจ้งผลผ่าน Telegram / LINE เมื่อ Auto-Sync เสร็จ",

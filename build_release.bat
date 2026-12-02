@@ -65,13 +65,14 @@ REM connections. We use pure Python (use_pure=True), so exclude the C extension.
     --add-data "config.example.json;." ^
     --add-data "setup_district_db.sql;." ^
     --add-data "setup_hostatom_db.sql;." ^
+    --add-data "sql\setup_mapping_primary_keys.sql;sql" ^
     --collect-all mysql.connector ^
     --exclude-module _mysql_connector ^
     --exclude-module libmysql ^
     --hidden-import=mysql.connector.locales.eng.client_error ^
     --hidden-import=mysql.connector.locales.eng.server_error ^
     --hidden-import=schedule ^
-    --hidden-import=customtkinter ^
+    --collect-all ttkbootstrap ^
     --hidden-import=ui_theme ^
     --hidden-import=ddl_generator ^
     --hidden-import=notifier ^
