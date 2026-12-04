@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS sql_mapping (
     task_code VARCHAR(50) NOT NULL,
     task_name VARCHAR(150) NOT NULL,
     jhcis_extract_sql LONGTEXT NULL,
+    jhcis_excluded_sql LONGTEXT NULL,
+    jhcis_excluded_source_sha256 CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
     district_table VARCHAR(128) NOT NULL,
     host_staging_table VARCHAR(128) NOT NULL,
     host_procedure_name VARCHAR(128) NOT NULL,

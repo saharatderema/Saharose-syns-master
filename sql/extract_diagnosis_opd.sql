@@ -17,25 +17,29 @@ SELECT DISTINCT
         WHEN '07' THEN '7'
     END AS DIAGTYPE,
     REPLACE(
-        IF(cdisease.mapdisease <> '', cdisease.mapdisease, cdisease.diseasecode),
+        IF(
+            cdisease.diseasecode IS NULL,
+            visitdiag.diagcode,
+            IF(cdisease.mapdisease <> '', cdisease.mapdisease, cdisease.diseasecode)
+        ),
         '.', ''
     ) AS DIAGCODE,
     '00000' AS CLINIC,
     IF(`user`.idcard IS NOT NULL, `user`.idcard, LEFT(visit.username, 15)) AS PROVIDER,
-    DATE_FORMAT(
+    CAST(
         COALESCE(
             NULLIF(visitdiag.dateupdate, '0000-00-00 00:00:00'),
             NULLIF(visit.dateupdate, '0000-00-00 00:00:00'),
             NULLIF(visit.visitdate, '0000-00-00')
-        ),
-        '%Y%m%d%H%i%S'
+        ) AS DATETIME
     ) AS D_UPDATE,
     p.idcard AS CID
 FROM visitdiag
 LEFT JOIN cdisease ON visitdiag.diagcode = cdisease.diseasecode
 INNER JOIN visit
     ON visitdiag.pcucode = visit.pcucode AND visitdiag.visitno = visit.visitno
-LEFT JOIN `user` ON visit.username = `user`.username
+LEFT JOIN `user`
+    ON visit.pcucode = `user`.pcucode AND visit.username = `user`.username
 LEFT JOIN person p
     ON p.pcucodeperson = visit.pcucodeperson AND p.pid = visit.pid
 WHERE (visit.flagservice = '03' OR visit.flagservice IS NULL OR TRIM(visit.flagservice) = '')

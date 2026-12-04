@@ -281,6 +281,17 @@ class FullSyncFlowTests(unittest.TestCase):
         self.assertTrue(all(c.kwargs["sync_options"]["sync_mode"] == "full" for c in sync_jhcis.call_args_list))
 
     @patch("main.get_district_db_config", return_value={})
+    @patch("main.sync_jhcis_to_district", return_value={"count": 3, "excluded_count": 2})
+    def test_first_stage_includes_excluded_count_in_hospital_details(
+        self, _sync_jhcis, _district_config
+    ):
+        success, _, details = self.app._perform_jhcis_to_district(
+            config=self.config, mappings=self.mappings[:1]
+        )
+        self.assertTrue(success)
+        self.assertIn("คัดออก 2 แถว", details[0])
+
+    @patch("main.get_district_db_config", return_value={})
     @patch("main.run_sync_task", return_value={"count": 2, "message": "OK"})
     def test_cloud_stage_uses_all_active_mappings_and_selected_codes(self, run_task, _district_config):
         success, summary, _details = self.app._perform_district_to_cloud(

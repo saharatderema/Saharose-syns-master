@@ -1,10 +1,13 @@
 import unittest
 from unittest.mock import MagicMock, patch
 
+from mysql.connector import Error
+
 from main import JHCISPersonSyncApp
 from f43_standard_registry import F43_ADDITIONAL_MAPPING_CODES, F43_BY_CODE, F43_FILES
 from schema_provisioner import (
     create_default_mappings, inspect_mapping_columns, inspect_mapping_column_comparison,
+    inspect_all_mapping_readiness, _inspect_readiness_source,
 )
 from sync_engine import (
     delete_sql_mapping, inspect_jhcis_mapping_sources,
@@ -28,6 +31,7 @@ class MappingDatabaseTests(unittest.TestCase):
         self.connection = MagicMock()
         self.cursor = self.connection.cursor.return_value
         self.cursor.lastrowid = 12
+        self.cursor.fetchone.return_value = (None, None)
 
     def test_insert_never_overwrites_an_existing_mapping(self):
         with patch("sync_engine.get_district_connection", return_value=self.connection):
@@ -90,9 +94,62 @@ class MappingDatabaseTests(unittest.TestCase):
     def test_update_unchanged_existing_record_succeeds(self):
         self.mapping["id"] = 12
         self.cursor.rowcount = 0
-        self.cursor.fetchone.return_value = (12,)
+        self.cursor.fetchone.side_effect = [(None, None), (12,)]
         with patch("sync_engine.get_district_connection", return_value=self.connection):
             save_sql_mapping({}, self.mapping)
+        self.connection.commit.assert_called_once()
+
+    def test_active_mapping_rejects_sql_changed_from_exclusion_report(self):
+        self.mapping.update(id=12, jhcis_extract_sql="SELECT pid FROM person")
+        self.cursor.fetchone.return_value = (
+            "SELECT pid, d_update FROM person",
+            mapping_sql_fingerprint("/* exclusion_report_required */\nSELECT pid FROM person"),
+        )
+        with patch("sync_engine.get_district_connection", return_value=self.connection):
+            with self.assertRaisesRegex(ValueError, "fingerprint"):
+                save_sql_mapping({}, self.mapping)
+        self.connection.rollback.assert_called_once()
+        self.connection.commit.assert_not_called()
+        self.assertFalse(any("UPDATE sql_mapping" in call.args[0]
+                             for call in self.cursor.execute.call_args_list))
+
+    def test_disabled_mapping_can_be_saved_to_allow_repair(self):
+        self.mapping.update(id=12, is_active=False)
+        self.cursor.rowcount = 1
+        with patch("sync_engine.get_district_connection", return_value=self.connection):
+            save_sql_mapping({}, self.mapping)
+        self.assertFalse(any("FOR UPDATE" in call.args[0]
+                             for call in self.cursor.execute.call_args_list))
+        self.connection.commit.assert_called_once()
+
+    def test_active_mapping_with_matching_exclusion_report_saves(self):
+        self.mapping["id"] = 12
+        self.cursor.rowcount = 1
+        self.cursor.fetchone.return_value = (
+            "SELECT pid, d_update FROM person",
+            mapping_sql_fingerprint(self.mapping["jhcis_extract_sql"]),
+        )
+        with patch("sync_engine.get_district_connection", return_value=self.connection):
+            save_sql_mapping({}, self.mapping)
+        self.connection.commit.assert_called_once()
+
+    def test_active_mapping_requires_report_when_marked(self):
+        self.mapping.update(id=12, jhcis_extract_sql="/* exclusion_report_required */ SELECT pid FROM person")
+        with patch("sync_engine.get_district_connection", return_value=self.connection):
+            with self.assertRaisesRegex(ValueError, "รายงาน"):
+                save_sql_mapping({}, self.mapping)
+        self.connection.commit.assert_not_called()
+
+    def test_active_mapping_on_legacy_schema_without_exclusion_columns_saves(self):
+        self.mapping["id"] = 12
+        self.cursor.rowcount = 1
+        self.cursor.execute.side_effect = [
+            Error(msg="Unknown column 'jhcis_excluded_sql'", errno=1054), None
+        ]
+        with patch("sync_engine.get_district_connection", return_value=self.connection), \
+             patch("sync_engine.log_info") as log:
+            save_sql_mapping({}, self.mapping)
+        log.assert_called_once()
         self.connection.commit.assert_called_once()
 
     def test_delete_missing_record_does_not_report_success(self):
@@ -246,9 +303,9 @@ class MappingDatabaseTests(unittest.TestCase):
             [
                 {"values": ["Pid", "pid", "PID"], "status": "ครบ"},
                 {"values": ["sql_only", None, None], "status": "ไม่ครบ"},
-                {"values": [None, "district_synced_at", None], "status": "ไม่ครบ"},
+                {"values": [None, "district_synced_at", None], "status": "คอลัมน์ระบบ"},
                 {"values": [None, "district_only", None], "status": "ไม่ครบ"},
-                {"values": [None, None, "batch_id"], "status": "ไม่ครบ"},
+                {"values": [None, None, "batch_id"], "status": "คอลัมน์ระบบ"},
                 {"values": [None, None, "host_only"], "status": "ไม่ครบ"},
             ],
         )
@@ -319,6 +376,141 @@ class MappingDatabaseTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "ซ้ำ"):
                 inspect_mapping_column_comparison({}, [{"name": "pid"}, {"name": "PID"}], {})
         connect.assert_not_called()
+
+
+class MappingReadinessTests(unittest.TestCase):
+    def setUp(self):
+        self.mapping = {
+            "id": 1, "task_code": "TEST", "is_active": 1,
+            "jhcis_extract_sql": "SELECT pid, d_update FROM person",
+            "local_source_table": "org_test", "host_staging_table": "store_test",
+            "host_procedure_name": "sp_merge_test",
+        }
+        self.definition = {
+            "columns": [{"source_name": "PID"}, {"source_name": "D_UPDATE"}],
+            "primary_keys": ["pid"],
+        }
+        self.config = {"hospitals": [{"code": "001"}, {"code": "002"}]}
+        self.columns = [("pid", "varchar(100)"), ("d_update", "datetime")]
+        self.source = {
+            "columns": [("pid", "VAR_STRING"), ("d_update", "DATETIME")],
+            "incremental_error": None, "excluded_error": None, "error": None,
+        }
+
+    def inspect(self, source=None, procedure=True):
+        with patch("schema_provisioner.get_district_db_config", return_value={}), \
+             patch("schema_provisioner.get_district_connection", return_value=MagicMock()), \
+             patch("schema_provisioner.get_hostatom_connection", return_value=MagicMock()), \
+             patch("schema_provisioner._table_exists", return_value=True), \
+             patch("schema_provisioner._describe", return_value=self.columns), \
+             patch("schema_provisioner._primary_keys", return_value=["pid"]), \
+             patch("schema_provisioner._procedure_exists", return_value=procedure), \
+             patch("schema_provisioner.F43_BY_CODE", {"TEST": self.definition}), \
+             patch("schema_provisioner._inspect_readiness_source", side_effect=source or (
+                 lambda *_args: dict(self.source)
+             )):
+            return inspect_all_mapping_readiness([self.mapping], self.config)[1]
+
+    def test_complete_metadata_is_not_a_data_validation(self):
+        result = self.inspect()
+        self.assertEqual(result["state"], "structure_ok")
+        self.assertEqual(result["issues"], [])
+        self.assertEqual(result["unknown"], [])
+
+    def test_unreachable_hospital_is_unknown_not_ready(self):
+        def source(hospital, *_args):
+            if hospital["code"] == "002":
+                return {"columns": None, "incremental_error": None,
+                        "excluded_error": None, "error": "offline"}
+            return dict(self.source)
+        result = self.inspect(source)
+        self.assertEqual(result["state"], "unknown")
+        self.assertTrue(any("002" in error and "offline" in error
+                            for error in result["unknown"]))
+
+    def test_missing_source_columns_and_procedure_are_incomplete(self):
+        def source(*_args):
+            return {**self.source, "columns": [("pid", "VAR_STRING")],
+                    "incremental_error": "ไม่มี D_UPDATE"}
+        result = self.inspect(source, procedure=False)
+        self.assertEqual(result["state"], "incomplete")
+        self.assertTrue(any("procedure" in issue for issue in result["issues"]))
+        self.assertTrue(any("d_update" in issue.lower() for issue in result["issues"]))
+
+    def test_stale_exclusion_report_cannot_be_ready(self):
+        self.mapping["jhcis_excluded_sql"] = "SELECT pid FROM person"
+        self.mapping["jhcis_excluded_source_sha256"] = "stale"
+        result = self.inspect()
+        self.assertEqual(result["state"], "incomplete")
+        self.assertTrue(any("ไม่ตรง" in issue for issue in result["issues"]))
+
+    def test_string_update_timestamp_and_invalid_exclusion_are_reported(self):
+        def source(*_args):
+            return {**self.source, "columns": [("pid", "VAR_STRING"),
+                                                ("d_update", "VAR_STRING")],
+                    "excluded_error": "invalid exclusion SQL"}
+        result = self.inspect(source)
+        self.assertEqual(result["state"], "incomplete")
+        self.assertTrue(any("DATETIME/TIMESTAMP" in issue for issue in result["issues"]))
+        self.assertTrue(any("invalid exclusion SQL" in issue for issue in result["issues"]))
+
+    def test_source_metadata_uses_read_only_and_incremental_parameters(self):
+        connection = MagicMock()
+        cursor = connection.cursor.return_value
+        cursor.description = [("pid", 253), ("d_update", 12)]
+        with patch("schema_provisioner.get_jhcis_connection", return_value=connection):
+            result = _inspect_readiness_source({"code": "001"}, {}, "SELECT pid, d_update FROM person")
+        self.assertIsNone(result["error"])
+        self.assertIsNone(result["incremental_error"])
+        self.assertEqual(cursor.execute.call_args_list[0].args[0], "START TRANSACTION READ ONLY")
+        self.assertEqual(cursor.execute.call_args_list[2].args[1], ("2000-01-01 00:00:00",))
+        self.assertTrue(all("LIMIT 0" in call.args[0]
+                            for call in cursor.execute.call_args_list[1:]))
+        connection.rollback.assert_called_once()
+        connection.close.assert_called_once()
+
+    def test_connection_failure_and_cleanup_error_are_reported_for_the_site(self):
+        connection = MagicMock()
+        cursor = connection.cursor.return_value
+        cursor.description = [("pid", 253), ("d_update", 12)]
+        cursor.execute.side_effect = [None, None, Error("connection lost")]
+        connection.rollback.side_effect = Error("rollback failed")
+        with patch("schema_provisioner.get_jhcis_connection", return_value=connection):
+            result = _inspect_readiness_source({"code": "001"}, {}, "SELECT pid, d_update FROM person")
+        self.assertIn("connection lost", result["error"])
+        self.assertIn("rollback failed", result["error"])
+        connection.close.assert_called_once()
+
+    def test_result_is_discarded_if_mapping_changes_during_check(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        app.mapping_readiness_busy = True
+        app.btn_check_mapping_readiness = MagicMock()
+        app.mapping_readiness_status_var = MagicMock()
+        app.sql_mapping_rows = [{**self.mapping, "jhcis_extract_sql": "SELECT changed"}]
+        app.config = self.config
+        app.mapping_readiness_results = {}
+        signature = {1: app._mapping_readiness_signature(self.mapping)}
+        app._finish_all_mapping_readiness(
+            signature, self.config, {1: {"state": "structure_ok", "issues": [], "unknown": []}}, None
+        )
+        self.assertFalse(app.mapping_readiness_results)
+        self.assertIn("เปลี่ยนระหว่างตรวจ", app.mapping_readiness_status_var.set.call_args.args[0])
+
+    def test_completed_check_updates_row_and_explains_data_is_unchecked(self):
+        app = object.__new__(JHCISPersonSyncApp)
+        app.mapping_readiness_busy = True
+        app.btn_check_mapping_readiness = MagicMock()
+        app.mapping_readiness_status_var = MagicMock()
+        app.sql_mapping_tree = MagicMock()
+        app.sql_mapping_tree.exists.return_value = True
+        app.sql_mapping_rows = [self.mapping]
+        app.config = self.config
+        signature = {1: app._mapping_readiness_signature(self.mapping)}
+        app._finish_all_mapping_readiness(
+            signature, self.config, {1: {"state": "structure_ok", "issues": [], "unknown": []}}, None
+        )
+        app.sql_mapping_tree.set.assert_called_once_with("1", "readiness", "โครงสร้างครบ*")
+        self.assertIn("ยังไม่ตรวจข้อมูลจริง", app.mapping_readiness_status_var.set.call_args.args[0])
 
 
 class DefaultMappingTests(unittest.TestCase):
@@ -500,6 +692,9 @@ class MappingFormTests(unittest.TestCase):
             entry.get.side_effect = lambda selected=key: str(values.get(selected, ""))
         app._set_mapping_entry = lambda key, value: values.__setitem__(key, value)
         app.sql_mapping_active_var = MagicMock()
+        app.sql_mapping_active_switch = MagicMock()
+        app.btn_save_sql_mapping = MagicMock()
+        app.btn_edit_sql_mapping = MagicMock()
         app.mapping_sql_text = MagicMock()
         text = {"value": ""}
         app.mapping_sql_text.delete.side_effect = lambda *_args: text.update(value="")
@@ -520,6 +715,17 @@ class MappingFormTests(unittest.TestCase):
         app._set_mapping_output_scripts = MagicMock()
         app.root = MagicMock()
         return app
+
+    def test_loaded_mapping_is_locked_until_edit_button(self):
+        app = self._mapping_form_app()
+        app._load_sql_mapping_form({"id": 10, "task_code": "HOME", "jhcis_extract_sql": "SELECT 1"})
+        app.mapping_sql_text.configure.assert_called_with(state="normal")
+        app.btn_save_sql_mapping.configure.assert_called_with(state="disabled")
+        app.btn_edit_sql_mapping.configure.assert_called_with(state="normal")
+        app._unlock_mapping_for_edit()
+        app.mapping_sql_text.configure.assert_called_with(state="normal")
+        app.btn_save_sql_mapping.configure.assert_called_with(state="normal")
+        app.btn_edit_sql_mapping.configure.assert_called_with(state="disabled")
 
     def test_selection_displays_saved_sql_and_schedules_its_metadata(self):
         app = self._mapping_form_app()
@@ -689,9 +895,9 @@ class MappingFormTests(unittest.TestCase):
         app._render_sql_mappings(rows)
 
         calls = app.sql_mapping_tree.insert.call_args_list
-        self.assertEqual(calls[0].kwargs["values"][4], "มี SQL — ยังไม่ตรวจ")
-        self.assertEqual(calls[1].kwargs["values"][4], "ยังไม่มี SQL")
-        self.assertEqual(calls[2].kwargs["values"][4], "มี SQL — ยังไม่ตรวจ")
+        self.assertEqual(calls[0].kwargs["values"][5], "มี SQL — ยังไม่ตรวจ")
+        self.assertEqual(calls[1].kwargs["values"][5], "ยังไม่มี SQL")
+        self.assertEqual(calls[2].kwargs["values"][5], "มี SQL — ยังไม่ตรวจ")
 
     def test_default_mapping_requires_confirmation(self):
         app = object.__new__(JHCISPersonSyncApp)

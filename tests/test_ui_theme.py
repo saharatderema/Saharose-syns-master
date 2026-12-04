@@ -5,6 +5,93 @@ import unittest
 
 
 class BootstrapThemeTests(unittest.TestCase):
+    def test_startup_shows_window_after_layout_and_before_warnings(self):
+        script = """
+import copy
+import sys
+import tkinter as tk
+from unittest.mock import patch
+import main
+import incremental_window
+
+config = {
+    "setup_completed": True, "start_with_windows": False,
+    "ui_theme": sys.argv[1], "appearance_mode": "light",
+    "hospitals": [], "schedule": {"enabled": False},
+    "district_sync_schedule": {"enabled": False},
+}
+real_tk = tk.Tk
+real_center = main.center_window
+real_init_theme = main.init_theme
+real_app = main.JHCISPersonSyncApp
+state = {"warnings": []}
+
+def create_root():
+    try:
+        root = real_tk()
+    except tk.TclError:
+        sys.exit(77)
+    state["root"] = root
+    loop = root.mainloop
+    def run_loop():
+        root.update_idletasks()
+        assert root.winfo_viewable()
+        assert root.winfo_width() > 200
+        root.after(200, root.quit)
+        loop()
+    root.mainloop = run_loop
+    return root
+
+def center(root, *args):
+    real_center(root, *args)
+    assert not root.winfo_viewable(), "window mapped before UI construction"
+
+def init_theme(root, *args):
+    theme = real_init_theme(root, *args)
+    theme.error = "test theme warning"
+    return theme
+
+def create_app(root):
+    app = real_app(root)
+    state["app"] = app
+    assert not root.winfo_viewable(), "window mapped before UI layout"
+    return app
+
+def warning(kind):
+    def record(*args, **kwargs):
+        state["warnings"].append((kind, state["root"].winfo_viewable()))
+    return record
+
+with patch.object(main.tk, "Tk", side_effect=create_root), \\
+     patch.object(main, "center_window", side_effect=center), \\
+     patch.object(main, "init_theme", side_effect=init_theme), \\
+     patch.object(main, "JHCISPersonSyncApp", side_effect=create_app), \\
+     patch.object(main, "winreg", object()), \\
+     patch.object(main, "_set_windows_startup", side_effect=OSError("test startup warning")), \\
+     patch.object(main, "setup_logging"), \\
+     patch.object(main, "load_config", return_value=copy.deepcopy(config)), \\
+     patch.object(incremental_window, "load_config", return_value=copy.deepcopy(config)), \\
+     patch.object(real_app, "_check_all_vpn"), \\
+     patch.object(real_app, "_check_database_connections_automatically"), \\
+     patch.object(real_app, "_auto_refresh_mappings_on_enter"), \\
+     patch.object(incremental_window.IncrementalSyncPanel, "refresh_vpn_async"), \\
+     patch.object(main.messagebox, "showerror", side_effect=warning("error")), \\
+     patch.object(main.messagebox, "showwarning", side_effect=warning("warning")):
+    main.main()
+    assert state["warnings"] == [("error", 1), ("warning", 1)], state["warnings"]
+    state["app"]._on_closing()
+"""
+        for theme in ("flatly", "bootstrap-dark"):
+            with self.subTest(theme=theme):
+                result = subprocess.run(
+                    [sys.executable, "-c", script, theme],
+                    cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                    capture_output=True, text=True, timeout=30,
+                )
+                if result.returncode == 77:
+                    self.skipTest("Tk display is unavailable")
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_startup_theme_survives_font_setup(self):
         script = """
 import sys
@@ -97,6 +184,51 @@ finally:
                 if result.returncode == 77:
                     self.skipTest("Tk display is unavailable")
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_mapping_readiness_details_window(self):
+        script = """
+import sys
+import tkinter as tk
+from unittest.mock import MagicMock
+from main import JHCISPersonSyncApp
+try:
+    root = tk.Tk()
+except tk.TclError:
+    sys.exit(77)
+root.withdraw()
+try:
+    app = object.__new__(JHCISPersonSyncApp)
+    app.root = root
+    app.config = {}
+    app.mapping_readiness_config = {}
+    app.mapping_form_dirty = False
+    app.sql_mapping_tree = MagicMock()
+    app.sql_mapping_tree.selection.return_value = ("1",)
+    row = {"id": 1, "task_code": "TEST"}
+    app.sql_mapping_rows = [row]
+    app.mapping_readiness_results = {
+        1: {"state": "incomplete", "issues": ["ไม่มี SQL"], "unknown": [],
+            "signature": app._mapping_readiness_signature(row)}
+    }
+    app._show_mapping_readiness_details()
+    root.update()
+    window = next(child for child in root.winfo_children() if isinstance(child, tk.Toplevel))
+    texts = [widget for frame in window.winfo_children()
+             for widget in frame.winfo_children() if isinstance(widget, tk.Text)]
+    assert len(texts) == 1
+    assert "ไม่มี SQL" in texts[0].get("1.0", "end")
+    assert "ไม่ได้ตรวจข้อมูลจริง" in texts[0].get("1.0", "end")
+finally:
+    root.destroy()
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", script],
+            cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            capture_output=True, text=True, timeout=30,
+        )
+        if result.returncode == 77:
+            self.skipTest("Tk display is unavailable")
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_application_navigation_mapping_and_theme_state(self):
         script = """
@@ -248,6 +380,7 @@ with patch.object(main, "load_config", return_value=copy.deepcopy(config)), \\
             assert "ตรวจสอบ Data Type และ PK ก่อนรัน" in app.mapping_ddl_status_var.get()
             assert len(app.mapping_comparison_tree.get_children()) == 2
             assert compare.call_args.args[1] == [{"name": "pid"}, {"name": "seq"}]
+            app._unlock_mapping_for_edit()
             app.sql_mapping_entries["task_name"].delete(0, "end")
             app.sql_mapping_entries["task_name"].insert(0, "unsaved")
             with patch.object(main.messagebox, "askyesno", return_value=False):
@@ -293,6 +426,7 @@ with patch.object(main, "load_config", return_value=copy.deepcopy(config)), \\
                  patch.object(main.messagebox, "askyesno", return_value=False):
                 app.btn_refresh_sql_mappings.invoke()
                 assert started.wait(5)
+                app._unlock_mapping_for_edit()
                 app.sql_mapping_entries["task_name"].delete(0, "end")
                 app.sql_mapping_entries["task_name"].insert(0, "edited during refresh")
                 release_refresh.set()
@@ -433,6 +567,7 @@ with patch.object(main, "load_config", return_value=copy.deepcopy(config)), \\
             return comparison
         with patch.object(main, "inspect_mapping_column_comparison", side_effect=delayed_comparison):
             app._compare_mapping_columns()
+            app._unlock_mapping_for_edit()
             app.sql_mapping_entries["host_staging_table"].insert("end", "_changed")
             release.set()
             wait_for(lambda: not app.mapping_comparison_busy)

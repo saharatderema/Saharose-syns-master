@@ -6,12 +6,12 @@ import re
 import zipfile
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from mysql.connector import Error as MySQLError
 
 from sync_engine import get_district_connection, _validate_dynamic_identifier
-from f43_standard_registry import F43_FILES
+from f43_standard_registry import F43_BY_CODE, F43_FILES
 
 
 _ENCODINGS = ("utf-8-sig", "utf-8", "cp874", "tis-620")
@@ -35,6 +35,14 @@ _HEADER_ALIASES = {
     "LONGITUDE": ("xgis",),
     "LATITUDE": ("ygis",),
 }
+
+
+class F43ImportPartialError(RuntimeError):
+    def __init__(self, cause, partial_result):
+        super().__init__(str(cause))
+        self.partial_result = partial_result
+
+
 def _decode(data):
     errors = []
     for encoding in _ENCODINGS:
@@ -157,14 +165,15 @@ def _convert_value(value, destination, mysql_type=None):
     value = value.strip() if isinstance(value, str) else value
     if value in ("", None):
         return None
-    if value in ("00000000", "00000000000000"):
-        return None
 
     column = destination.casefold()
     temporal = _is_temporal_column(destination, mysql_type)
+    if temporal and value in ("00000000", "00000000000000"):
+        return None
+    type_name = str(mysql_type or "").casefold().split("(", 1)[0].split()
+    type_name = type_name[0] if type_name else ""
     wants_datetime = (
-        str(mysql_type or "").casefold().split("(", 1)[0]
-        in ("datetime", "timestamp")
+        type_name in ("datetime", "timestamp")
         or "datetime" in _normalized_header(destination)
         or column == "d_update"
     )
@@ -180,6 +189,10 @@ def _convert_value(value, destination, mysql_type=None):
             raise ValueError(
                 f"รูปแบบวันที่ในคอลัมน์ {destination} ไม่ถูกต้อง"
             ) from error
+        if type_name in (
+            "char", "varchar", "tinytext", "text", "mediumtext", "longtext"
+        ):
+            return value
         if not wants_datetime:
             return parsed.date()
         return parsed
@@ -314,35 +327,57 @@ def _validate_mysql_value(value, column, mysql_type, row_number):
     return None
 
 
-def _validate_person_pid_storage(mapping, headers, rows, columns):
-    if str(mapping.get("task_code") or "").strip().upper() != "PERSON":
+def _validate_standard_storage(mapping, headers, rows, columns):
+    code = str(mapping.get("task_code") or "").strip().upper()
+    definition = F43_BY_CODE.get(code)
+    if definition is None:
         return
-    pid_header = next(
-        (header for header in headers if str(header).strip().upper() == "PID"),
-        None,
-    )
-    pid_column = next(
-        (metadata for name, metadata in columns.items() if name.casefold() == "pid"),
-        None,
-    )
-    if not pid_header or not pid_column:
-        return
-    mysql_type = str(pid_column["type"]).casefold().split("(", 1)[0].split()[0]
-    if mysql_type not in {"tinyint", "smallint", "mediumint", "int", "integer", "bigint"}:
-        return
-    for index, row in enumerate(rows, start=1):
-        value = str(row.get(pid_header) or "").strip()
-        if not value:
+    standard_columns = {
+        _normalized_header(column["source_name"]): column
+        for column in definition["columns"]
+    }
+    missing = [
+        header for header in headers
+        if _normalized_header(header) in standard_columns
+        and _map_header(header, columns) is None
+    ]
+    if missing:
+        raise ValueError(
+            f"{code}: ตารางปลายทางไม่มีคอลัมน์สำหรับ {', '.join(missing)} "
+            "ตามมาตรฐาน v2.4; ต้องปรับโครงสร้างก่อนนำเข้า"
+        )
+    for header in headers:
+        standard_column = standard_columns.get(_normalized_header(header))
+        if not standard_column:
             continue
-        if (
-            not re.fullmatch(r"(?:0|[1-9][0-9]*)", value)
-            or _validate_mysql_value(value, "PID", pid_column["type"], index)
-        ):
+        destination = _map_header(header, columns)
+        metadata = columns[destination]
+        mysql_type = str(metadata["type"]).casefold().split("(", 1)[0].split()[0]
+        is_identifier = standard_column["source_name"].upper() == "CID"
+        if standard_column["standard_type"] != "C" and not is_identifier:
+            continue
+        if mysql_type in {"decimal", "numeric", "float", "double", "real"}:
             raise ValueError(
-                f"PERSON แถวข้อมูล {index}: PID ไม่สามารถเก็บใน "
-                f"{pid_column['type']} โดยรักษาค่าเดิมได้; "
-                "ต้องตรวจและปรับชนิด PID ก่อนนำเข้า"
+                f"{code}: {header} ไม่สามารถเก็บใน {metadata['type']} "
+                "โดยรักษาค่าเดิมได้; ต้องปรับชนิดคอลัมน์ก่อนนำเข้า"
             )
+        if mysql_type not in {
+            "tinyint", "smallint", "mediumint", "int", "integer", "bigint"
+        }:
+            continue
+        for index, row in enumerate(rows, start=1):
+            value = str(row.get(header) or "").strip()
+            if not value:
+                continue
+            if (
+                not re.fullmatch(r"(?:0|[1-9][0-9]*)", value)
+                or _validate_mysql_value(value, header, metadata["type"], index)
+            ):
+                raise ValueError(
+                    f"{code} แถวข้อมูล {index}: {header} ไม่สามารถเก็บใน "
+                    f"{metadata['type']} โดยรักษาค่าเดิมได้; "
+                    f"ต้องตรวจและปรับชนิด {header} ก่อนนำเข้า"
+                )
 
 
 def _normalize_import_rows(headers, rows, destination_columns):
@@ -542,18 +577,31 @@ def scan_import_files(file_paths, mappings):
                     })
                     home_data = None
                     if suffix == ".zip" and str(mapping.get("task_code", "")).upper() == "PERSON":
-                        with zipfile.ZipFile(io.BytesIO(source_data)) as archive:
-                            home_member = next(
-                                (
-                                    name for name in archive.namelist()
-                                    if not name.endswith("/")
-                                    and Path(name).suffix.casefold() in (".txt", ".csv")
-                                    and _matches_filename(name, "HOME.txt")
-                                ),
-                                None,
+                        homes = [
+                            (name, content) for name, content in candidates
+                            if _matches_filename(name, "HOME.txt")
+                        ]
+                        same_folder = [
+                            item for item in homes
+                            if PurePosixPath(item[0]).parent == PurePosixPath(member).parent
+                        ]
+                        people = [
+                            name for name, _ in candidates
+                            if _matches_filename(name, expected)
+                        ]
+                        if homes and not same_folder and len(people) > 1:
+                            raise ValueError(
+                                f"{member}: ZIP มี PERSON หลายไฟล์ แต่ไม่พบ HOME "
+                                "ในโฟลเดอร์เดียวกัน"
                             )
-                            if home_member:
-                                home_data = archive.read(home_member)
+                        matches = same_folder or homes
+                        if len(matches) > 1:
+                            raise ValueError(
+                                f"{member}: พบ HOME หลายไฟล์ที่จับคู่ไม่ได้แน่ชัด; "
+                                "แยกไฟล์ HOME ให้อยู่โฟลเดอร์เดียวกับ PERSON"
+                            )
+                        if matches:
+                            home_data = matches[0][1]
                     entries.append({
                         "source_path": str(path),
                         "member": member,
@@ -589,7 +637,7 @@ def scan_import_files(file_paths, mappings):
         (entry["source_path"], entry["member"])
         for entry in entries if entry.get("mapping")
     }
-    if not matched_paths:
+    if not matched_paths and not any(entry.get("error") for entry in entries):
         raise ValueError("ไม่พบแฟ้มที่ตรงกับ f43_filename ในไฟล์ที่เลือก")
     return entries
 
@@ -642,7 +690,7 @@ def validate_import_entries(district_db, entries, log_callback=None):
                         "message": "ไฟล์ไม่มีแถวข้อมูล",
                     })
                 else:
-                    _validate_person_pid_storage(
+                    _validate_standard_storage(
                         mapping, entry["headers"], entry["rows"], table_columns
                     )
                     corrections = _normalize_import_rows(
@@ -847,14 +895,45 @@ def import_selected_files(district_db, entries, batch_size=500, log_callback=Non
         if log_callback:
             log_callback(message)
 
-    connection = get_district_connection(district_db)
     total_imported = 0
     total_homes_updated = 0
     total_skipped_rows = 0
     failed_files = []
     key_sets = []
+    files = []
+    for entry in selected:
+        mapping = entry["mapping"]
+        entry["imported_keys"] = []
+        entry["imported_key_columns"] = []
+        entry["status"] = "รอนำเข้า"
+        files.append({
+            "display_name": entry.get("display_name", ""),
+            "task_code": mapping.get("task_code", ""),
+            "table": mapping.get("district_table", mapping.get("local_source_table", "")),
+            "total_rows": len(entry["rows"]),
+            "imported": 0,
+            "skipped_rows": 0,
+            "homes_updated": 0,
+            "status": "pending",
+            "error": None,
+        })
+
+    def result():
+        return {
+            "imported": total_imported,
+            "homes_updated": total_homes_updated,
+            "skipped_rows": total_skipped_rows,
+            "failed_files": failed_files,
+            "key_sets": key_sets,
+            "files": files,
+        }
+
+    connection = get_district_connection(district_db)
+    current_file = None
+    commit_attempted = False
     try:
-        for entry in selected:
+        for entry, current_file in zip(selected, files):
+            commit_attempted = False
             entry["skipped_rows"] = 0
             mapping = entry["mapping"]
             table = _validate_dynamic_identifier(
@@ -863,7 +942,7 @@ def import_selected_files(district_db, entries, batch_size=500, log_callback=Non
             )
             table_metadata = _table_columns(connection, table)
             table_columns = {item["name"]: item for item in table_metadata}
-            _validate_person_pid_storage(
+            _validate_standard_storage(
                 mapping, entry["headers"], entry["rows"], table_columns
             )
             source_row_indexes = (
@@ -879,6 +958,7 @@ def import_selected_files(district_db, entries, batch_size=500, log_callback=Non
             if auto_skipped_rows:
                 total_skipped_rows += auto_skipped_rows
                 entry["skipped_rows"] = auto_skipped_rows
+                current_file["skipped_rows"] = auto_skipped_rows
                 row_numbers = [
                     str(row_index + 1)
                     for row_index in entry.get("invalid_row_indexes", [])
@@ -912,6 +992,7 @@ def import_selected_files(district_db, entries, batch_size=500, log_callback=Non
                 entry["skipped_rows"] = (
                     entry.get("skipped_rows", 0) + len(skipped_rows)
                 )
+                current_file["skipped_rows"] = entry["skipped_rows"]
                 details = "; ".join(
                     f"{row_number} ({', '.join(columns)})"
                     for row_number, columns in skipped_rows[:10]
@@ -938,6 +1019,8 @@ def import_selected_files(district_db, entries, batch_size=500, log_callback=Non
                     )
                 entry["status"] = f"นำเข้าไม่ได้: {error}"
                 entry["imported_keys"] = []
+                current_file["status"] = "failed"
+                current_file["error"] = error
                 failed_files.append(entry["display_name"])
                 report(f"ERROR: {error}")
                 continue
@@ -968,6 +1051,7 @@ def import_selected_files(district_db, entries, batch_size=500, log_callback=Non
                 + ", ".join(updates)
             )
             cursor = connection.cursor()
+            updated = 0
             try:
                 for offset in range(0, len(values), int(batch_size)):
                     cursor.executemany(sql, values[offset:offset + int(batch_size)])
@@ -989,47 +1073,74 @@ def import_selected_files(district_db, entries, batch_size=500, log_callback=Non
                         for (hospcode, hid), (longitude, latitude)
                         in home_updates.items()
                     ]
-                    updated = 0
                     for offset in range(0, len(home_values), int(batch_size)):
                         cursor.executemany(
                             home_sql, home_values[offset:offset + int(batch_size)]
                         )
                         updated += max(cursor.rowcount, 0)
-                    total_homes_updated += updated
-                    report(
-                        f"{Path(entry['display_name']).name}: อัปเดตพิกัด "
-                        f"{updated} หลังคาเรือนจาก HOME.txt "
-                        f"(จับคู่ {len(home_updates)} คีย์ HOSPCODE+HID)"
-                    )
+                commit_attempted = True
                 connection.commit()
-            except Exception:
-                connection.rollback()
+                total_imported += len(values)
+                total_homes_updated += updated
+                entry["imported_keys"] = imported_keys
+                entry["imported_key_columns"] = primary_key_columns
+                current_file["status"] = "success"
+                current_file["imported"] = len(values)
+                current_file["homes_updated"] = updated
+                key_sets.append({
+                    "task_code": mapping.get("task_code"),
+                    "table": table,
+                    "columns": primary_key_columns,
+                    "keys": imported_keys,
+                })
+                entry["status"] = f"นำเข้าสำเร็จ {len(values)} รายการ"
+                if auto_skipped_rows:
+                    entry["status"] += (
+                        f" (ข้ามแถวไม่ผ่านการตรวจสอบ {auto_skipped_rows} แถว)"
+                    )
+                if skipped_rows:
+                    entry["status"] += f" (ข้ามแถวคีย์ว่าง {len(skipped_rows)} แถว)"
+            except Exception as error:
+                try:
+                    connection.rollback()
+                except Exception as rollback_error:
+                    raise RuntimeError(
+                        f"{error}; rollback ไม่สำเร็จ: {rollback_error}"
+                    ) from error
                 raise
             finally:
                 cursor.close()
 
-            total_imported += len(values)
-            entry["imported_keys"] = imported_keys
-            entry["imported_key_columns"] = primary_key_columns
-            key_sets.append({
-                "task_code": mapping.get("task_code"),
-                "table": table,
-                "columns": primary_key_columns,
-                "keys": imported_keys,
-            })
-            entry["status"] = f"นำเข้าสำเร็จ {len(values)} รายการ"
-            if auto_skipped_rows:
-                entry["status"] += (
-                    f" (ข้ามแถวไม่ผ่านการตรวจสอบ {auto_skipped_rows} แถว)"
+            if entry.get("home_data"):
+                report(
+                    f"{Path(entry['display_name']).name}: อัปเดตพิกัด "
+                    f"{updated} หลังคาเรือนจาก HOME.txt "
+                    f"(จับคู่ {len(home_updates)} คีย์ HOSPCODE+HID)"
                 )
-            if skipped_rows:
-                entry["status"] += f" (ข้ามแถวคีย์ว่าง {len(skipped_rows)} แถว)"
             report(
                 f"{entry['display_name']}: นำเข้า {len(values)} รายการ "
                 f"ลง {table} สำเร็จ (Encoding {entry.get('encoding')})"
             )
+    except Exception as error:
+        if current_file is not None:
+            if current_file["status"] == "pending":
+                current_file["status"] = "unknown" if commit_attempted else "failed"
+                current_file["error"] = str(error)
+                failed_files.append(current_file["display_name"])
+                entry["status"] = (
+                    f"ไม่ยืนยันผล Commit: {error}" if commit_attempted
+                    else f"นำเข้าไม่ได้: {error}"
+                )
+            if total_imported or current_file["status"] == "unknown":
+                raise F43ImportPartialError(error, result()) from error
+        raise
     finally:
-        connection.close()
+        try:
+            connection.close()
+        except Exception as error:
+            if total_imported or any(item["status"] == "unknown" for item in files):
+                raise F43ImportPartialError(error, result()) from error
+            raise
 
     if not total_imported and failed_files:
         raise ValueError(
@@ -1037,10 +1148,4 @@ def import_selected_files(district_db, entries, batch_size=500, log_callback=Non
             + ", ".join(failed_files)
         )
 
-    return {
-        "imported": total_imported,
-        "homes_updated": total_homes_updated,
-        "skipped_rows": total_skipped_rows,
-        "failed_files": failed_files,
-        "key_sets": key_sets,
-    }
+    return result()

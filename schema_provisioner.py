@@ -2,16 +2,25 @@
 
 import re
 from contextlib import ExitStack
+from concurrent.futures import ThreadPoolExecutor
+
+from mysql.connector import Error
+from mysql.connector.constants import FieldType
+from mysql.connector.errors import ProgrammingError
 
 from f43_standard_registry import (
     F43_FILES, F43_BY_CODE, F43_ADDITIONAL_MAPPING_CODES, STANDARD_VERSION,
 )
+from file_importer_43 import _map_header
 from sync_engine import (
     _validate_dynamic_identifier,
     get_district_connection,
     get_district_db_config,
     get_hostatom_connection,
+    get_jhcis_connection,
     load_config,
+    validate_read_only_select,
+    _excluded_query_for_mapping,
 )
 
 
@@ -463,14 +472,271 @@ def inspect_mapping_column_comparison(mapping, source_columns, config):
     for columns in sources:
         for name in columns or []:
             ordered.setdefault(name.casefold(), name)
+    system_columns = {"district_synced_at", "batch_id", "uploaded_at"}
     rows = []
     for key in ordered:
         values = [None if index is None else index.get(key) for index in indexed]
-        status = "ตรวจไม่ครบ" if any(index is None for index in indexed) else (
-            "ครบ" if all(value is not None for value in values) else "ไม่ครบ"
-        )
+        if key in system_columns and values[0] is None:
+            status = "คอลัมน์ระบบ"
+        else:
+            status = "ตรวจไม่ครบ" if any(index is None for index in indexed) else (
+                "ครบ" if all(value is not None for value in values) else "ไม่ครบ"
+            )
         rows.append({"values": values, "status": status})
     return {"rows": rows, "targets": targets, "source_available": names is not None}
+
+
+def _inspect_readiness_source(hospital, defaults, query, excluded_query=None):
+    connection = None
+    cursor = None
+    result = None
+    cleanup_errors = []
+    try:
+        connection = get_jhcis_connection(hospital, defaults)
+        if hasattr(type(connection), "read_timeout"):
+            connection.read_timeout = 30
+        cursor = connection.cursor()
+        cursor.execute("START TRANSACTION READ ONLY")
+        cursor.execute(f"SELECT * FROM (\n{query}\n) AS _mapping_metadata LIMIT 0")
+        if not cursor.description:
+            raise ValueError("SQL ไม่คืนคอลัมน์")
+        columns = [(str(row[0]), FieldType.get_info(row[1])) for row in cursor.description]
+        cursor.fetchall()
+        names = [name.casefold() for name, _ in columns]
+        if len(set(names)) != len(names):
+            raise ValueError("SQL คืนชื่อคอลัมน์ซ้ำ")
+        incremental_error = "ไม่มี D_UPDATE" if "d_update" not in names else None
+        if incremental_error is None:
+            try:
+                cursor.execute(
+                    f"SELECT * FROM (\n{query}\n) AS _sync_src WHERE `d_update` >= %s LIMIT 0",
+                    ("2000-01-01 00:00:00",),
+                )
+                cursor.fetchall()
+            except ProgrammingError as error:
+                incremental_error = str(error)
+        excluded_error = None
+        if excluded_query:
+            try:
+                cursor.execute(
+                    f"SELECT * FROM (\n{excluded_query}\n) AS _excluded_src "
+                    "WHERE `d_update` >= %s LIMIT 0",
+                    ("2000-01-01 00:00:00",),
+                )
+                cursor.fetchall()
+            except ProgrammingError as error:
+                excluded_error = str(error)
+        result = {
+            "columns": columns, "incremental_error": incremental_error,
+            "excluded_error": excluded_error, "error": None,
+        }
+    except (Error, OSError, TypeError, ValueError) as error:
+        result = {
+            "columns": None, "incremental_error": None,
+            "excluded_error": None, "error": str(error),
+        }
+    finally:
+        if cursor is not None:
+            try:
+                cursor.close()
+            except (Error, OSError) as error:
+                cleanup_errors.append(f"ปิด cursor ไม่สำเร็จ: {error}")
+        if connection is not None:
+            try:
+                connection.rollback()
+            except (Error, OSError) as error:
+                cleanup_errors.append(f"ปิด transaction ไม่สำเร็จ: {error}")
+            finally:
+                try:
+                    connection.close()
+                except (Error, OSError) as error:
+                    cleanup_errors.append(f"ปิด connection ไม่สำเร็จ: {error}")
+    if cleanup_errors:
+        result["error"] = "; ".join(
+            ([result["error"]] if result["error"] else []) + cleanup_errors
+        )
+    return result
+
+
+def inspect_all_mapping_readiness(mappings, config, progress_callback=None):
+    """Inspect saved Direct Sync configuration without reading patient rows or writing data."""
+    hospitals = list(config.get("hospitals") or [])
+    defaults = dict(config.get("jhcis_default") or {})
+    statuses = {}
+    with ExitStack() as stack:
+        connections = {}
+        for label, factory in (
+            ("District", lambda: get_district_connection(get_district_db_config(config))),
+            ("Host", lambda: get_hostatom_connection(dict(config.get("hostatom_db") or {}))),
+        ):
+            try:
+                connection = factory()
+                stack.callback(connection.close)
+                cursor = connection.cursor()
+                stack.callback(cursor.close)
+                connections[label] = (cursor, None)
+            except (Error, OSError, KeyError, TypeError, ValueError) as error:
+                connections[label] = (None, str(error))
+        tables = {}
+
+        def table_info(label, name):
+            cursor, connection_error = connections[label]
+            if connection_error:
+                return None, f"{label}: {connection_error}", True
+            try:
+                name = _validate_dynamic_identifier(name, label + " table")
+                cache_key = (label, name.casefold())
+                if cache_key not in tables:
+                    if not _table_exists(cursor, name):
+                        tables[cache_key] = (None, f"ไม่พบตาราง {label}: {name}", False)
+                    else:
+                        rows = _describe(cursor, name)
+                        tables[cache_key] = (
+                            {"columns": {str(row[0]).casefold(): row for row in rows},
+                             "primary_keys": _primary_keys(cursor, name)},
+                            None, False,
+                        )
+                return tables[cache_key]
+            except (Error, OSError, TypeError, ValueError) as error:
+                return None, f"{label} {name}: {error}", True
+
+        for index, mapping in enumerate(mappings):
+            issues, unknown = [], []
+            code = str(mapping.get("task_code") or "").strip()
+            query = str(mapping.get("jhcis_extract_sql") or "").strip()
+            if not mapping.get("is_active"):
+                issues.append("Mapping ปิดใช้งาน")
+            valid_query = excluded_query = None
+            if not query:
+                issues.append("ไม่มี SQL ดึงข้อมูลจาก JHCIS")
+            else:
+                try:
+                    valid_query = validate_read_only_select(query)
+                    excluded_query = _excluded_query_for_mapping(mapping, query)
+                except ValueError as error:
+                    valid_query = None
+                    issues.append(f"SQL หรือรายงานรายการคัดออกไม่ถูกต้อง: {error}")
+            district_name = mapping.get("district_table", mapping.get("local_source_table"))
+            staging_name = mapping.get("host_staging_table")
+            real_name = (
+                "real_" + staging_name[6:]
+                if isinstance(staging_name, str) and staging_name.lower().startswith("store_")
+                and len(staging_name) > 6 else None
+            )
+            district, error, uncertain = table_info("District", district_name)
+            if error:
+                (unknown if uncertain else issues).append(error)
+            staging, error, uncertain = table_info("Host", staging_name)
+            if error:
+                (unknown if uncertain else issues).append(error)
+            real = None
+            if real_name:
+                real, error, uncertain = table_info("Host", real_name)
+                if error:
+                    (unknown if uncertain else issues).append(error)
+            else:
+                unknown.append("ไม่ทราบชื่อ Host real table จาก staging ที่ไม่ได้ขึ้นต้นด้วย store_")
+            cursor, connection_error = connections["Host"]
+            if connection_error:
+                unknown.append(f"Host procedure: {connection_error}")
+            else:
+                try:
+                    procedure = _validate_dynamic_identifier(
+                        mapping.get("host_procedure_name"), "Host procedure"
+                    )
+                    if not _procedure_exists(cursor, procedure):
+                        issues.append(f"ไม่พบ Host procedure: {procedure}")
+                except (Error, OSError, TypeError, ValueError) as error:
+                    unknown.append(f"ตรวจ Host procedure ไม่สำเร็จ: {error}")
+
+            if district and staging:
+                system = {"district_synced_at", "batch_id", "uploaded_at", "last_synced_at"}
+                district_columns = set(district["columns"]) - system
+                staging_columns = set(staging["columns"]) - system
+                missing = sorted(district_columns - staging_columns)
+                if missing:
+                    issues.append("Host staging ขาดคอลัมน์ District: " + ", ".join(missing))
+                missing = sorted(staging_columns - district_columns)
+                if missing:
+                    issues.append("District ขาดคอลัมน์ Host staging: " + ", ".join(missing))
+                if district["primary_keys"] != staging["primary_keys"] or not district["primary_keys"]:
+                    issues.append("Primary Key District และ Host staging ไม่ตรงกันหรือไม่มี PK")
+                for name in sorted(district_columns & staging_columns):
+                    if str(district["columns"][name][1]).lower() != str(staging["columns"][name][1]).lower():
+                        issues.append(f"ชนิดคอลัมน์ {name} ของ District และ Host staging ต่างกัน")
+            if staging and real:
+                system = {"batch_id", "uploaded_at", "last_synced_at", "district_synced_at"}
+                missing = sorted((set(staging["columns"]) - system) - set(real["columns"]))
+                if missing:
+                    issues.append("Host real ขาดคอลัมน์ staging: " + ", ".join(missing))
+                missing = sorted((set(real["columns"]) - system) - set(staging["columns"]))
+                if missing:
+                    issues.append("Host staging ขาดคอลัมน์ real: " + ", ".join(missing))
+                if staging["primary_keys"] != real["primary_keys"] or not staging["primary_keys"]:
+                    issues.append("Primary Key Host staging และ real ไม่ตรงกันหรือไม่มี PK")
+                for name in sorted((set(staging["columns"]) & set(real["columns"])) - system):
+                    if str(staging["columns"][name][1]).lower() != str(real["columns"][name][1]).lower():
+                        issues.append(f"ชนิดคอลัมน์ {name} ของ Host staging และ real ต่างกัน")
+            definition = F43_BY_CODE.get(code.upper())
+            if definition:
+                for label, table in (("District", district), ("Host staging", staging), ("Host real", real)):
+                    if table:
+                        names = list(table["columns"])
+                        missing = [
+                            column["source_name"] for column in definition["columns"]
+                            if _map_header(column["source_name"], names) is None
+                        ]
+                        if missing:
+                            issues.append(f"{label} ขาดคอลัมน์มาตรฐาน v{STANDARD_VERSION}: " + ", ".join(missing))
+                        expected_keys = [
+                            _map_header(key.upper(), names) for key in definition["primary_keys"]
+                        ]
+                        if any(name is None for name in expected_keys) or [
+                            name.casefold() for name in expected_keys
+                        ] != table["primary_keys"]:
+                            issues.append(f"Primary Key {label} ไม่ตรงมาตรฐาน v{STANDARD_VERSION}")
+            else:
+                unknown.append(f"ไม่มีรายละเอียดโครงสร้างมาตรฐานสำหรับ {code}")
+            if valid_query:
+                if not hospitals:
+                    unknown.append("ไม่มีสถานบริการ JHCIS ให้ตรวจ")
+                else:
+                    with ThreadPoolExecutor(max_workers=min(2, len(hospitals))) as executor:
+                        results = list(executor.map(
+                            lambda hospital: _inspect_readiness_source(
+                                hospital, defaults, valid_query, excluded_query
+                            ),
+                            hospitals,
+                        ))
+                    for hospital, result in zip(hospitals, results):
+                        label = str(hospital.get("name") or hospital.get("code") or "JHCIS")
+                        if result["error"]:
+                            unknown.append(f"{label}: ตรวจ SQL ไม่สำเร็จ: {result['error']}")
+                            continue
+                        if result["incremental_error"]:
+                            issues.append(f"{label}: ตรวจ Incremental ไม่ผ่าน: {result['incremental_error']}")
+                        if result["excluded_error"]:
+                            issues.append(f"{label}: SQL นับรายการคัดออกไม่ผ่าน: {result['excluded_error']}")
+                        columns = {name.casefold(): kind for name, kind in result["columns"]}
+                        if columns.get("d_update") not in ("DATETIME", "TIMESTAMP"):
+                            issues.append(f"{label}: D_UPDATE ไม่ใช่ DATETIME/TIMESTAMP")
+                        if district:
+                            source_names = set(columns)
+                            mapped = {
+                                ("hospcode" if name == "pcucodeperson" and name not in district["columns"]
+                                 and "hospcode" in district["columns"] else name)
+                                for name in source_names
+                            }
+                            missing = sorted((set(district["columns"]) - {"district_synced_at"}) - mapped)
+                            if missing:
+                                issues.append(f"{label}: SQL ขาดคอลัมน์ District: " + ", ".join(missing))
+                            extra = sorted(mapped - set(district["columns"]))
+                            if extra:
+                                issues.append(f"{label}: District ไม่มีคอลัมน์ SQL: " + ", ".join(extra))
+            state = "incomplete" if issues else ("unknown" if unknown else "structure_ok")
+            statuses[mapping["id"]] = {"state": state, "issues": issues, "unknown": unknown}
+            _report(progress_callback, f"ตรวจ {code} ({index + 1}/{len(mappings)})", index + 1, len(mappings))
+    return statuses
 
 
 def inspect_43_tables(config=None):

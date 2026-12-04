@@ -2,12 +2,13 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from f43_standard_registry import F43_FILES
 from file_importer_43 import (
+    F43ImportPartialError,
     _convert_value,
-    _validate_person_pid_storage,
+    _validate_standard_storage,
     _normalize_import_rows,
     _parse_delimited,
     import_selected_files,
@@ -77,6 +78,23 @@ class _FakeChronicConnection(_FakeConnection):
         return _FakeChronicCursor(self.statements)
 
 
+class _FakeExpandedPersonCursor(_FakeCursor):
+    def fetchall(self):
+        return [
+            ("pcucodeperson", "varchar(100)", "NO", "PRI", None, ""),
+            ("pid", "varchar(100)", "NO", "PRI", None, ""),
+            ("hcode", "varchar(100)", "YES", "", None, ""),
+            ("hn", "varchar(255)", "YES", "", None, ""),
+            ("race", "varchar(255)", "YES", "", None, ""),
+            ("ddischarge", "varchar(255)", "YES", "", None, ""),
+        ]
+
+
+class _FakeExpandedPersonConnection(_FakeConnection):
+    def cursor(self):
+        return _FakeExpandedPersonCursor(self.statements)
+
+
 class FileImporter43Tests(unittest.TestCase):
     def test_registry_contains_exactly_43_unique_files_with_keys(self):
         self.assertEqual(len(F43_FILES), 43)
@@ -100,6 +118,17 @@ class FileImporter43Tests(unittest.TestCase):
             _convert_value("20260311", "date_serv", "DATE").isoformat(),
             "2026-03-11",
         )
+
+    def test_text_codes_and_standard_text_dates_keep_their_original_values(self):
+        self.assertEqual(_convert_value("00000000", "didstd", "VARCHAR(255)"), "00000000")
+        self.assertEqual(_convert_value("20240101", "bdate", "VARCHAR(255)"), "20240101")
+        self.assertEqual(
+            _convert_value("20240101010203", "d_update", "VARCHAR(255)"),
+            "20240101010203",
+        )
+        self.assertIsNone(_convert_value("00000000", "date_serv", "DATE"))
+        with self.assertRaisesRegex(ValueError, "รูปแบบวันที่"):
+            _convert_value("20241301", "bdate", "VARCHAR(255)")
 
     def test_auto_normalization_trims_and_standardizes_known_date_and_numbers(self):
         headers = ["HOSPCODE", "PID", "DATE_DIAG", "AMOUNT"]
@@ -149,13 +178,22 @@ class FileImporter43Tests(unittest.TestCase):
             with self.subTest(value=value):
                 rows = [{"PID": value}]
                 with self.assertRaisesRegex(ValueError, "PID.*รักษาค่าเดิม"):
-                    _validate_person_pid_storage(mapping, ["PID"], rows, columns)
+                    _validate_standard_storage(mapping, ["PID"], rows, columns)
                 self.assertEqual(rows[0]["PID"], value)
 
-        _validate_person_pid_storage(mapping, ["PID"], [{"PID": "12"}], columns)
-        _validate_person_pid_storage(
+        _validate_standard_storage(mapping, ["PID"], [{"PID": "12"}], columns)
+        _validate_standard_storage(
             mapping, ["PID"], [{"PID": "0012"}], {"pid": {"type": "varchar(100)"}}
         )
+
+    def test_newborn_numeric_cid_schema_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "CID.*decimal"):
+            _validate_standard_storage(
+                {"task_code": "NEWBORN"},
+                ["CID"],
+                [{"CID": "0123456789012"}],
+                {"cid": {"type": "decimal(20,6)"}},
+            )
 
     def test_person_import_rejects_pid_that_would_lose_leading_zeros(self):
         connection = _FakeConnection()
@@ -171,6 +209,66 @@ class FileImporter43Tests(unittest.TestCase):
                 import_selected_files({}, [entry])
         self.assertEqual(len(connection.statements), 1)
         self.assertEqual(entry["rows"][0]["PID"], "0012")
+
+    def test_person_import_rejects_hid_that_would_lose_leading_zeros(self):
+        connection = _FakeConnection()
+        entry = {
+            "checked": True,
+            "mapping": {"task_code": "PERSON", "district_table": "org_person"},
+            "display_name": "PERSON.txt",
+            "headers": ["HOSPCODE", "PID", "HID"],
+            "rows": [{"HOSPCODE": "001", "PID": "12", "HID": "0012"}],
+        }
+        with patch("file_importer_43.get_district_connection", return_value=connection):
+            validated = validate_import_entries({}, [entry])
+            self.assertFalse(validated[0]["validation_ok"])
+            self.assertIn("HID", entry["status"])
+            self.assertEqual(entry["rows"][0]["HID"], "0012")
+            entry["checked"] = True
+            with self.assertRaisesRegex(ValueError, "HID.*รักษาค่าเดิม"):
+                import_selected_files({}, [entry])
+        self.assertTrue(all(sql.startswith("DESCRIBE") for sql, _ in connection.statements))
+
+    def test_missing_standard_person_field_is_reported_instead_of_discarded(self):
+        connection = _FakeConnection()
+        entry = {
+            "checked": True,
+            "mapping": {"task_code": "PERSON", "district_table": "org_person"},
+            "display_name": "PERSON.txt",
+            "headers": ["HOSPCODE", "PID", "RACE"],
+            "rows": [{"HOSPCODE": "001", "PID": "12", "RACE": "099"}],
+        }
+        with patch("file_importer_43.get_district_connection", return_value=connection):
+            validate_import_entries({}, [entry])
+            self.assertFalse(entry["validation_ok"])
+            self.assertIn("RACE", entry["status"])
+            entry["checked"] = True
+            with self.assertRaisesRegex(ValueError, "RACE"):
+                import_selected_files({}, [entry])
+        self.assertTrue(all(sql.startswith("DESCRIBE") for sql, _ in connection.statements))
+
+    def test_expanded_person_import_preserves_identifiers_and_new_fields(self):
+        connection = _FakeExpandedPersonConnection()
+        entry = {
+            "checked": True,
+            "mapping": {"task_code": "PERSON", "district_table": "org_person"},
+            "display_name": "PERSON.txt",
+            "headers": ["HOSPCODE", "PID", "HID", "HN", "RACE", "DDISCHARGE"],
+            "rows": [{
+                "HOSPCODE": "001", "PID": "00012", "HID": "0012",
+                "HN": "HN01", "RACE": "099", "DDISCHARGE": "20240101",
+            }],
+        }
+        with patch("file_importer_43.get_district_connection", return_value=connection):
+            validate_import_entries({}, [entry])
+            self.assertTrue(entry["validation_ok"], entry["status"])
+            result = import_selected_files({}, [entry])
+
+        self.assertEqual(result["imported"], 1)
+        statement, values = connection.statements[-1]
+        self.assertIn("`hcode`, `hn`, `race`, `ddischarge`", statement)
+        self.assertEqual(values[0], ("001", "00012", "0012", "HN01", "099", "20240101"))
+        self.assertEqual(entry["imported_keys"], [("001", "00012")])
 
     def test_zip_scan_finds_nested_files_case_insensitively(self):
         mappings = [
@@ -230,6 +328,62 @@ class FileImporter43Tests(unittest.TestCase):
                       if entry["mapping"]["task_code"] == "PERSON")
         self.assertIsNotNone(person["home_data"])
 
+    def test_zip_person_uses_home_from_the_same_folder(self):
+        mappings = [
+            {"task_code": code, "f43_filename": code + ".txt",
+             "district_table": "org_" + code.lower(), "is_active": 1}
+            for code in ("PERSON", "HOME")
+        ]
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            archive_path = Path(temporary_directory) / "clinics.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                for folder, coordinate in (("first", "100.1"), ("second", "100.2")):
+                    archive.writestr(folder + "/PERSON.txt", "HOSPCODE|PID\n001|2\n")
+                    archive.writestr(
+                        folder + "/HOME.txt",
+                        "HOSPCODE|HID|LONGITUDE|LATITUDE\n001|8|" + coordinate + "|6.2\n",
+                    )
+            entries = scan_import_files([archive_path], mappings)
+
+        people = {entry["member"]: entry for entry in entries
+                  if entry.get("mapping", {}).get("task_code") == "PERSON"}
+        self.assertIn(b"100.1", people["first/PERSON.txt"]["home_data"])
+        self.assertIn(b"100.2", people["second/PERSON.txt"]["home_data"])
+
+    def test_zip_rejects_ambiguous_home_files_for_person(self):
+        mappings = [{
+            "task_code": "PERSON", "f43_filename": "PERSON.txt",
+            "district_table": "org_person", "is_active": 1,
+        }]
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            archive_path = Path(temporary_directory) / "clinics.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("person/PERSON.txt", "HOSPCODE|PID\n001|2\n")
+                archive.writestr("first/HOME.txt", "HOSPCODE|HID\n001|8\n")
+                archive.writestr("second/HOME.txt", "HOSPCODE|HID\n001|8\n")
+            entries = scan_import_files([archive_path], mappings)
+
+        self.assertFalse(any(entry.get("checked") for entry in entries))
+        self.assertTrue(any("HOME" in entry.get("status", "") for entry in entries))
+
+    def test_zip_does_not_share_one_home_across_person_folders(self):
+        mappings = [{
+            "task_code": "PERSON", "f43_filename": "PERSON.txt",
+            "district_table": "org_person", "is_active": 1,
+        }]
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            archive_path = Path(temporary_directory) / "clinics.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("first/HOME.txt", "HOSPCODE|HID\n001|8\n")
+                archive.writestr("first/PERSON.txt", "HOSPCODE|PID\n001|2\n")
+                archive.writestr("second/PERSON.txt", "HOSPCODE|PID\n001|3\n")
+            entries = scan_import_files([archive_path], mappings)
+
+        self.assertFalse(any(entry.get("member") == "second/PERSON.txt"
+                             for entry in entries))
+        self.assertTrue(any("HOME" in entry.get("status", "") for entry in entries
+                            if entry.get("error")))
+
     def test_person_partial_upsert_preserves_existing_gis_and_uses_composite_home_key(self):
         connection = _FakeConnection()
         home_data = (
@@ -264,6 +418,8 @@ class FileImporter43Tests(unittest.TestCase):
         self.assertIn("WHERE `pcucodeperson`=%s AND `hcode`=%s", home_update_sql)
         self.assertEqual(result["homes_updated"], 1)
         self.assertEqual(entries[0]["imported_keys"], [("001", "2")])
+        self.assertEqual(result["files"][0]["homes_updated"], 1)
+        self.assertEqual(result["files"][0]["imported"], 1)
 
     def test_chronic_import_skips_rows_with_blank_composite_primary_key(self):
         connection = _FakeChronicConnection()
@@ -298,6 +454,9 @@ class FileImporter43Tests(unittest.TestCase):
         self.assertEqual(result["imported"], 1)
         self.assertEqual(result["skipped_rows"], 2)
         self.assertEqual(result["failed_files"], [])
+        self.assertEqual(result["files"][0]["total_rows"], 3)
+        self.assertEqual(result["files"][0]["imported"], 1)
+        self.assertEqual(result["files"][0]["skipped_rows"], 2)
         self.assertEqual(entries[0]["imported_keys"][0][1], "10")
         self.assertIn("ข้ามแถวคีย์ว่าง 2 แถว", entries[0]["status"])
         self.assertTrue(any("แถวข้อมูลและคอลัมน์" in message for message in log_messages))
@@ -451,8 +610,90 @@ class FileImporter43Tests(unittest.TestCase):
 
         self.assertEqual(result["imported"], 1)
         self.assertEqual(result["failed_files"], [invalid_entry["display_name"]])
+        self.assertEqual(
+            [(item["status"], item["imported"], item["skipped_rows"])
+             for item in result["files"]],
+            [("failed", 0, 1), ("success", 1, 0)],
+        )
         self.assertTrue(invalid_entry["status"].startswith("นำเข้าไม่ได้:"))
         self.assertEqual(len(connection.statements), 3)
+
+    def test_partial_failure_reports_committed_and_unprocessed_files(self):
+        connection = _FakeChronicConnection()
+        entries = [{
+            "checked": True,
+            "mapping": {"task_code": "CHRONIC", "district_table": "org_chronic"},
+            "display_name": f"file-{index}.txt",
+            "headers": ["HOSPCODE", "PID", "DATE_DIAG", "CHRONIC"],
+            "rows": [{
+                "HOSPCODE": "001", "PID": str(index),
+                "DATE_DIAG": "20240101", "CHRONIC": "E11.9",
+            }],
+            "imported_keys": [("stale",)],
+        } for index in range(3)]
+        original_cursor = connection.cursor
+        calls = 0
+
+        def cursor():
+            nonlocal calls
+            calls += 1
+            if calls == 3:
+                raise RuntimeError("database unavailable")
+            return original_cursor()
+
+        connection.cursor = cursor
+        with patch("file_importer_43.get_district_connection", return_value=connection):
+            with self.assertRaises(F43ImportPartialError) as raised:
+                import_selected_files({}, entries)
+
+        result = raised.exception.partial_result
+        self.assertEqual(result["imported"], 1)
+        self.assertEqual([item["status"] for item in result["files"]],
+                         ["success", "failed", "pending"])
+        self.assertIn("database unavailable", result["files"][1]["error"])
+        self.assertEqual(entries[1]["imported_keys"], [])
+        self.assertEqual(entries[2]["imported_keys"], [])
+        self.assertIn("นำเข้าไม่ได้", entries[1]["status"])
+        self.assertEqual(entries[2]["status"], "รอนำเข้า")
+
+    def test_commit_error_is_reported_as_unconfirmed_not_zero_imported(self):
+        connection = _FakeChronicConnection()
+        connection.commit = MagicMock(side_effect=RuntimeError("commit connection lost"))
+        entry = {
+            "checked": True,
+            "mapping": {"task_code": "CHRONIC", "district_table": "org_chronic"},
+            "display_name": "CHRONIC.txt",
+            "headers": ["HOSPCODE", "PID", "DATE_DIAG", "CHRONIC"],
+            "rows": [{
+                "HOSPCODE": "001", "PID": "10",
+                "DATE_DIAG": "20240101", "CHRONIC": "E11.9",
+            }],
+        }
+        with patch("file_importer_43.get_district_connection", return_value=connection):
+            with self.assertRaises(F43ImportPartialError) as raised:
+                import_selected_files({}, [entry])
+        self.assertEqual(raised.exception.partial_result["files"][0]["status"], "unknown")
+        self.assertEqual(raised.exception.partial_result["imported"], 0)
+        self.assertEqual(entry["imported_keys"], [])
+
+    def test_connection_close_error_keeps_committed_file_summary(self):
+        connection = _FakeChronicConnection()
+        connection.close = MagicMock(side_effect=RuntimeError("close failed"))
+        entry = {
+            "checked": True,
+            "mapping": {"task_code": "CHRONIC", "district_table": "org_chronic"},
+            "display_name": "CHRONIC.txt",
+            "headers": ["HOSPCODE", "PID", "DATE_DIAG", "CHRONIC"],
+            "rows": [{
+                "HOSPCODE": "001", "PID": "10",
+                "DATE_DIAG": "20240101", "CHRONIC": "E11.9",
+            }],
+        }
+        with patch("file_importer_43.get_district_connection", return_value=connection):
+            with self.assertRaises(F43ImportPartialError) as raised:
+                import_selected_files({}, [entry])
+        self.assertEqual(raised.exception.partial_result["files"][0]["status"], "success")
+        self.assertEqual(raised.exception.partial_result["imported"], 1)
 
 
 if __name__ == "__main__":

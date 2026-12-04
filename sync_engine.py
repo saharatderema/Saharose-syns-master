@@ -866,16 +866,32 @@ def get_sql_mappings(district_db):
     connection = get_district_connection(district_db)
     try:
         cursor = connection.cursor(dictionary=True)
-        cursor.execute(
+        try:
+            cursor.execute(
             """
             SELECT id, task_code, task_name, jhcis_extract_sql,
+                   jhcis_excluded_sql, jhcis_excluded_source_sha256,
                    district_table AS local_source_table, host_staging_table,
                    host_procedure_name, f43_filename, is_active, sort_order,
                    updated_at
             FROM sql_mapping
             ORDER BY sort_order, id
             """
-        )
+            )
+        except Error as error:
+            if error.errno != 1054 or "jhcis_excluded_" not in str(error).lower():
+                raise
+            log_info("ฐานอำเภอยังไม่มีคอลัมน์รายงานรายการที่คัดออก; ต้องอัปเกรดก่อนใช้ Mapping ที่กำหนดรายงาน")
+            cursor.execute(
+                """
+                SELECT id, task_code, task_name, jhcis_extract_sql,
+                       district_table AS local_source_table, host_staging_table,
+                       host_procedure_name, f43_filename, is_active, sort_order,
+                       updated_at
+                FROM sql_mapping
+                ORDER BY sort_order, id
+                """
+            )
         return cursor.fetchall()
     finally:
         connection.close()
@@ -994,6 +1010,36 @@ def save_sql_mapping(district_db, mapping):
     connection = get_district_connection(district_db)
     try:
         cursor = connection.cursor()
+        if mapping.get("is_active", True):
+            report = {}
+            if mapping.get("id"):
+                try:
+                    cursor.execute(
+                        "SELECT jhcis_excluded_sql, jhcis_excluded_source_sha256 "
+                        "FROM sql_mapping WHERE id=%s FOR UPDATE",
+                        (int(mapping["id"]),),
+                    )
+                    stored_report = cursor.fetchone()
+                    if stored_report is None:
+                        raise ValueError(f"ไม่พบ Mapping id {mapping['id']}")
+                    report = {
+                        "jhcis_excluded_sql": stored_report[0],
+                        "jhcis_excluded_source_sha256": stored_report[1],
+                    }
+                except Error as error:
+                    if error.errno != 1054 or "jhcis_excluded_" not in str(error).lower():
+                        raise
+                    log_info(
+                        "ฐานอำเภอยังไม่มีคอลัมน์รายงานรายการที่คัดออก; "
+                        "ต้องอัปเกรดก่อนใช้ Mapping ที่กำหนดรายงาน"
+                    )
+            try:
+                _excluded_query_for_mapping(report, query)
+            except ValueError as error:
+                raise ValueError(
+                    f"บันทึก Mapping แบบเปิดใช้งานไม่ได้: {error}; "
+                    "ตรวจสอบ SQL รายงานและ fingerprint ก่อนเปิดใช้งาน"
+                ) from error
         if mapping.get("id"):
             f43_assignment = (
                 "f43_filename=%s," if "f43_filename" in mapping else ""
@@ -1258,6 +1304,39 @@ def _close_dynamic_resources(resources):
             log_error(f"ปิดทรัพยากรฐานข้อมูลไม่สำเร็จ: {error}")
 
 
+def _excluded_query_for_mapping(task_row, source_query):
+    query = str(task_row.get("jhcis_excluded_sql") or "").strip()
+    fingerprint = str(task_row.get("jhcis_excluded_source_sha256") or "").strip()
+    if not query and not fingerprint:
+        if "/* exclusion_report_required */" in source_query.lower():
+            raise ValueError("Mapping นี้ต้องกำหนด SQL รายงานรายการที่คัดออกก่อน Sync")
+        return None
+    if not query or fingerprint != mapping_sql_fingerprint(source_query):
+        raise ValueError("SQL ตรวจรายการที่ตัดออกไม่ตรงกับ SQL ต้นทางของ Mapping")
+    return validate_read_only_select(query)
+
+
+def _count_excluded_rows(cursor, query, incremental, sync_options, cutoff):
+    if not query:
+        return None
+    statement = f"SELECT COUNT(*) AS row_count FROM ({query}\n) AS _excluded_src"
+    params = None
+    if incremental:
+        if cutoff is not None:
+            statement += f" WHERE {_quote_dynamic_identifier(UPDATE_COLUMN_NAME)} >= %s"
+            params = (cutoff,)
+        else:
+            statement += (
+                f" WHERE {_quote_dynamic_identifier(UPDATE_COLUMN_NAME)} >= "
+                f"{_incremental_cutoff_sql(sync_options['incremental_days'])}"
+            )
+    if params is None:
+        cursor.execute(statement)
+    else:
+        cursor.execute(statement, params)
+    return int(cursor.fetchone()["row_count"])
+
+
 def sync_jhcis_to_district(
     task_row, hospital, jhcis_default, district_db, batch_size=500,
     progress_callback=None, sync_options=None, cutoff=None
@@ -1274,6 +1353,7 @@ def sync_jhcis_to_district(
     if not query:
         raise ValueError(f"Mapping {task_code} ยังไม่ได้กำหนด jhcis_extract_sql")
     validate_read_only_select(query)
+    excluded_query = _excluded_query_for_mapping(task_row, query)
     try:
         batch_size = int(batch_size)
     except (TypeError, ValueError) as error:
@@ -1303,6 +1383,7 @@ def sync_jhcis_to_district(
     district_connection = None
     district_cursor = None
     uploaded_rows = 0
+    excluded_rows = None
     try:
         _dynamic_report(
             task_code,
@@ -1314,6 +1395,9 @@ def sync_jhcis_to_district(
         jhcis_cursor.execute("START TRANSACTION READ ONLY")
         incremental_applied = False
         if incremental_query is not None:
+            excluded_rows = _count_excluded_rows(
+                jhcis_cursor, excluded_query, True, sync_options, cutoff
+            )
             try:
                 if incremental_params is not None:
                     jhcis_cursor.execute(incremental_query, incremental_params)
@@ -1330,12 +1414,21 @@ def sync_jhcis_to_district(
                 log_info(
                     f"[{task_code}] ใช้ Incremental filter ไม่ได้ → ดึงตาม SQL เดิมแบบเต็ม"
                 )
+            excluded_rows = _count_excluded_rows(
+                jhcis_cursor, excluded_query, False, sync_options, cutoff
+            )
             jhcis_cursor.execute(query)
         if incremental_applied:
             _dynamic_report(
                 task_code,
                 f"โหมด Incremental: ดึงเฉพาะ {UPDATE_COLUMN_NAME} "
                 f"ย้อนหลัง {sync_options['incremental_days']} วัน",
+                0, 0, progress_callback
+            )
+        if excluded_rows is not None:
+            _dynamic_report(
+                task_code,
+                f"{hospital.get('code', '')}: คัดออก {excluded_rows} แถวตาม SQL ตรวจสอบ",
                 0, 0, progress_callback
             )
         if not jhcis_cursor.description:
@@ -1419,10 +1512,13 @@ def sync_jhcis_to_district(
                 uploaded_rows, 0, progress_callback
             )
 
+        excluded_message = (
+            f"; คัดออก {excluded_rows} แถว" if excluded_rows is not None else ""
+        )
         _dynamic_report(
             task_code,
             f"{hospital.get('code', '')}: ดึงเข้า {destination_table} สำเร็จ "
-            f"({uploaded_rows} แถว)",
+            f"({uploaded_rows} แถว){excluded_message}",
             uploaded_rows, uploaded_rows, progress_callback
         )
         return {
@@ -1431,7 +1527,8 @@ def sync_jhcis_to_district(
             "hospital": hospital,
             "destination_table": destination_table,
             "count": uploaded_rows,
-            "message": f"สำเร็จ: {uploaded_rows} แถวเข้า {destination_table}",
+            "excluded_count": excluded_rows,
+            "message": f"สำเร็จ: {uploaded_rows} แถวเข้า {destination_table}{excluded_message}",
         }
     except Exception as error:
         if district_connection is not None:
@@ -2084,7 +2181,10 @@ def sync_incremental_to_district(selected_hospitals, days_back, progress_callbac
                     cutoff=cutoff,
                 )
                 sent += result["count"]
-                messages.append(f"{task_code}: {result['count']}")
+                message = f"{task_code}: {result['count']}"
+                if result.get("excluded_count") is not None:
+                    message += f" (คัดออก {result['excluded_count']} แถว)"
+                messages.append(message)
             except Exception as error:
                 ok = False
                 messages.append(f"{task_code}: ล้มเหลว - {error}")
