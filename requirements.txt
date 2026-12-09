@@ -1,0 +1,5 @@
+mysql-connector-python
+requests
+schedule
+ttkbootstrap>=2.2.7,<3
+pyinstaller
