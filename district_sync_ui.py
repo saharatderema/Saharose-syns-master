@@ -47,6 +47,12 @@ class DistrictSyncWindow:
         self.shutdown_requested = False
         self.scheduler_thread = None
         self.scheduler_stop = threading.Event()
+        self.sync_cancel_event = None
+        self.btn_stop_sync = None
+        if hasattr(app, "district_sync_window"):
+            app.district_sync_window = self
+        if hasattr(app, "sync_cancel_event"):
+            app.sync_cancel_event = None
 
         self._setup_ui()
         self._refresh_mappings()
@@ -76,6 +82,40 @@ class DistrictSyncWindow:
 
     def is_syncing(self):
         return self.sync_lock.locked()
+
+    def request_cancel(self):
+        """สั่งหยุดการส่งข้อมูลรอบปัจจุบัน (ตั้งธงให้ worker หยุดที่ Batch ถัดไป)"""
+        event = self.sync_cancel_event
+        if event is None or not self.sync_lock.locked():
+            return False
+        event.set()
+        self._append_log("ผู้ใช้สั่งหยุด — กำลังยกเลิกการส่งข้อมูลที่เหลือ...")
+        self.progress_text_var.set("⏸ กำลังหยุด — รอ Batch ปัจจุบันบันทึกเสร็จ...")
+        if self.btn_stop_sync is not None:
+            try:
+                self.btn_stop_sync.configure(state=tk.DISABLED)
+            except (tk.TclError, AttributeError):
+                pass
+        return True
+
+    def _set_stop_button(self, enabled):
+        if self.btn_stop_sync is None:
+            return
+        try:
+            self.btn_stop_sync.configure(
+                state=tk.NORMAL if enabled else tk.DISABLED
+            )
+        except (tk.TclError, AttributeError):
+            pass
+        # ซิงก์ปุ่มแดงในกล่องประมวลผลหลักของแอปแม่ด้วย
+        app_button = getattr(self.app, "btn_stop_sync", None)
+        if app_button is not None:
+            try:
+                app_button.configure(
+                    state=tk.NORMAL if enabled else tk.DISABLED
+                )
+            except (tk.TclError, AttributeError):
+                pass
 
     def shutdown(self):
         self.shutdown_requested = True
@@ -116,6 +156,11 @@ class DistrictSyncWindow:
             command=lambda: self._start_sync(is_auto=False)
         )
         self.btn_manual_sync.pack(side=tk.LEFT, padx=3)
+        self.btn_stop_sync = create_danger_button(
+            controls, text="⏹ หยุดดำเนินการ", command=self.request_cancel
+        )
+        self.btn_stop_sync.pack(side=tk.LEFT, padx=3)
+        self.btn_stop_sync.configure(state=tk.DISABLED)
         ttk.Button(controls, text="🔄 รีเฟรชรายการ Mapping", command=self._refresh_mappings).pack(side=tk.LEFT, padx=3)
         ttk.Button(controls, text="🛠️ จัดการ SQL Mapping", command=self._open_mapping_manager).pack(side=tk.LEFT, padx=3)
         create_ghost_button(controls, text=f"{Icons.SCHEDULE} ตั้งค่า Auto-Schedule", command=self._open_schedule_settings).pack(side=tk.LEFT, padx=Spacing.SM)
@@ -778,7 +823,12 @@ class DistrictSyncWindow:
         if not self.sync_lock.acquire(blocking=False):
             return
 
+        # สร้าง Event ใหม่ทุกรอบงานและแชร์ให้แอปหลักกดหยุดจากกล่องประมวลผลได้
+        self.sync_cancel_event = threading.Event()
+        if hasattr(self.app, "sync_cancel_event"):
+            self.app.sync_cancel_event = self.sync_cancel_event
         self.btn_manual_sync.configure(state=tk.DISABLED)
+        self._set_stop_button(True)
         self.progress_value.set(0)
         self.progress_text_var.set("กำลังเริ่มซิงค์...")
         try:
@@ -788,6 +838,10 @@ class DistrictSyncWindow:
             )
         except (TypeError, ValueError) as error:
             self.sync_lock.release()
+            self.sync_cancel_event = None
+            if hasattr(self.app, "sync_cancel_event"):
+                self.app.sync_cancel_event = None
+            self._set_stop_button(False)
             self.btn_manual_sync.configure(state=tk.NORMAL)
             self.progress_text_var.set("อ่านการตั้งค่า MySQL อำเภอไม่สำเร็จ")
             self._append_log(f"เริ่มซิงค์ไม่ได้: {error}")
@@ -806,8 +860,21 @@ class DistrictSyncWindow:
 
     def _sync_worker(self, tasks, config_snapshot, is_auto):
         results = []
+        cancelled = False
         try:
-            for task in tasks:
+            total_tasks = len(tasks)
+            for index, task in enumerate(tasks, start=1):
+                if self.sync_cancel_event is not None and self.sync_cancel_event.is_set():
+                    cancelled = True
+                    remaining = [
+                        str(item.get("task_code", "")) for item in tasks[index - 1:]
+                    ]
+                    self._post(
+                        self._append_log,
+                        f"หยุดก่อนงาน {task.get('task_code', '')} — ข้ามงานที่เหลือ "
+                        f"{len(remaining)} งาน: {', '.join(remaining)}",
+                    )
+                    break
                 mapping_id = int(task["id"])
                 self._post(self._update_task_status, mapping_id, "กำลังซิงค์")
                 self._post(self._append_log, f"เริ่มงาน {task['task_code']} - {task['task_name']}")
@@ -815,9 +882,10 @@ class DistrictSyncWindow:
                     result = sync_engine.run_sync_task(
                         task,
                         config_snapshot,
-                        progress_callback=lambda message, current, total: self._post(
-                            self._update_progress, message, current, total
-                        )
+                        progress_callback=lambda message, current, total, detail=None: self._post(
+                            self._update_progress, message, current, total, detail
+                        ),
+                        cancel_event=self.sync_cancel_event,
                     )
                 except Exception as error:
                     result = {
@@ -827,14 +895,34 @@ class DistrictSyncWindow:
                         "message": str(error),
                     }
                 results.append(result)
+                if result.get("cancelled"):
+                    cancelled = True
+                status_text = (
+                    "ยกเลิกโดยผู้ใช้"
+                    if result.get("cancelled")
+                    else ("สำเร็จ" if result["success"] else "ผิดพลาด")
+                )
                 self._post(
                     self._update_task_status,
                     mapping_id,
-                    f"{'สำเร็จ' if result['success'] else 'ผิดพลาด'}: {result['message']}"
+                    f"{status_text}: {result['message']}"
                 )
+                if cancelled:
+                    self._post(
+                        self._append_log,
+                        f"หยุดการส่งข้อมูลกลางคันที่งาน {task.get('task_code', '')} "
+                        f"({index}/{total_tasks}) — งานที่เหลือถูกข้าม",
+                    )
+                    break
 
+            if cancelled:
+                self._post(
+                    self._append_log,
+                    "District Sync ถูกยกเลิกโดยผู้ใช้ — ข้อมูลที่ commit แล้วในแต่ละ Batch คงอยู่ "
+                    "(งานที่เหลือถูกข้าม) โปรดตรวจสอบสถานะก่อนซิงค์ซ้ำ",
+                )
             summary = self._format_summary(results, is_auto)
-            if is_auto:
+            if is_auto and not cancelled:
                 notification_config = copy.deepcopy(config_snapshot)
                 notification_config["schedule"] = config_snapshot.get(
                     "district_sync_schedule", {}
@@ -851,10 +939,16 @@ class DistrictSyncWindow:
             self._post(self._append_log, f"District Sync ผิดพลาด: {error}")
         finally:
             self.sync_lock.release()
+            self.sync_cancel_event = None
+            if hasattr(self.app, "sync_cancel_event"):
+                self.app.sync_cancel_event = None
+            self._set_stop_button(False)
             self._post(self._finish_sync, results, is_auto)
 
     def _format_summary(self, results, is_auto):
         success_count = sum(1 for result in results if result["success"])
+        cancelled_count = sum(1 for result in results if result.get("cancelled"))
+        failed_count = len(results) - success_count - cancelled_count
         uploaded_count = sum(result["count"] for result in results if result["success"])
         mode = "อัตโนมัติ" if is_auto else "Manual"
         lines = [
@@ -862,21 +956,37 @@ class DistrictSyncWindow:
             f"เวลา: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             f"งานทั้งหมด: {len(results)}",
             f"สำเร็จ: {success_count}",
-            f"จำนวนแถวที่ส่ง: {uploaded_count}",
+            f"ถูกยกเลิกโดยผู้ใช้: {cancelled_count}",
+            f"ผิดพลาด: {failed_count}",
+            f"จำนวนแถวที่ส่งสำเร็จ: {uploaded_count}",
         ]
-        lines.extend(
-            f"{'สำเร็จ' if result['success'] else 'ผิดพลาด'} - {result['task_code']}: {result['message']}"
-            for result in results
-        )
+        for result in results:
+            if result.get("cancelled"):
+                label = "ยกเลิก"
+            elif result["success"]:
+                label = "สำเร็จ"
+            else:
+                label = "ผิดพลาด"
+            lines.append(f"{label} - {result['task_code']}: {result['message']}")
         return "\n".join(lines)
 
     def _finish_sync(self, results, is_auto):
         self.btn_manual_sync.configure(state=tk.NORMAL)
+        self._set_stop_button(False)
         succeeded = sum(1 for result in results if result["success"])
-        self.progress_text_var.set(f"เสร็จแล้ว: {succeeded}/{len(results)} งานสำเร็จ")
+        cancelled = sum(1 for result in results if result.get("cancelled"))
+        if cancelled:
+            self.progress_text_var.set(
+                f"ยกเลิกแล้ว: สำเร็จ {succeeded} งาน, ถูกยกเลิก {cancelled} งาน "
+                f"(Batch ที่ commit แล้วคงอยู่)"
+            )
+        else:
+            self.progress_text_var.set(f"เสร็จแล้ว: {succeeded}/{len(results)} งานสำเร็จ")
         summary = self._format_summary(results, is_auto)
         if is_auto:
             self._append_log(summary.replace("\n", " | "))
+        elif cancelled:
+            messagebox.showwarning("การซิงค์ถูกยกเลิก", summary, parent=self.win)
         else:
             messagebox.showinfo("ผลการซิงค์ Manual", summary, parent=self.win)
 
@@ -888,7 +998,7 @@ class DistrictSyncWindow:
             values[6] = status
             self.mapping_tree.item(item, values=values)
 
-    def _update_progress(self, message, current, total):
+    def _update_progress(self, message, current, total, detail=None):
         if total > 0:
             self.progressbar.configure(maximum=total)
             self.progress_value.set(min(current, total))
@@ -897,6 +1007,13 @@ class DistrictSyncWindow:
             self.progress_value.set(0)
         self.progress_text_var.set(message)
         self._append_log(message)
+        # ส่งตัวเลขละเอียดต่อไปยังกล่องประมวลผลหลักเพื่อแสดงบล็อก Terminal
+        try:
+            queue_fn = getattr(self.app, "_queue_process_monitor", None)
+            if queue_fn is not None:
+                queue_fn(message, detail=detail)
+        except Exception:
+            pass
 
     def _open_schedule_settings(self):
         win = ttk.Toplevel(self.win)

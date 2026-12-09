@@ -11,64 +11,66 @@ from typing import Dict, Any
 import logging
 import ttkbootstrap as bootstrap
 
-_appearance_mode = "light"
+_appearance_mode = "dark"
 
 
 class Colors:
     # ใช้เป็นสีข้อความบนปุ่มสีเข้ม/แถบสี (ต้องเป็นสีขาวเสมอทั้ง 2 ธีม)
     ON_ACCENT = "#FFFFFF"
 
-    # ===== Light theme (ค่าเริ่มต้น) =====
-    PRIMARY = "#2563EB"
-    PRIMARY_HOVER = "#1D4ED8"
-    PRIMARY_LIGHT = "#DBEAFE"
-    PRIMARY_STRONG = "#1E40AF"
-    SECONDARY = "#667085"
-    SECONDARY_HOVER = "#475467"
-    SECONDARY_LIGHT = "#F2F4F7"
-    SUCCESS = "#15803D"
-    SUCCESS_LIGHT = "#D1FAE5"
-    SUCCESS_STRONG = "#065F46"
-    WARNING = "#B54708"
-    WARNING_LIGHT = "#FEF0C7"
-    WARNING_STRONG = "#7A2E0E"
-    DANGER = "#DC3545"
-    DANGER_HOVER = "#BB2D3B"
-    DANGER_LIGHT = "#FEE4E2"
-    DANGER_STRONG = "#7A271A"
-    INFO = "#1570EF"
-    INFO_LIGHT = "#EAF2FF"
-    INFO_STRONG = "#1849A9"
-    TEAL = "#0E7A86"
-    TEAL_HOVER = "#128E99"
-    TEAL_LIGHT = "#D6F3F5"
-    TEAL_STRONG = "#0B4F57"
-    ORANGE = "#E8731A"
-    ORANGE_HOVER = "#F08A3A"
-    ORANGE_LIGHT = "#FFEDD5"
-    ORANGE_STRONG = "#9A3412"
+    # ===== Light theme (ค่าเริ่มต้น) — โทน iOS ขาวล้วน: เบา ใส โมเดิร์น =====
+    # พื้นหลังขาว #FFFFFF, การ์ดขาวขอบจาง, ตัวหนังสือ #1D1D1F,
+    # สีหลักน้ำเงิน iOS #0071E3, เส้นขอบจางแบบ separator
+    PRIMARY = "#0071E3"
+    PRIMARY_HOVER = "#0066CC"
+    PRIMARY_LIGHT = "#EAF3FF"
+    PRIMARY_STRONG = "#005BB5"
+    SECONDARY = "#86868B"
+    SECONDARY_HOVER = "#6E6E73"
+    SECONDARY_LIGHT = "#F2F2F7"
+    SUCCESS = "#248A3D"
+    SUCCESS_LIGHT = "#E6F4EA"
+    SUCCESS_STRONG = "#1E7A34"
+    WARNING = "#B25F00"
+    WARNING_LIGHT = "#FFF3E0"
+    WARNING_STRONG = "#8A4B00"
+    DANGER = "#D70015"
+    DANGER_HOVER = "#B80012"
+    DANGER_LIGHT = "#FDECEA"
+    DANGER_STRONG = "#A50011"
+    INFO = "#0080C8"
+    INFO_LIGHT = "#E0F2F7"
+    INFO_STRONG = "#00629A"
+    TEAL = "#0E7C86"
+    TEAL_HOVER = "#0A6570"
+    TEAL_LIGHT = "#E0F2F4"
+    TEAL_STRONG = "#09545C"
+    ORANGE = "#E86A00"
+    ORANGE_HOVER = "#C75A00"
+    ORANGE_LIGHT = "#FFF0E2"
+    ORANGE_STRONG = "#9A4A00"
     WHITE = "#FFFFFF"
-    GRAY_50 = "#F8FAFC"
-    GRAY_100 = "#F2F4F7"
-    GRAY_200 = "#EAECF0"
-    GRAY_300 = "#D0D5DD"
-    GRAY_400 = "#98A2B3"
-    GRAY_500 = "#667085"
-    GRAY_600 = "#475467"
-    GRAY_700 = "#344054"
-    GRAY_800 = "#1D2939"
-    GRAY_900 = "#101828"
-    GRAY_950 = "#0C111D"
-    BG_PRIMARY = "#F4F7FA"
+    GRAY_50 = "#FAFAFC"
+    GRAY_100 = "#F5F5F7"
+    GRAY_200 = "#E5E5EA"
+    GRAY_300 = "#D1D1D6"
+    GRAY_400 = "#AEAEB2"
+    GRAY_500 = "#8E8E93"
+    GRAY_600 = "#6C6C70"
+    GRAY_700 = "#48484A"
+    GRAY_800 = "#2C2C2E"
+    GRAY_900 = "#1D1D1F"
+    GRAY_950 = "#000000"
+    BG_PRIMARY = "#FFFFFF"
     BG_SECONDARY = WHITE
-    BG_TERTIARY = GRAY_100
+    BG_TERTIARY = "#F5F5F7"
     BG_INVERSE = GRAY_900
     BORDER_LIGHT = GRAY_200
     BORDER_MEDIUM = GRAY_300
     BORDER_STRONG = GRAY_400
     TEXT_PRIMARY = GRAY_900
-    TEXT_SECONDARY = GRAY_600
-    TEXT_MUTED = GRAY_500
+    TEXT_SECONDARY = "#6E6E73"
+    TEXT_MUTED = "#86868B"
     TEXT_INVERSE = WHITE
     TEXT_LINK = PRIMARY
 
@@ -80,60 +82,61 @@ class Colors:
     STATUS_SYNCING = PRIMARY
     STATUS_IDLE = GRAY_400
 
+    # ===== Dark theme — โทน iOS Dark: พื้นดำ #000000, การ์ด #1C1C1E, เส้นขอบ #38383A =====
     _DARK = {
-        "PRIMARY": "#3B82F6", "PRIMARY_HOVER": "#60A5FA",
-        "PRIMARY_LIGHT": "#1E3A8A", "PRIMARY_STRONG": "#93C5FD",
-        "SECONDARY": "#94A3B8", "SECONDARY_HOVER": "#CBD5E1",
-        "SECONDARY_LIGHT": "#334155",
-        "SUCCESS": "#22C55E", "SUCCESS_LIGHT": "#14532D", "SUCCESS_STRONG": "#86EFAC",
-        "WARNING": "#F59E0B", "WARNING_LIGHT": "#78350F", "WARNING_STRONG": "#FDE68A",
-        "DANGER": "#EF4444", "DANGER_HOVER": "#F87171",
-        "DANGER_LIGHT": "#7F1D1D", "DANGER_STRONG": "#FCA5A5",
-        "INFO": "#38BDF8", "INFO_LIGHT": "#0C4A6E", "INFO_STRONG": "#7DD3FC",
-        "TEAL": "#2DD4BF", "TEAL_HOVER": "#5EEAD4",
-        "TEAL_LIGHT": "#134E4A", "TEAL_STRONG": "#99F6E4",
-        "ORANGE": "#FB923C", "ORANGE_HOVER": "#FDBA74",
-        "ORANGE_LIGHT": "#7C2D12", "ORANGE_STRONG": "#FED7AA",
-        "WHITE": "#0F172A",
-        "GRAY_50": "#0B1220", "GRAY_100": "#1E293B", "GRAY_200": "#273449",
-        "GRAY_300": "#334155", "GRAY_400": "#64748B", "GRAY_500": "#94A3B8",
-        "GRAY_600": "#CBD5E1", "GRAY_700": "#E2E8F0", "GRAY_800": "#F1F5F9",
-        "GRAY_900": "#F8FAFC", "GRAY_950": "#FFFFFF",
-        "BG_PRIMARY": "#0B1220", "BG_SECONDARY": "#0F172A",
-        "BG_TERTIARY": "#1E293B", "BG_INVERSE": "#F1F5F9",
-        "BORDER_LIGHT": "#1E293B", "BORDER_MEDIUM": "#334155",
-        "BORDER_STRONG": "#475569",
-        "TEXT_PRIMARY": "#F1F5F9", "TEXT_SECONDARY": "#CBD5E1",
-        "TEXT_MUTED": "#94A3B8", "TEXT_INVERSE": "#0B1220",
-        "TEXT_LINK": "#93C5FD",
+        "PRIMARY": "#0A84FF", "PRIMARY_HOVER": "#409CFF",
+        "PRIMARY_LIGHT": "#0A2A4A", "PRIMARY_STRONG": "#7FB8FF",
+        "SECONDARY": "#98989D", "SECONDARY_HOVER": "#AEAEB2",
+        "SECONDARY_LIGHT": "#2C2C2E",
+        "SUCCESS": "#30D158", "SUCCESS_LIGHT": "#0F3D22", "SUCCESS_STRONG": "#7DE49A",
+        "WARNING": "#FF9F0A", "WARNING_LIGHT": "#4A2E00", "WARNING_STRONG": "#FFC266",
+        "DANGER": "#FF453A", "DANGER_HOVER": "#FF6961",
+        "DANGER_LIGHT": "#4A1614", "DANGER_STRONG": "#FFA39E",
+        "INFO": "#64D2FF", "INFO_LIGHT": "#0B3546", "INFO_STRONG": "#9BE4FF",
+        "TEAL": "#40C8E0", "TEAL_HOVER": "#6FD8EC",
+        "TEAL_LIGHT": "#0B3B42", "TEAL_STRONG": "#9AE8F5",
+        "ORANGE": "#FF9F0A", "ORANGE_HOVER": "#FFB340",
+        "ORANGE_LIGHT": "#4A2E00", "ORANGE_STRONG": "#FFC266",
+        "WHITE": "#1C1C1E",
+        "GRAY_50": "#1C1C1E", "GRAY_100": "#2C2C2E", "GRAY_200": "#38383A",
+        "GRAY_300": "#48484A", "GRAY_400": "#636366", "GRAY_500": "#98989D",
+        "GRAY_600": "#AEAEB2", "GRAY_700": "#C7C7CC", "GRAY_800": "#E5E5EA",
+        "GRAY_900": "#F5F5F7", "GRAY_950": "#FFFFFF",
+        "BG_PRIMARY": "#000000", "BG_SECONDARY": "#1C1C1E",
+        "BG_TERTIARY": "#2C2C2E", "BG_INVERSE": "#F5F5F7",
+        "BORDER_LIGHT": "#2C2C2E", "BORDER_MEDIUM": "#38383A",
+        "BORDER_STRONG": "#48484A",
+        "TEXT_PRIMARY": "#F5F5F7", "TEXT_SECONDARY": "#AEAEB2",
+        "TEXT_MUTED": "#98989D", "TEXT_INVERSE": "#000000",
+        "TEXT_LINK": "#0A84FF",
     }
 
     _LIGHT = {
-        "PRIMARY": "#2563EB", "PRIMARY_HOVER": "#1D4ED8",
-        "PRIMARY_LIGHT": "#DBEAFE", "PRIMARY_STRONG": "#1E40AF",
-        "SECONDARY": "#667085", "SECONDARY_HOVER": "#475467",
-        "SECONDARY_LIGHT": "#F2F4F7",
-        "SUCCESS": "#15803D", "SUCCESS_LIGHT": "#D1FAE5", "SUCCESS_STRONG": "#065F46",
-        "WARNING": "#B54708", "WARNING_LIGHT": "#FEF0C7", "WARNING_STRONG": "#7A2E0E",
-        "DANGER": "#DC3545", "DANGER_HOVER": "#BB2D3B",
-        "DANGER_LIGHT": "#FEE4E2", "DANGER_STRONG": "#7A271A",
-        "INFO": "#1570EF", "INFO_LIGHT": "#EAF2FF", "INFO_STRONG": "#1849A9",
-        "TEAL": "#0E7A86", "TEAL_HOVER": "#128E99",
-        "TEAL_LIGHT": "#D6F3F5", "TEAL_STRONG": "#0B4F57",
-        "ORANGE": "#E8731A", "ORANGE_HOVER": "#F08A3A",
-        "ORANGE_LIGHT": "#FFEDD5", "ORANGE_STRONG": "#9A3412",
+        "PRIMARY": "#0071E3", "PRIMARY_HOVER": "#0066CC",
+        "PRIMARY_LIGHT": "#EAF3FF", "PRIMARY_STRONG": "#005BB5",
+        "SECONDARY": "#86868B", "SECONDARY_HOVER": "#6E6E73",
+        "SECONDARY_LIGHT": "#F2F2F7",
+        "SUCCESS": "#248A3D", "SUCCESS_LIGHT": "#E6F4EA", "SUCCESS_STRONG": "#1E7A34",
+        "WARNING": "#B25F00", "WARNING_LIGHT": "#FFF3E0", "WARNING_STRONG": "#8A4B00",
+        "DANGER": "#D70015", "DANGER_HOVER": "#B80012",
+        "DANGER_LIGHT": "#FDECEA", "DANGER_STRONG": "#A50011",
+        "INFO": "#0080C8", "INFO_LIGHT": "#E0F2F7", "INFO_STRONG": "#00629A",
+        "TEAL": "#0E7C86", "TEAL_HOVER": "#0A6570",
+        "TEAL_LIGHT": "#E0F2F4", "TEAL_STRONG": "#09545C",
+        "ORANGE": "#E86A00", "ORANGE_HOVER": "#C75A00",
+        "ORANGE_LIGHT": "#FFF0E2", "ORANGE_STRONG": "#9A4A00",
         "WHITE": "#FFFFFF",
-        "GRAY_50": "#F8FAFC", "GRAY_100": "#F2F4F7", "GRAY_200": "#EAECF0",
-        "GRAY_300": "#D0D5DD", "GRAY_400": "#98A2B3", "GRAY_500": "#667085",
-        "GRAY_600": "#475467", "GRAY_700": "#344054", "GRAY_800": "#1D2939",
-        "GRAY_900": "#101828", "GRAY_950": "#0C111D",
-        "BG_PRIMARY": "#F4F7FA", "BG_SECONDARY": "#FFFFFF",
-        "BG_TERTIARY": "#F2F4F7", "BG_INVERSE": "#101828",
-        "BORDER_LIGHT": "#EAECF0", "BORDER_MEDIUM": "#D0D5DD",
-        "BORDER_STRONG": "#98A2B3",
-        "TEXT_PRIMARY": "#101828", "TEXT_SECONDARY": "#475467",
-        "TEXT_MUTED": "#667085", "TEXT_INVERSE": "#FFFFFF",
-        "TEXT_LINK": "#2563EB",
+        "GRAY_50": "#FAFAFC", "GRAY_100": "#F5F5F7", "GRAY_200": "#E5E5EA",
+        "GRAY_300": "#D1D1D6", "GRAY_400": "#AEAEB2", "GRAY_500": "#8E8E93",
+        "GRAY_600": "#6C6C70", "GRAY_700": "#48484A", "GRAY_800": "#2C2C2E",
+        "GRAY_900": "#1D1D1F", "GRAY_950": "#000000",
+        "BG_PRIMARY": "#FFFFFF", "BG_SECONDARY": "#FFFFFF",
+        "BG_TERTIARY": "#F5F5F7", "BG_INVERSE": "#1D1D1F",
+        "BORDER_LIGHT": "#E5E5EA", "BORDER_MEDIUM": "#D1D1D6",
+        "BORDER_STRONG": "#AEAEB2",
+        "TEXT_PRIMARY": "#1D1D1F", "TEXT_SECONDARY": "#6E6E73",
+        "TEXT_MUTED": "#86868B", "TEXT_INVERSE": "#FFFFFF",
+        "TEXT_LINK": "#0071E3",
     }
 
     @classmethod
@@ -438,25 +441,73 @@ class ThemeManager:
     def _setup_base_theme(self):
         self.root.configure(background=Colors.BG_PRIMARY)
         _configure_font_styles(self.root)
-        self.style.configure("Treeview", font=FONTS["BODY"], rowheight=30,
-                             background=Colors.WHITE, fieldbackground=Colors.WHITE,
+        # ตารางสไตล์ iOS: พื้นการ์ดขาว/ดำอ่อน, เส้นคั่นจาง, หัวตารางเทาอ่อน
+        self.style.configure("Treeview", font=FONTS["BODY"], rowheight=28,
+                             background=Colors.BG_SECONDARY, fieldbackground=Colors.BG_SECONDARY,
                              foreground=Colors.TEXT_PRIMARY, borderwidth=0)
-        self.style.configure("Compact.Treeview", font=FONTS["BODY"], rowheight=30,
-                             background=Colors.WHITE, fieldbackground=Colors.WHITE,
+        self.style.configure("Compact.Treeview", font=FONTS["BODY"], rowheight=28,
+                             background=Colors.BG_SECONDARY, fieldbackground=Colors.BG_SECONDARY,
                              foreground=Colors.TEXT_PRIMARY, borderwidth=0)
         self.style.configure("Treeview.Heading", font=FONTS["H3"],
-                             background=Colors.GRAY_50, foreground=Colors.TEXT_PRIMARY,
+                             background=Colors.BG_TERTIARY, foreground=Colors.TEXT_SECONDARY,
                              relief="flat", padding=(8, 4))
         self.style.configure("Compact.Treeview.Heading", font=FONTS["BUTTON"],
-                             background=Colors.GRAY_50, foreground=Colors.TEXT_PRIMARY,
+                             background=Colors.BG_TERTIARY, foreground=Colors.TEXT_SECONDARY,
                              relief="flat", padding=(8, 4))
         self.style.map("Treeview", background=[("selected", Colors.PRIMARY_LIGHT)],
                        foreground=[("selected", Colors.PRIMARY_STRONG)])
         self.style.layout("Treeview", [("Treeview.treearea", {"sticky": "nswe"})])
-        self.style.configure("Vertical.TScrollbar", width=12,
-                             background=Colors.GRAY_200, troughcolor=Colors.BG_PRIMARY)
-        self.style.configure("TNotebook", background=Colors.BG_PRIMARY, borderwidth=0)
-        self.style.configure("TNotebook.Tab", font=FONTS["BODY"], padding=(16, 5))
+        # แถบเลื่อนเรียบแบบ iOS: แท่งเทาจางบนรางใส พื้นหลังเดียวกับหน้าจอ
+        self.style.configure("Vertical.TScrollbar", width=10, borderwidth=0, relief="flat",
+                             background=Colors.GRAY_300, troughcolor=Colors.BG_PRIMARY,
+                             arrowcolor=Colors.TEXT_MUTED)
+        self.style.configure("Horizontal.TScrollbar", height=10, borderwidth=0, relief="flat",
+                             background=Colors.GRAY_300, troughcolor=Colors.BG_PRIMARY,
+                             arrowcolor=Colors.TEXT_MUTED)
+        # ช่องกรอกแบบ iOS: พื้นขาว/การ์ด, ขอบจาง, ตัวหนังสือเข้ม
+        for _entry_style in ("TEntry", "TCombobox", "TSpinbox"):
+            try:
+                self.style.configure(_entry_style, fieldbackground=Colors.BG_SECONDARY,
+                                     foreground=Colors.TEXT_PRIMARY,
+                                     bordercolor=Colors.BORDER_MEDIUM, lightcolor=Colors.BORDER_MEDIUM,
+                                     darkcolor=Colors.BORDER_MEDIUM, padding=(6, 4))
+            except tk.TclError:
+                pass
+        # ปุ่มหลักและปุ่มรองแบบ iOS: มน เรียบ สีน้ำเงิน #0071E3 / เทาจาง
+        self.style.configure("TButton", padding=(12, 5), relief="flat")
+        self.style.configure("Primary.TButton", background=Colors.PRIMARY,
+                             foreground=Colors.ON_ACCENT, padding=(14, 6), relief="flat")
+        self.style.map("Primary.TButton",
+                       background=[("active", Colors.PRIMARY_HOVER), ("disabled", Colors.GRAY_300)],
+                       foreground=[("disabled", Colors.TEXT_MUTED)])
+        self.style.configure("Secondary.TButton", background=Colors.BG_TERTIARY,
+                             foreground=Colors.TEXT_PRIMARY, padding=(12, 5), relief="flat")
+        self.style.map("Secondary.TButton",
+                       background=[("active", Colors.GRAY_200), ("disabled", Colors.BG_TERTIARY)],
+                       foreground=[("disabled", Colors.TEXT_MUTED)])
+        self.style.configure("Success.TButton", background=Colors.SUCCESS,
+                             foreground=Colors.ON_ACCENT, padding=(14, 6), relief="flat")
+        self.style.configure("Danger.TButton", background=Colors.DANGER,
+                             foreground=Colors.ON_ACCENT, padding=(14, 6), relief="flat")
+        self.style.configure("Warning.TButton", background=Colors.WARNING,
+                             foreground=Colors.ON_ACCENT, padding=(14, 6), relief="flat")
+        self.style.configure("Info.TButton", background=Colors.INFO,
+                             foreground=Colors.ON_ACCENT, padding=(14, 6), relief="flat")
+        self.style.configure("Teal.TButton", background=Colors.TEAL,
+                             foreground=Colors.ON_ACCENT, padding=(14, 6), relief="flat")
+        self.style.configure("Orange.TButton", background=Colors.ORANGE,
+                             foreground=Colors.ON_ACCENT, padding=(14, 6), relief="flat")
+        self.style.configure("Ghost.TButton", background=Colors.BG_SECONDARY,
+                             foreground=Colors.PRIMARY, padding=(12, 5), relief="flat")
+        try:
+            self.style.configure("TNotebook", background=Colors.BG_PRIMARY, borderwidth=0)
+            self.style.configure("TNotebook.Tab", font=FONTS["BODY"], padding=(16, 5),
+                                 background=Colors.GRAY_100, foreground=Colors.TEXT_SECONDARY)
+            self.style.map("TNotebook.Tab",
+                           background=[("selected", Colors.BG_SECONDARY)],
+                           foreground=[("selected", Colors.TEXT_PRIMARY)])
+        except tk.TclError:
+            pass
         for name, (foreground, font_role) in _LABEL_STYLES.items():
             self.style.configure(name, foreground=foreground, font=FONTS[font_role])
         for name, (background, _radius, _border) in _FRAME_STYLES.items():
@@ -548,7 +599,7 @@ _build_style_tables()
 def apply_appearance_mode(mode):
     """สลับธีม Light/Dark และอัปเดตสีทั้งหมด (ควรเรียกก่อนสร้าง Widget)."""
     global _appearance_mode
-    mode = (mode or "light").lower()
+    mode = (mode or "dark").lower()
     _appearance_mode = "dark" if mode == "dark" else "light"
     Colors.apply_mode(mode)
     _build_style_tables()
@@ -568,6 +619,7 @@ class BootstrapButton(bootstrap.Button):
             "Danger.TButton": "danger-outline",
             "Small.Danger.TButton": "danger-outline",
             "Success.TButton": "success",
+            "Small.Success.TButton": "success",
             "Warning.TButton": "warning",
             "Teal.TButton": "info",
             "Orange.TButton": "warning",
@@ -664,9 +716,11 @@ class ZebraTreeview(ttk.Treeview):
         self.bind("<<ThemeChanged>>", self._update_stripe_color, add="+")
 
     def _update_stripe_color(self, event=None):
+        # แถวสลับสีแบบ iOS: สลับขาว/เทาอ่อนจางมาก (dark: การ์ดเข้มขึ้นเล็กน้อย)
         self.tag_configure(self._stripe_tag, background=Colors.GRAY_50)
 
     def _schedule_stripes(self):
+        # หลังแทรก/ลบจำนวนมาก ให้จัดแถบเฉพาะแถวที่เห็นผล (กัน O(n²) ตอนโหลดรายการ)
         if self._stripe_job is None:
             self._stripe_job = self.after_idle(self._update_stripes)
 
@@ -674,17 +728,33 @@ class ZebraTreeview(ttk.Treeview):
         self._stripe_job = None
         parents = [""]
         while parents:
-            for index, item in enumerate(self.get_children(parents.pop())):
-                tags = tuple(tag for tag in self.item(item, "tags") if tag != self._stripe_tag)
-                if index % 2:
-                    tags += (self._stripe_tag,)
-                if tags != tuple(self.item(item, "tags")):
-                    self.item(item, tags=tags)
+            parent = parents.pop()
+            children = self.get_children(parent)
+            for index, item in enumerate(children):
                 parents.append(item)
+                current = tuple(self.item(item, "tags"))
+                without = tuple(t for t in current if t != self._stripe_tag)
+                desired = without + ((self._stripe_tag,) if index % 2 else ())
+                if desired != current:
+                    self.item(item, tags=desired)
 
     def insert(self, parent, index, iid=None, **kwargs):
         item = super().insert(parent, index, iid=iid, **kwargs)
-        self._schedule_stripes()
+        # จัดแถบเฉพาะแถวที่เพิ่งแทรกทันที (เลิกสแกนทั้งต้นไม้ทุกครั้ง)
+        # ตำแหน่งแถวหาได้จากลำดับลูกของ parent — ถูก O(1) ต่อแถวโดยเฉลี่ยเมื่อแทรกท้าย
+        try:
+            siblings = self.get_children(parent)
+            pos = siblings.index(item) if item in siblings else -1
+        except (tk.TclError, ValueError):
+            pos = -1
+        if pos > 0:
+            current = tuple(kwargs.get("tags", ()) or ())
+            if self._stripe_tag not in current:
+                new_tags = current + (self._stripe_tag,)
+                try:
+                    self.item(item, tags=new_tags)
+                except tk.TclError:
+                    pass
         return item
 
     def delete(self, *items):
@@ -990,7 +1060,7 @@ def create_warning_button(parent: tk.Widget, text: str, command=None, **kwargs) 
     return BootstrapButton(parent, text=text, command=command, style="Warning.TButton", **kwargs)
 
 def create_small_button(parent: tk.Widget, text: str, variant: str = "Secondary", command=None, **kwargs) -> ttk.Button:
-    style_map = {"Primary": "Small.Primary.TButton", "Secondary": "Small.Secondary.TButton", "Danger": "Small.Danger.TButton", "Ghost": "Small.TButton"}
+    style_map = {"Primary": "Small.Primary.TButton", "Secondary": "Small.Secondary.TButton", "Danger": "Small.Danger.TButton", "Success": "Small.Success.TButton", "Ghost": "Small.TButton"}
     return BootstrapButton(parent, text=text, command=command, style=style_map.get(variant, "Small.Secondary.TButton"), **kwargs)
 
 def create_large_button(parent: tk.Widget, text: str, variant: str = "Primary", command=None, **kwargs) -> ttk.Button:

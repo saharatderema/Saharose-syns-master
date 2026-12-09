@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
 main.py - หน้าต่างหลักของโปรแกรม SAHARose Sync Master (ระบบลิงค์ข้อมูลอัตโนมัติ)
@@ -152,18 +152,45 @@ class _F43UploadError(RuntimeError):
 
 
 class _ProcessMonitorHandler(logging.Handler):
-    """Forward application log records to the UI without touching Tk from workers."""
+    """Forward application log records to the UI without touching Tk from workers.
 
-    _APP_FILES = {"main.py", "sync_engine.py", "district_sync_ui.py"}
+    ส่งข้อความทุกระดับ (DEBUG ขึ้นไป) จากทุกโมดูลของแอปเข้า Queue
+    พร้อมระดับ, ชื่อโมดูล และ traceback (ถ้ามี) เพื่อให้หน้าจอ
+    แสดงรายละเอียดใกล้เคียงกับ Terminal/sync.log มากที่สุด
+    """
+
+    # โมดูลของแอปเอง (ไม่รวมไลบรารีภายนอก) — ขยายจากเดิมที่กรองแค่ 3 ไฟล์
+    _APP_FILES = {
+        "main.py", "sync_engine.py", "district_sync_ui.py",
+        "file_importer_43.py", "schema_provisioner.py", "ddl_generator.py",
+        "incremental_window.py", "notifier.py", "ui_theme.py",
+        "ui_theme_widgets.py", "app_paths.py", "f43_standard_registry.py",
+    }
 
     def __init__(self, message_queue):
-        super().__init__(level=logging.INFO)
+        super().__init__(level=logging.DEBUG)
         self.message_queue = message_queue
 
     def emit(self, record):
-        if os.path.basename(record.pathname).casefold() not in self._APP_FILES:
-            return
-        self.message_queue.put(self.format(record))
+        try:
+            if os.path.basename(record.pathname).casefold() not in self._APP_FILES:
+                return
+            level_name = record.levelname
+            # รูปแบบเดียวกับ Terminal: เวลา [ระดับ] [โมดูล] ข้อความ
+            timestamp = datetime.fromtimestamp(record.created).strftime("%H:%M:%S")
+            module = os.path.splitext(os.path.basename(record.pathname))[0]
+            message = record.getMessage()
+            text = f"{timestamp} [{level_name}] [{module}] {message}"
+            if record.exc_info and record.exc_info[0] is not None:
+                text += "\n" + "".join(
+                    __import__("traceback").format_exception(
+                        record.exc_info[0], record.exc_info[1], record.exc_info[2]
+                    )
+                ).rstrip()
+            # เก็บระดับแยกไว้กับข้อความเพื่อให้หน้าจอกรอง/ให้สีได้แม่นยำ
+            self.message_queue.put((record.levelno, text))
+        except Exception:
+            pass
 
 
 def _windows_startup_command():
@@ -228,7 +255,7 @@ class JHCISPersonSyncApp:
 
         self.config_path = os.path.join(get_app_dir(), CONFIG_FILE)
         self.config = self._load_config_safe()
-        apply_appearance_mode(self.config.get("appearance_mode", "light"))
+        apply_appearance_mode(self.config.get("appearance_mode", "dark"))
         self.theme = init_theme(root, self.config.get("ui_theme"))
         self.config.setdefault("district_sync_schedule", {
             "enabled": False, "sync_times": ["12:00", "17:00"], "notify_on_auto": True
@@ -258,6 +285,15 @@ class JHCISPersonSyncApp:
         self.vpn_check_running = False
         self.database_status_check_job_id = None
         self.database_status_check_running = False
+        # สถานะเชื่อมต่อฐานข้อมูลสำหรับปุ่มสีในกล่องการไหลข้อมูล (None=ยังไม่ตรวจ)
+        self._db_conn_state = {"district": None, "cloud": None}
+        self._db_conn_blink_job = None
+        self._db_conn_blink_phase = False
+        self.btn_stop_sync = None
+        self.sync_cancel_event = None
+        self.district_sync_window = None
+        self.process_monitor_detail_var = None
+        self.process_monitor_filter_var = None
         self._process_monitor_queue = queue.Queue()
         self._process_monitor_handler = None
         self._process_monitor_after_id = None
@@ -265,6 +301,9 @@ class JHCISPersonSyncApp:
         self.import_busy = False
         self.import_event_queue = queue.Queue()
         self._import_event_after_id = None
+        # คิวรวมสถานะการไหลข้อมูล (ปลุก UI ครั้งเดียวต่อรอบ ไม่ใช่ทุกข้อความ)
+        self._data_flow_queue = queue.Queue()
+        self._data_flow_after_id = None
         self.f43_setup_frame = None
         self.f43_setup_selection = set()
         self.f43_setup_status = {}
@@ -277,18 +316,15 @@ class JHCISPersonSyncApp:
         self._process_monitor_handler = _ProcessMonitorHandler(
             self._process_monitor_queue
         )
-        self._process_monitor_handler.setFormatter(logging.Formatter(
-            "%(asctime)s [%(levelname)s] %(message)s",
-            datefmt="%H:%M:%S",
-        ))
+        # ไม่ตั้ง Formatter แยก — Handler สร้างรูปแบบเดียวกับ Terminal เอง
+        # (เวลา [ระดับ] [โมดูล] ข้อความ + traceback) เพื่อไม่ให้ข้อความซ้ำ
         logging.getLogger().addHandler(self._process_monitor_handler)
         self._queue_process_monitor("พร้อมแสดงขั้นตอนการประมวลผล")
-        self._process_monitor_after_id = self.root.after(
-            100, self._drain_process_monitor
-        )
+        # ไม่ตั้งเวลาเช็กคิววนซ้ำทุก 100ms — จะปลุกเฉพาะตอนมีข้อความใหม่
+        # (ดู _queue_process_monitor) เพื่อลดการปลุก UI thread โดยไม่จำเป็น
         self._load_hospitals_to_tree()
-        self.vpn_blink_job = self.root.after(500, self._blink_vpn_indicators)
-        self.root.after(500, self._check_all_vpn)
+        # โหมดประหยัดทรัพยากร: ไม่ตรวจ VPN อัตโนมัติตอนเปิดโปรแกรม และไม่มีวงจรกะพริบ
+        # ผู้ใช้กดปุ่ม "ตรวจสอบ VPN" เองเมื่อต้องการ (สถานะคงเป็น "รอตรวจสอบ" จนกว่าจะกด)
         self._update_auto_status_label()
 
         if self.config.get("schedule", {}).get("enabled", False) and schedule:
@@ -312,6 +348,9 @@ class JHCISPersonSyncApp:
         cfg = load_config()
         if not cfg:
             cfg = {
+                # ธีมเริ่มต้นแบบ Dark iOS สบายตา (Dark / darkly)
+                "appearance_mode": "dark",
+                "ui_theme": "darkly",
                 "hostatom_db": {
                     "host": "", "port": 3306, "database": "", "user": "", "password": "", "batch_size": 500
                 },
@@ -368,35 +407,53 @@ class JHCISPersonSyncApp:
         style.configure("HospitalRow.Offline.Treeview", background=Colors.DANGER_LIGHT)
         style.configure("HospitalRow.Unknown.Treeview", background=Colors.GRAY_100)
 
-    def _create_stat_card(self, parent, icon, title, value, color, subtitle=""):
-        """สร้างบัตรสถิติสีสันสดใสสำหรับแดชบอร์ดภาพรวม (ลดความสูง 50%)"""
+    @staticmethod
+    def _best_text_color(background):
+        """เลือกสีตัวหนังสือ ขาว/ดำ ให้ตัดกับสีพื้นหลังมากที่สุด (อ่านชัดทุกบัตร)"""
+        try:
+            hex_color = str(background).lstrip("#")
+            red = int(hex_color[0:2], 16)
+            green = int(hex_color[2:4], 16)
+            blue = int(hex_color[4:6], 16)
+        except (TypeError, ValueError, IndexError):
+            return Colors.ON_ACCENT
+        luminance = (0.299 * red + 0.587 * green + 0.114 * blue) / 255.0
+        return "#000000" if luminance > 0.62 else Colors.ON_ACCENT
+
+    def _create_stat_card(self, parent, icon, title, value, color, subtitle="", foreground=None):
+        """สร้างบัตรสถิติสำหรับแดชบอร์ดภาพรวม (ลดความสูง 50%)
+
+        foreground: สีตัวหนังสือบนบัตร (ถ้าไม่ระบุ เลือกขาว/ดำอัตโนมัติ
+        ให้ตัดกับสีพื้นบัตรมากที่สุด อ่านชัดทั้งโหมดมืดและโหมดสว่าง)
+        """
+        fg = foreground or self._best_text_color(color)
         card = tk.Frame(parent, background=color, padx=Spacing.XS, pady=Spacing.XS)
         card.columnconfigure(0, weight=1)
 
         # แถบไอคอนด้านบน - ลด pady
         tk.Label(
             card, text=icon, font=FONTS["HERO"],
-            background=color, foreground=Colors.ON_ACCENT,
+            background=color, foreground=fg,
         ).grid(row=0, column=0, sticky=tk.W, pady=(0, 0))
 
         # หัวข้อบัตร - ลด pady
         tk.Label(
             card, text=title, font=FONTS["CAPTION"],
-            background=color, foreground=Colors.ON_ACCENT,
+            background=color, foreground=fg,
         ).grid(row=1, column=0, sticky=tk.W, pady=(0, 0))
 
         # ค่าตัวเลขใหญ่
         value_var = tk.StringVar(value=str(value))
         tk.Label(
             card, textvariable=value_var, font=FONTS["HERO"],
-            background=color, foreground=Colors.WHITE,
+            background=color, foreground=fg,
         ).grid(row=2, column=0, sticky=tk.W)
 
         # คำอธิบายย่อย (ถ้ามี) - ลด pady
         if subtitle:
             tk.Label(
                 card, text=subtitle, font=FONTS["CAPTION"],
-                background=color, foreground=Colors.ON_ACCENT,
+                background=color, foreground=fg,
             ).grid(row=3, column=0, sticky=tk.W, pady=(0, 0))
 
         card.value_var = value_var
@@ -413,7 +470,8 @@ class JHCISPersonSyncApp:
         )
         self.content_notebook.grid(row=0, column=1, sticky=tk.NSEW)
 
-        hospitals_tab = ttk.Frame(self.content_notebook)
+        # พื้นหลังหน้าภาพรวมเป็นสีดำตามธีม (App.TFrame = BG_PRIMARY)
+        hospitals_tab = ttk.Frame(self.content_notebook, style="App.TFrame")
         mapping_tab = ttk.Frame(self.content_notebook)
         # เฟรมธรรมดา (ไม่เลื่อน) เพื่อให้กล่องประมวลผลยึดติดส่วนล่างและเห็นตลอด
         control_tab = ttk.Frame(self.content_notebook)
@@ -651,6 +709,32 @@ class JHCISPersonSyncApp:
             font=FONTS["BUTTON"], padding=(12, 4), bootstyle="success-inverse",
         )
         self.process_state_badge.pack(side=tk.LEFT)
+        # ตัวควบคุมรายละเอียด Log: โหมดแสดงผล + ตัวกรอง + คัดลอก/บันทึก
+        self.process_monitor_detail_var = tk.StringVar(value="normal")
+        ttk.Combobox(
+            monitor_toolbar, textvariable=self.process_monitor_detail_var,
+            state="readonly", width=13,
+            values=("normal", "verbose", "errors"),
+        ).pack(side=tk.LEFT, padx=(Spacing.SM, 0))
+        create_muted_label(monitor_toolbar, text="ค้นหา:").pack(side=tk.LEFT, padx=(Spacing.SM, 2))
+        self.process_monitor_filter_var = tk.StringVar(value="")
+        ttk.Entry(
+            monitor_toolbar, textvariable=self.process_monitor_filter_var, width=14
+        ).pack(side=tk.LEFT)
+        create_small_button(
+            monitor_toolbar, text="คัดลอก Log", variant="Secondary",
+            command=self._copy_process_monitor,
+        ).pack(side=tk.LEFT, padx=(Spacing.SM, 0))
+        create_small_button(
+            monitor_toolbar, text="บันทึก Log", variant="Secondary",
+            command=self._save_process_monitor,
+        ).pack(side=tk.LEFT, padx=(Spacing.SM, 0))
+        self.btn_stop_sync = create_small_button(
+            monitor_toolbar, text="หยุดดำเนินการ", variant="Danger",
+            command=self._request_stop_sync,
+        )
+        self.btn_stop_sync.pack(side=tk.RIGHT, padx=(Spacing.SM, 0))
+        self.btn_stop_sync.configure(state=tk.DISABLED)
         create_small_button(
             monitor_toolbar, text="ล้างรายการ", variant="Secondary",
             command=self._clear_process_monitor,
@@ -662,15 +746,24 @@ class JHCISPersonSyncApp:
             background=Colors.BG_SECONDARY,
             foreground=Colors.TEXT_PRIMARY,
         )
-        # กำหนด tag สีสำหรับข้อความในกล่องประมวลผล
+        # กำหนด tag สีสำหรับข้อความในกล่องประมวลผล แยกตามระดับจริง
         self.process_monitor_text.tag_configure(
-            "error", foreground=Colors.DANGER, font=FONTS["BODY"]
+            "error", foreground=Colors.DANGER, font=FONTS.get("BODY") if isinstance(FONTS, dict) else None
         )
         self.process_monitor_text.tag_configure(
-            "ok", foreground=Colors.SUCCESS, font=FONTS["BODY"]
+            "warn", foreground=Colors.WARNING, font=FONTS.get("BODY") if isinstance(FONTS, dict) else None
         )
         self.process_monitor_text.tag_configure(
-            "default", foreground=Colors.TEXT_PRIMARY, font=FONTS["BODY"]
+            "debug", foreground=Colors.TEXT_MUTED, font=FONTS.get("BODY") if isinstance(FONTS, dict) else None
+        )
+        self.process_monitor_text.tag_configure(
+            "ok", foreground=Colors.SUCCESS, font=FONTS.get("BODY") if isinstance(FONTS, dict) else None
+        )
+        self.process_monitor_text.tag_configure(
+            "default", foreground=Colors.TEXT_PRIMARY, font=FONTS.get("BODY") if isinstance(FONTS, dict) else None
+        )
+        self.process_monitor_text.tag_configure(
+            "progress", foreground=Colors.PRIMARY_STRONG, font=FONTS.get("BODY_BOLD") if isinstance(FONTS, dict) else None
         )
         self.process_monitor_text.grid(row=1, column=0, sticky=tk.NSEW)
 
@@ -683,36 +776,47 @@ class JHCISPersonSyncApp:
             self._resize_sync_layout, control_root, full_scroll
         )
 
-        # ==================== หัวบัตรภาพรวม ====================
-        header_card = tk.Frame(hospitals_tab, background=Colors.PRIMARY, padx=Spacing.MD, pady=Spacing.MD)
+        # ==================== หัวบัตรภาพรวม (พื้นดำตามธีม, ตัวหนังสือสีสันชัด) ====================
+        header_bg = Colors.BG_PRIMARY
+        # หัวข้อหลักสีน้ำเงินธีม (สว่าง #0A84FF บนพื้นดำ / เข้ม #0071E3 บนพื้นขาว)
+        header_title_fg = Colors.PRIMARY
+        header_sub_fg = Colors.TEXT_PRIMARY
+        header_card = tk.Frame(hospitals_tab, background=header_bg, padx=Spacing.MD, pady=Spacing.MD)
         header_card.pack(fill=tk.X, padx=Spacing.MD, pady=(Spacing.MD, VSpacing.SM))
         header_card.columnconfigure(1, weight=1)
 
-        create_title_label(header_card, f"{Icons.HOME}  ภาพรวมระบบ SAHARose Sync Master").grid(
-            row=0, column=0, sticky=tk.W
-        )
-        create_muted_label(
-            header_card, text=f"{APP_NAME} v{APP_VERSION}  •  ระบบลิงค์ข้อมูลอัตโนมัติสำหรับหน่วยบริการ"
+        tk.Label(
+            header_card, text=f"{Icons.HOME}  ภาพรวมระบบ SAHARose Sync Master",
+            font=FONTS["H1"], background=header_bg, foreground=header_title_fg,
+        ).grid(row=0, column=0, sticky=tk.W)
+        tk.Label(
+            header_card,
+            text=f"{APP_NAME} v{APP_VERSION}  •  ระบบลิงค์ข้อมูลอัตโนมัติสำหรับหน่วยบริการ",
+            font=FONTS["BODY_BOLD"], background=header_bg, foreground=header_sub_fg,
         ).grid(row=1, column=0, sticky=tk.W)
 
         self.dashboard_status_var = tk.StringVar(value="✅ ระบบพร้อมทำงาน")
         self.dashboard_status_badge = tk.Label(
             header_card, textvariable=self.dashboard_status_var,
-            font=FONTS["BODY_BOLD"], background=Colors.SUCCESS, foreground=Colors.WHITE,
+            font=FONTS["BODY_BOLD"], background=Colors.SUCCESS,
+            foreground=self._best_text_color(Colors.SUCCESS),
             padx=Spacing.SM, pady=VSpacing.XXS,
         )
         self.dashboard_status_badge.grid(row=0, column=1, rowspan=2, sticky=tk.E, padx=(Spacing.MD, 0))
 
         # ==================== บัตรสถิติ (Stat Cards) ====================
         # ใช้ tk.Frame แทน ttk.Frame เพื่อให้แสดงสีพื้นหลังบัตรได้ถูกต้อง
-        stats_frame = tk.Frame(hospitals_tab)
+        stats_frame = tk.Frame(hospitals_tab, background=Colors.BG_PRIMARY)
         stats_frame.pack(fill=tk.X, padx=Spacing.MD, pady=(0, VSpacing.SM))
         for i in range(6):
             stats_frame.columnconfigure(i, weight=1)
 
         self.stat_value_vars = {}
+        # บัตร "รวม รพ.สต." ใช้พื้นการ์ดตามธีม (ดำในโหมดมืด) แทนสีฟ้า PRIMARY
+        total_card_bg = Colors.BG_SECONDARY
+        total_card_fg = Colors.TEXT_PRIMARY
         stat_defs = [
-            ("total",  "รวม รพ.สต.", Icons.HOSPITAL, Colors.PRIMARY,   "0", "หน่วยบริการทั้งหมดในระบบ"),
+            ("total",  "รวม รพ.สต.", Icons.HOSPITAL, total_card_bg,   "0", "หน่วยบริการทั้งหมดในระบบ"),
             ("online", "ออนไลน์",     Icons.ONLINE,   Colors.SUCCESS,   "0", "VPN เชื่อมต่อปกติ"),
             ("offline","ออฟไลน์",     Icons.OFFLINE,  Colors.DANGER,    "0", "VPN ไม่สามารถเชื่อมต่อได้"),
             ("synced", "ซิงค์สำเร็จ", Icons.CHECK,    Colors.SUCCESS,   "0", "ข้อมูลถูกส่งครบถ้วนแล้ว"),
@@ -721,7 +825,8 @@ class JHCISPersonSyncApp:
         ]
 
         for i, (key, title, icon, color, default, subtitle) in enumerate(stat_defs):
-            card = self._create_stat_card(stats_frame, icon, title, default, color, subtitle)
+            card_fg = total_card_fg if key == "total" else None
+            card = self._create_stat_card(stats_frame, icon, title, default, color, subtitle, foreground=card_fg)
             card.grid(row=0, column=i, sticky=tk.NSEW, padx=Spacing.XS//2, pady=Spacing.XS//2)
             self.stat_value_vars[key] = card.value_var
         # ==================== สถานะการไหลข้อมูล ====================
@@ -736,6 +841,12 @@ class JHCISPersonSyncApp:
         }
         self.data_flow_progress_bars = {}
         self.data_flow_status_labels = {}
+        # ปุ่มสถานะเชื่อมต่อฐานข้อมูล (เขียว=เชื่อมต่อสำเร็จ, แดง=ไม่เชื่อมต่อ/ยังไม่ตรวจ)
+        self.data_flow_conn_buttons = {}
+        self.data_flow_conn_vars = {
+            "jhcis_to_district": tk.StringVar(value="🔴 ยังไม่ตรวจการเชื่อมต่อฐานอำเภอ"),
+            "district_to_cloud": tk.StringVar(value="🔴 ยังไม่ตรวจการเชื่อมต่อ Cloud DB"),
+        }
         for column, stage, title in (
             (0, "jhcis_to_district", f"{Icons.DOWNLOAD}  JHCIS ลูกข่าย  →  ฐานอำเภอ"),
             (1, "district_to_cloud", f"{Icons.UPLOAD}  ฐานอำเภอ  →  Cloud DB"),
@@ -746,19 +857,32 @@ class JHCISPersonSyncApp:
             )
             stage_frame.columnconfigure(0, weight=1)
 
+            conn_btn = tk.Button(
+                stage_frame, textvariable=self.data_flow_conn_vars[stage],
+                font=FONTS["BODY_BOLD"], anchor=tk.CENTER,
+                background=Colors.DANGER, foreground=self._best_text_color(Colors.DANGER),
+                activebackground=Colors.DANGER, activeforeground=self._best_text_color(Colors.DANGER),
+                relief=tk.FLAT, borderwidth=0, padx=Spacing.SM, pady=VSpacing.XS,
+                command=self._check_database_connections_automatically,
+            )
+            conn_btn.grid(row=0, column=0, sticky=tk.EW, pady=(0, VSpacing.XXS))
+            self.data_flow_conn_buttons[stage] = conn_btn
+
             status_lbl = tk.Label(
                 stage_frame, textvariable=self.data_flow_status_vars[stage],
                 font=FONTS["BODY"], background=Colors.BG_SECONDARY,
                 foreground=Colors.TEXT_PRIMARY, anchor=tk.W, justify=tk.LEFT,
                 padx=Spacing.SM, pady=VSpacing.XS,
             )
-            status_lbl.grid(row=0, column=0, sticky=tk.EW)
+            status_lbl.grid(row=1, column=0, sticky=tk.EW)
             self.data_flow_status_labels[stage] = status_lbl
 
             progress_bar = create_progressbar(stage_frame, mode="determinate", maximum=100)
             progress_bar.configure(value=0)
-            progress_bar.grid(row=1, column=0, sticky=tk.EW, pady=(VSpacing.XXS, 0))
+            progress_bar.grid(row=2, column=0, sticky=tk.EW, pady=(VSpacing.XXS, 0))
             self.data_flow_progress_bars[stage] = progress_bar
+        # โหมดประหยัดทรัพยากร: ไม่ตรวจการเชื่อมต่อ DB อัตโนมัติตอนเปิดโปรแกรม
+        # กดปุ่มสถานะสีในกล่องนี้เองเพื่อตรวจ (เขียว=สำเร็จ, แดง=ไม่สำเร็จ/ยังไม่ตรวจ)
 
         # ==================== ตารางรายชื่อหน่วยบริการ ====================
         # สถิติถูกเก็บใน self.stat_value_vars (กำหนดไว้ด้านบนแล้ว)
@@ -950,12 +1074,54 @@ class JHCISPersonSyncApp:
             self.chk_start_with_windows.state(["disabled"])
         return auto
 
-    def _queue_process_monitor(self, message, level=logging.INFO):
+    @staticmethod
+    def _format_terminal_progress(detail):
+        """จัดรูปแบบตัวเลขละเอียดเป็นบล็อกสไตล์ Terminal พร้อมแถบความคืบหน้า"""
+        if not isinstance(detail, dict):
+            return ""
+        uploaded = int(detail.get("uploaded", 0) or 0)
+        total = int(detail.get("total", 0) or 0)
+        batch_no = int(detail.get("batch_no", 0) or 0)
+        batch_rows = int(detail.get("batch_rows", 0) or 0)
+        remaining = detail.get("remaining")
+        elapsed = float(detail.get("elapsed_sec", 0) or 0)
+        eta = detail.get("eta_sec")
+        rate = detail.get("rows_per_sec")
+        if total > 0:
+            pct = min(100.0, uploaded * 100.0 / total) if total else 0.0
+            filled = int(pct / 100.0 * 20)
+            bar = "█" * filled + "░" * (20 - filled)
+            head = f"  [{bar}] {pct:5.1f}%  {uploaded:,}/{total:,} แถว"
+        else:
+            head = f"  บันทึกแล้ว {uploaded:,} แถว"
+        parts = [head]
+        if batch_no:
+            parts.append(f"Batch ที่ {batch_no:,} (+{batch_rows:,} แถว)")
+        if remaining is not None:
+            parts.append(f"เหลือ {int(remaining):,} แถว")
+        parts.append(f"เวลา {elapsed:,.1f} วินาที")
+        if rate:
+            parts.append(f"{float(rate):,.0f} แถว/วินาที")
+        if eta is not None:
+            parts.append(f"ETA {float(eta):,.0f} วินาที")
+        return " | ".join(parts)
+
+    def _queue_process_monitor(self, message, level=logging.INFO, detail=None):
         timestamp = datetime.now().strftime("%H:%M:%S")
         level_name = logging.getLevelName(level)
+        # รูปแบบเดียวกับ Handler: เวลา [ระดับ] [main] ข้อความ
         self._process_monitor_queue.put(
-            f"{timestamp} [{level_name}] {message}"
+            (int(level), f"{timestamp} [{level_name}] [main] {message}", detail)
         )
+        # ปลุก UI ให้ระบายคิวเฉพาะตอนมีข้อความใหม่เท่านั้น (หน่วง 250ms รวมข้อความ
+        # หลายบรรทัดในรอบเดียว ลดรอบวาดหน้าจอขณะซิงค์หนัก ๆ)
+        if getattr(self, "_process_monitor_after_id", None) is None:
+            try:
+                self._process_monitor_after_id = self.root.after(
+                    250, self._drain_process_monitor
+                )
+            except (tk.TclError, RuntimeError, AttributeError):
+                pass
 
     def _drain_process_monitor(self):
         self._process_monitor_after_id = None
@@ -966,10 +1132,13 @@ class JHCISPersonSyncApp:
             return
 
         panel = getattr(self, "incremental_panel", None)
+        sync_busy = self.sync_lock.locked()
         busy = (
-            self.sync_lock.locked() or self.vpn_check_running
+            sync_busy or self.vpn_check_running
             or (panel is not None and panel.is_busy())
         )
+        # ปุ่มหยุดในกล่องประมวลผลเปิดใช้เฉพาะตอนกำลังส่งข้อมูลจริง
+        self._sync_stop_button_state(sync_busy)
         state = "⏳ กำลังประมวลผล..." if busy else "✅ พร้อมทำงาน"
         if self.process_monitor_state_var.get() != state:
             self.process_monitor_state_var.set(state)
@@ -981,19 +1150,67 @@ class JHCISPersonSyncApp:
                 pass
 
         messages = []
-        while len(messages) < 100:
+        # จำกัดงานต่อรอบ ไม่ให้ระบาย Log ยาวครั้งเดียวจนหน้าจอหยุดตอบสนอง
+        while len(messages) < 60:
             try:
-                messages.append(self._process_monitor_queue.get_nowait())
+                item = self._process_monitor_queue.get_nowait()
             except queue.Empty:
                 break
+            # รองรับทั้งรูปแบบใหม่ (ระดับ, ข้อความ[, detail]) และข้อความเดิม
+            if isinstance(item, tuple) and len(item) >= 2:
+                level_no, msg = int(item[0]), str(item[1])
+                item_detail = item[2] if len(item) > 2 and isinstance(item[2], dict) else None
+            else:
+                level_no, msg, item_detail = logging.INFO, str(item), None
+            messages.append((level_no, msg, item_detail))
 
         if messages:
             self.process_monitor_text.configure(state=tk.NORMAL)
             has_error = False
             has_ok = False
-            for msg in messages:
+            # โหมดรายละเอียดปัจจุบัน: normal / verbose / errors
+            detail_mode = getattr(self, "process_monitor_detail_var", None)
+            mode_value = ""
+            try:
+                mode_value = detail_mode.get() if detail_mode is not None else ""
+            except Exception:
+                mode_value = ""
+            filter_text = ""
+            filter_var = getattr(self, "process_monitor_filter_var", None)
+            try:
+                filter_text = (filter_var.get() or "").strip().casefold() if filter_var is not None else ""
+            except Exception:
+                filter_text = ""
+            shown = 0
+            _pending_tag = None
+            _pending_parts = []
+
+            def _flush_pending():
+                if _pending_parts:
+                    self.process_monitor_text.insert(tk.END, "".join(_pending_parts), _pending_tag)
+                    _pending_parts.clear()
+
+            def _append_tagged(text_value, tag_value):
+                nonlocal _pending_tag
+                if tag_value != _pending_tag:
+                    _flush_pending()
+                    _pending_tag = tag_value
+                _pending_parts.append(text_value)
+
+            for level_no, msg, item_detail in messages:
+                # กรองตามโหมดรายละเอียด (DEBUG แสดงเฉพาะโหมดละเอียด)
+                if mode_value == "verbose":
+                    pass  # แสดงทุกระดับรวม DEBUG
+                elif mode_value == "errors":
+                    if level_no < logging.WARNING:
+                        continue
+                else:  # normal: INFO ขึ้นไป (ไม่แสดง DEBUG)
+                    if level_no < logging.INFO:
+                        continue
+                if filter_text and filter_text not in msg.casefold():
+                    continue
                 upper = msg.upper()
-                is_error = any(
+                is_error = level_no >= logging.ERROR or any(
                     kw in upper
                     for kw in (
                         "ERROR", "ไม่สำเร็จ", "ผิดพลาด", "ล้มเหลว",
@@ -1001,19 +1218,43 @@ class JHCISPersonSyncApp:
                         "CRITICAL", "ผิดพลาดร้ายแรง",
                     )
                 )
-                is_ok = any(
-                    kw in upper
-                    for kw in (
-                        "สำเร็จ", "เสร็จสิ้น", "พร้อมทำงาน", "OK",
-                        "COMPLETE", "แล้วเสร็จ",
+                is_warn = logging.WARNING <= level_no < logging.ERROR
+                is_debug = level_no < logging.INFO
+                is_ok = (
+                    not is_error and not is_warn and any(
+                        kw in upper
+                        for kw in (
+                            "สำเร็จ", "เสร็จสิ้น", "พร้อมทำงาน", "OK",
+                            "COMPLETE", "แล้วเสร็จ",
+                        )
                     )
                 )
                 if is_error:
                     has_error = True
                 elif is_ok:
                     has_ok = True
-                tag = "error" if is_error else ("ok" if is_ok else "default")
-                self.process_monitor_text.insert(tk.END, msg + "\n", tag)
+                if is_error:
+                    tag = "error"
+                elif is_warn:
+                    tag = "warn"
+                elif is_debug:
+                    tag = "debug"
+                elif is_ok:
+                    tag = "ok"
+                else:
+                    tag = "default"
+                _append_tagged(msg + "\n", tag)
+                shown += 1
+                # บล็อกตัวเลขละเอียดสไตล์ Terminal (เฉพาะโหมดปกติ/ละเอียด)
+                detail = item_detail if isinstance(item, tuple) else None
+                if detail and mode_value in ("", "normal", "verbose"):
+                    try:
+                        block = self._format_terminal_progress(detail)
+                    except Exception:
+                        block = ""
+                    if block:
+                        _append_tagged(block + "\n", "progress")
+            _flush_pending()
 
             # อัปเดตสี badge ตามสถานะข้อความในกล่องประมวลผล
             if has_error:
@@ -1035,22 +1276,126 @@ class JHCISPersonSyncApp:
                 except (tk.TclError, AttributeError):
                     pass
 
+            # แจ้งเมื่อข้อความถูกกรองออกทั้งหมด จะได้ไม่งงว่าทำไมจอไม่ขยับ
+            if messages and shown == 0:
+                self.process_monitor_text.insert(
+                    tk.END,
+                    "— (ข้อความรอบนี้ถูกกรองตามโหมดรายละเอียด/ตัวกรองปัจจุบัน) —\n",
+                    "debug",
+                )
+
             line_count = int(
                 self.process_monitor_text.index("end-1c").split(".")[0]
             )
-            if line_count > 3000:
-                self.process_monitor_text.delete(
-                    "1.0", f"{line_count - 3000 + 1}.0"
+            # จำกัด 2,000 บรรทัดพอ ไม่ให้ Text widget หนักจนหน้าจอหน่วง
+            if line_count > 2000:
+                trim_to = line_count - 2000 + 1
+                self.process_monitor_text.delete("1.0", f"{trim_to}.0")
+                self.process_monitor_text.insert(
+                    "1.0",
+                    f"— (ตัดบรรทัดเก่าทิ้ง {trim_to - 1} บรรทัด เพื่อจำกัดหน่วยความจำหน้าจอ) —\n",
+                    "debug",
                 )
             self.process_monitor_text.see(tk.END)
             self.process_monitor_text.configure(state=tk.DISABLED)
 
+        # ไม่ตั้งเวลาวนซ้ำ — ข้อความใหม่รอบถัดไปจะปลุกผ่าน
+        # _queue_process_monitor เอง (id เป็น None แล้วตอนเข้าฟังก์ชันนี้)
+        self._process_monitor_after_id = None
+        if not self._process_monitor_queue.empty():
+            try:
+                self._process_monitor_after_id = self.root.after(
+                    250, self._drain_process_monitor
+                )
+            except (tk.TclError, RuntimeError):
+                self._process_monitor_after_id = None
+
+    def _request_stop_sync(self):
+        """สั่งหยุดการส่งข้อมูลที่กำลังทำงานอยู่ (แบบร่วมมือ ไม่ตัด Thread ตรง ๆ)"""
+        window = getattr(self, "district_sync_window", None)
+        requested = False
+        if window is not None:
+            try:
+                requested = window.request_cancel() or requested
+            except Exception:
+                requested = False
+        cancel_event = getattr(self, "sync_cancel_event", None)
+        if cancel_event is not None:
+            cancel_event.set()
+            requested = True
+        if requested:
+            self._queue_process_monitor("ผู้ใช้สั่งหยุด — กำลังยกเลิกการส่งข้อมูล...")
+            self.process_monitor_state_var.set("⏸ กำลังหยุด...")
+            button = getattr(self, "btn_stop_sync", None)
+            if button is not None:
+                try:
+                    button.configure(state=tk.DISABLED)
+                except (tk.TclError, AttributeError):
+                    pass
+        return requested
+
+    def _sync_stop_button_state(self, busy):
+        button = getattr(self, "btn_stop_sync", None)
+        if button is None:
+            return
         try:
-            self._process_monitor_after_id = self.root.after(
-                100, self._drain_process_monitor
+            button.configure(state=tk.NORMAL if busy else tk.DISABLED)
+        except (tk.TclError, AttributeError):
+            pass
+
+    def _copy_process_monitor(self):
+        text_widget = getattr(self, "process_monitor_text", None)
+        if text_widget is None:
+            return
+        try:
+            content = text_widget.get("1.0", "end-1c")
+        except Exception:
+            return
+        if not content.strip():
+            self._queue_process_monitor("ไม่มีข้อความในกล่องประมวลผลให้คัดลอก")
+            return
+        try:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(content)
+        except Exception as error:
+            self._queue_process_monitor(f"คัดลอก Log ไม่สำเร็จ: {error}", logging.ERROR)
+            return
+        self._queue_process_monitor(
+            f"คัดลอกข้อความในกล่องประมวลผลแล้ว ({len(content.splitlines())} บรรทัด)"
+        )
+
+    def _save_process_monitor(self):
+        text_widget = getattr(self, "process_monitor_text", None)
+        if text_widget is None:
+            return
+        try:
+            content = text_widget.get("1.0", "end-1c")
+        except Exception:
+            return
+        if not content.strip():
+            messagebox.showwarning(
+                "ไม่มีข้อความ", "ไม่มีข้อความในกล่องประมวลผลให้บันทึก", parent=self.root
             )
-        except (tk.TclError, RuntimeError):
-            self._process_monitor_after_id = None
+            return
+        path = filedialog.asksaveasfilename(
+            parent=self.root,
+            title="บันทึก Log จากกล่องประมวลผล",
+            defaultextension=".log",
+            initialfile=f"process_monitor_{datetime.now():%Y%m%d_%H%M%S}.log",
+            filetypes=[("Log file", "*.log"), ("Text file", "*.txt"), ("All files", "*.*")],
+        )
+        if not path:
+            return
+        try:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(content)
+                if content and not content.endswith("\n"):
+                    handle.write("\n")
+        except OSError as error:
+            messagebox.showerror("บันทึก Log ไม่สำเร็จ", str(error), parent=self.root)
+            self._queue_process_monitor(f"บันทึก Log ไม่สำเร็จ: {error}", logging.ERROR)
+            return
+        self._queue_process_monitor(f"บันทึก Log จากกล่องประมวลผลแล้ว: {path}")
 
     def _clear_process_monitor(self):
         while True:
@@ -1173,7 +1518,7 @@ class JHCISPersonSyncApp:
         )
         self.btn_toggle_all_mapping = create_small_button(
             toolbar, text="เปิด/ปิดใช้งาน Mapping ทั้งหมด",
-            variant="Secondary",
+            variant="Success",
             command=self._toggle_all_mapping_active,
         )
         self.btn_toggle_all_mapping.pack(side=tk.RIGHT, padx=Spacing.SM)
@@ -1221,16 +1566,17 @@ class JHCISPersonSyncApp:
             row=2, column=0, sticky=tk.EW, padx=Spacing.XS, pady=(Spacing.XS, 0)
         )
         list_card.grid_rowconfigure(3, weight=1)
-        columns = ("task_code", "readiness", "task_name", "source", "active", "direct", "sort_order")
+        columns = ("task_code", "readiness", "task_name", "source", "procedure", "active", "direct", "sort_order")
         self.sql_mapping_tree = ttk.Treeview(
             list_card, columns=columns, show="headings",
             selectmode="browse", style="Mapping.Treeview",
         )
         for column, title, width in (
-            ("task_code", "รหัสงาน", 100),
+            ("task_code", "ชื่อแฟ้ม (Task Code)", 110),
             ("readiness", "ผลตรวจโครงสร้าง", 145),
             ("task_name", "ชื่อ", 135),
             ("source", "District Table", 130),
+            ("procedure", "Host Procedure", 150),
             ("active", "สถานะ", 75),
             ("direct", "ดึงตรง JHCIS", 110),
             ("sort_order", "ลำดับ", 55),
@@ -1478,9 +1824,9 @@ class JHCISPersonSyncApp:
         def worker():
             try:
                 status = inspect_43_tables(config=copy.deepcopy(self.config))
-                self.import_event_queue.put(("provision_status_done", status, None))
+                self._queue_43_import_event(("provision_status_done", status, None))
             except Exception as error:
-                self.import_event_queue.put(("provision_status_done", None, error))
+                self._queue_43_import_event(("provision_status_done", None, error))
 
         try:
             threading.Thread(target=worker, daemon=True).start()
@@ -1525,7 +1871,7 @@ class JHCISPersonSyncApp:
         )
 
         def report(message, current, total):
-            self.import_event_queue.put((
+            self._queue_43_import_event((
                 "provision_progress", message, current, total
             ))
 
@@ -1538,9 +1884,9 @@ class JHCISPersonSyncApp:
                     progress_callback=report,
                     config=copy.deepcopy(self.config),
                 )
-                self.import_event_queue.put(("provision_done", result, None))
+                self._queue_43_import_event(("provision_done", result, None))
             except Exception as error:
-                self.import_event_queue.put(("provision_done", None, error))
+                self._queue_43_import_event(("provision_done", None, error))
 
         try:
             threading.Thread(target=worker, daemon=True).start()
@@ -2067,13 +2413,28 @@ class JHCISPersonSyncApp:
             command=self._start_43_full_import,
         )
         self.btn_full_import_43.pack(side=tk.LEFT)
-        self._import_event_after_id = self.root.after(
-            100, self._drain_43_import_events
-        )
+        # ไม่ตั้งเวลาปลุกทุก 100ms — ปลุกเฉพาะเมื่อมีเหตุการณ์ใหม่ (ดู _queue_43_import_event)
+        self._import_event_after_id = None
+
+    def _queue_43_import_event(self, event):
+        """ใส่เหตุการณ์นำเข้า 43 แฟ้มเข้าคิวและปลุกตัวระบายครั้งเดียว (ลดการปลุก UI thread)"""
+        self.import_event_queue.put(event)
+        if getattr(self, "_import_event_after_id", None) is None:
+            try:
+                self._import_event_after_id = self.root.after(250, self._drain_43_import_events)
+            except (tk.TclError, RuntimeError, AttributeError):
+                pass
 
     def _append_43_import_log(self, message):
         self.import_log_text.configure(state=tk.NORMAL)
         self.import_log_text.insert(tk.END, str(message) + "\n")
+        # จำกัดจำนวนบรรทัด Log นำเข้า ไม่ให้ widget โตไม่จำกัดจนหน้าจอหน่วง
+        try:
+            _lines = int(self.import_log_text.index("end-1c").split(".")[0])
+        except (tk.TclError, ValueError):
+            _lines = 0
+        if _lines > 2000:
+            self.import_log_text.delete("1.0", f"{_lines - 2000 + 1}.0")
         self.import_log_text.see(tk.END)
         self.import_log_text.configure(state=tk.DISABLED)
 
@@ -2092,10 +2453,9 @@ class JHCISPersonSyncApp:
                 else tk.DISABLED
             )
         )
-        if busy:
-            self.import_progress.start(10)
-        else:
-            self.import_progress.stop()
+        # โหมดประหยัดทรัพยากร: ไม่ใช้แถบวิ่งแบบ indeterminate (ปลุกวาดหน้าจอตลอดเวลา)
+        # ใช้แถบค้างไว้ที่สูงสุดเดิม ไม่ start/stop ซ้ำ ๆ ทุกครั้งที่เปลี่ยนสถานะ
+        pass
 
     def _choose_43_files(self):
         if self.import_busy:
@@ -2115,7 +2475,7 @@ class JHCISPersonSyncApp:
             return
         self._set_43_import_busy(True)
         self.import_status_var.set("กำลังอ่านไฟล์และตรวจสอบโครงสร้างก่อนนำเข้า...")
-        self.import_event_queue.put(("log", f"เริ่มตรวจสอบไฟล์ {len(paths)} รายการ"))
+        self._queue_43_import_event(("log", f"เริ่มตรวจสอบไฟล์ {len(paths)} รายการ"))
 
         def worker():
             try:
@@ -2125,13 +2485,13 @@ class JHCISPersonSyncApp:
                 entries = validate_import_entries(
                     district_db,
                     entries,
-                    log_callback=lambda message: self.import_event_queue.put(
+                    log_callback=lambda message: self._queue_43_import_event(
                         ("log", message)
                     ),
                 )
-                self.import_event_queue.put(("scan_done", entries, None))
+                self._queue_43_import_event(("scan_done", entries, None))
             except Exception as error:
-                self.import_event_queue.put(("scan_done", None, error))
+                self._queue_43_import_event(("scan_done", None, error))
 
         try:
             threading.Thread(target=worker, daemon=True).start()
@@ -2252,7 +2612,7 @@ class JHCISPersonSyncApp:
                 validated_entries = validate_import_entries(
                     dict(self.config.get("district_db", {})),
                     entries,
-                    log_callback=lambda message: self.import_event_queue.put(
+                    log_callback=lambda message: self._queue_43_import_event(
                         ("log", message)
                     ),
                 )
@@ -2286,7 +2646,7 @@ class JHCISPersonSyncApp:
                                 f"{issue.get('message', '')}"
                             )
 
-                self.import_event_queue.put((
+                self._queue_43_import_event((
                     "auto_repair_done",
                     {
                         "files_checked": len(validated_entries),
@@ -2298,7 +2658,7 @@ class JHCISPersonSyncApp:
                     None,
                 ))
             except Exception as error:
-                self.import_event_queue.put(("auto_repair_done", None, error))
+                self._queue_43_import_event(("auto_repair_done", None, error))
 
         try:
             threading.Thread(target=worker, daemon=True).start()
@@ -2625,15 +2985,15 @@ class JHCISPersonSyncApp:
                 validate_import_entries(
                     dict(self.config.get("district_db", {})),
                     [entry],
-                    log_callback=lambda message: self.import_event_queue.put(
+                    log_callback=lambda message: self._queue_43_import_event(
                         ("log", message)
                     ),
                 )
-                self.import_event_queue.put(
+                self._queue_43_import_event(
                     ("revalidate_done", entry_index, None)
                 )
             except Exception as error:
-                self.import_event_queue.put(
+                self._queue_43_import_event(
                     ("revalidate_done", entry_index, error)
                 )
 
@@ -2668,17 +3028,17 @@ class JHCISPersonSyncApp:
                 result = import_selected_files(
                     dict(self.config.get("district_db", {})),
                     selected,
-                    log_callback=lambda message: self.import_event_queue.put(
+                    log_callback=lambda message: self._queue_43_import_event(
                         ("log", message)
                     ),
                 )
-                self.import_event_queue.put(("operation_done", "import", result, None))
+                self._queue_43_import_event(("operation_done", "import", result, None))
             except Exception as error:
                 partial = (
                     error.partial_result
                     if isinstance(error, F43ImportPartialError) else None
                 )
-                self.import_event_queue.put(("operation_done", "import", partial, error))
+                self._queue_43_import_event(("operation_done", "import", partial, error))
 
         try:
             threading.Thread(target=worker, daemon=True).start()
@@ -2715,7 +3075,7 @@ class JHCISPersonSyncApp:
                 import_result = import_selected_files(
                     dict(self.config.get("district_db", {})),
                     selected,
-                    log_callback=lambda message: self.import_event_queue.put(
+                    log_callback=lambda message: self._queue_43_import_event(
                         ("log", message)
                     ),
                 )
@@ -2731,20 +3091,20 @@ class JHCISPersonSyncApp:
                         imported_entries
                     )
                 except Exception as error:
-                    self.import_event_queue.put((
+                    self._queue_43_import_event((
                         "full_import_done",
                         import_result,
                         getattr(error, "uploaded_count", 0),
                         error,
                     ))
                     return
-                self.import_event_queue.put((
+                self._queue_43_import_event((
                     "full_import_done", import_result, uploaded_count, None
                 ))
             except Exception as error:
                 if isinstance(error, F43ImportPartialError):
                     import_result = error.partial_result
-                self.import_event_queue.put((
+                self._queue_43_import_event((
                     "full_import_done", import_result, None, error
                 ))
 
@@ -2797,7 +3157,7 @@ class JHCISPersonSyncApp:
                         group["mapping"],
                         config=config,
                         progress_callback=lambda message, current=0, total=0: (
-                            self.import_event_queue.put(("log", message))
+                            self._queue_43_import_event(("log", message))
                         ),
                         sync_options={
                             "sync_mode": "full",
@@ -2811,7 +3171,7 @@ class JHCISPersonSyncApp:
                     )
                     count = result.get("count", 0)
                     uploaded_count += count
-                    self.import_event_queue.put((
+                    self._queue_43_import_event((
                         "log",
                         f"{task_code}: ส่ง {count} รายการที่นำเข้าขึ้น Host DB สำเร็จ",
                     ))
@@ -2841,11 +3201,11 @@ class JHCISPersonSyncApp:
         def worker():
             try:
                 uploaded_count = self._upload_43_entries_to_host_db(selected)
-                self.import_event_queue.put((
+                self._queue_43_import_event((
                     "operation_done", "upload", uploaded_count, None
                 ))
             except Exception as error:
-                self.import_event_queue.put(("operation_done", "upload", None, error))
+                self._queue_43_import_event(("operation_done", "upload", None, error))
 
         try:
             threading.Thread(target=worker, daemon=True).start()
@@ -2855,9 +3215,16 @@ class JHCISPersonSyncApp:
             log_error(f"เริ่มส่งแฟ้ม 43 แฟ้มขึ้น Host DB ไม่สำเร็จ: {error}")
 
     def _drain_43_import_events(self):
+        self._import_event_after_id = None
+        # จำกัดงานต่อรอบ ไม่ให้ระบายคิวยาว ๆ ในครั้งเดียวจนหน้าจอค้าง
+        _handled = 0
         try:
-            while True:
-                event = self.import_event_queue.get_nowait()
+            while _handled < 60:
+                try:
+                    event = self.import_event_queue.get_nowait()
+                except queue.Empty:
+                    break
+                _handled += 1
                 if event[0] == "log":
                     self._append_43_import_log(event[1])
                 elif event[0] == "scan_done":
@@ -3126,12 +3493,13 @@ class JHCISPersonSyncApp:
                         )
         except queue.Empty:
             pass
-        try:
-            self._import_event_after_id = self.root.after(
-                100, self._drain_43_import_events
-            )
-        except (tk.TclError, RuntimeError):
-            self._import_event_after_id = None
+        # ไม่ตั้งเวลาวนซ้ำ — ปลุกเฉพาะเมื่อมีเหตุการณ์ใหม่ผ่าน _queue_43_import_event
+        # (ถ้ายังเหลือคิวเกินขีดต่อรอบ ให้ปลุกต่อทันที)
+        if not self.import_event_queue.empty() and getattr(self, "_import_event_after_id", None) is None:
+            try:
+                self._import_event_after_id = self.root.after(250, self._drain_43_import_events)
+            except (tk.TclError, RuntimeError, AttributeError):
+                pass
 
     def _reset_sql_mapping_form(self):
         self.mapping_full_refresh = None
@@ -3223,6 +3591,56 @@ class JHCISPersonSyncApp:
             "host_procedure_name": f"sp_merge_{suffix}",
         }
 
+    def _highlight_current_mapping_row(self):
+        """ย้ายไฮไลต์สีแดงไปยังแถวที่โหลดอยู่ในฟอร์มตอนนี้ (เฉพาะแถวนั้น)"""
+        tree = getattr(self, "sql_mapping_tree", None)
+        if tree is None:
+            return
+        current_id = getattr(self, "mapping_form_id", None)
+        current_iid = str(current_id) if current_id is not None else None
+        try:
+            children = list(tree.get_children())
+        except Exception:
+            return
+        for item in children:
+            try:
+                tags = tuple(tree.item(item, "tags") or ())
+            except Exception:
+                continue
+            has_current = "current_mapping" in tags
+            is_target = current_iid is not None and str(item) == current_iid
+            if is_target and not has_current:
+                try:
+                    tree.item(item, tags=tags + ("current_mapping",))
+                except Exception:
+                    pass
+                # เพิ่มเครื่องหมายนำหน้าค่า Procedure ของแถวปัจจุบันให้เด่นชัด
+                try:
+                    values = list(tree.item(item, "values"))
+                    # คอลัมน์ procedure คือลำดับที่ 4 (0-based) หลังเพิ่มคอลัมน์ใหม่
+                    if len(values) > 4:
+                        proc = str(values[4] or "")
+                        if proc and not proc.startswith("●"):
+                            values[4] = f"● {proc}"
+                            tree.item(item, values=tuple(values))
+                except Exception:
+                    pass
+            elif has_current and not is_target:
+                new_tags = tuple(t for t in tags if t != "current_mapping")
+                try:
+                    tree.item(item, tags=new_tags)
+                except Exception:
+                    pass
+                try:
+                    values = list(tree.item(item, "values"))
+                    if len(values) > 4:
+                        proc = str(values[4] or "")
+                        if proc.startswith("● "):
+                            values[4] = proc[2:]
+                            tree.item(item, values=tuple(values))
+                except Exception:
+                    pass
+
     def _load_sql_mapping_form(self, mapping):
         self.mapping_full_refresh = None
         self._clear_mapping_comparison()
@@ -3237,6 +3655,7 @@ class JHCISPersonSyncApp:
         self.mapping_form_loading = True
         self.mapping_form_id = int(mapping["id"])
         self.mapping_form_dirty = False
+        self._highlight_current_mapping_row()
         self.btn_test_mapping_sql.configure(state=tk.NORMAL)
         self._apply_mapping_edit_lock(True)
         for key in ("task_code", "task_name", "local_source_table",
@@ -3351,36 +3770,25 @@ class JHCISPersonSyncApp:
         self.mapping_state_blink_phase = False
 
         if is_active:
-            status_var.set(
-                "สถานะ Mapping: เปิดใช้งาน  (สีเขียวกระพริบ = ใช้งาน)"
-            )
-            self._blink_mapping_state(Colors.SUCCESS, Colors.PRIMARY_LIGHT)
+            status_var.set("สถานะ Mapping: เปิดใช้งาน")
+            self._set_mapping_state_color(Colors.SUCCESS_LIGHT)
         else:
-            status_var.set(
-                "สถานะ Mapping: ปิดใช้งาน  (สีแดงกระพริบ = ปิดการใช้งาน)"
-            )
-            self._blink_mapping_state(Colors.DANGER, Colors.WARNING_LIGHT)
+            status_var.set("สถานะ Mapping: ปิดใช้งาน")
+            self._set_mapping_state_color(Colors.DANGER_LIGHT)
 
-    def _blink_mapping_state(self, active_color, alt_color):
-        """สลับสีพื้นหลังของแถบสถานะให้กระพริบ"""
+    def _set_mapping_state_color(self, background):
+        """ตั้งสีพื้นหลังแถบสถานะ Mapping แบบคงที่ (ไม่ตั้งเวลาวนซ้ำ)"""
         label = getattr(self, "mapping_state_status_label", None)
         if label is None:
             return
         try:
-            current_bg = label.cget("background")
+            label.configure(background=background)
         except (tk.TclError, AttributeError):
-            return
+            pass
 
-        # ใช้สีพื้นหลับสลับกันเพื่อสร้างเอฟเฟกต์กระพริบ
-        next_color = alt_color if current_bg == active_color else active_color
-        label.configure(background=next_color)
-
-        self.mapping_state_blink_phase = not getattr(
-            self, "mapping_state_blink_phase", False
-        )
-        self.mapping_state_blink_job = self.root.after(
-            500, lambda: self._blink_mapping_state(active_color, alt_color)
-        )
+    def _blink_mapping_state(self, active_color, alt_color):
+        """คงไว้เพื่อความเข้ากันได้ — ไม่กระพริบวนซ้ำอีกต่อไป"""
+        self._set_mapping_state_color(active_color)
 
     def _stop_mapping_state_blink(self):
         """หยุดการกระพริบของแถบสถานะ Mapping"""
@@ -4935,19 +5343,43 @@ class JHCISPersonSyncApp:
             self.mapping_readiness_status_var.set("รายการหรือการตั้งค่าเปลี่ยนแล้ว กรุณาตรวจสถานะใหม่")
         for item in self.sql_mapping_tree.get_children():
             self.sql_mapping_tree.delete(item)
+        # แถวที่กำลังดำเนินการ = แถวที่โหลดอยู่ในฟอร์ม (mapping_form_id)
+        # หรือแถวที่กำลังบันทึก — ไฮไลต์เฉพาะแถวนั้นด้วยสีแดงตัวหนา
+        # เพื่อป้องกันการแก้ผิด Mapping โดยดูผิดแถว
+        current_id = None
+        try:
+            if getattr(self, "mapping_form_id", None) is not None:
+                current_id = str(self.mapping_form_id)
+        except Exception:
+            current_id = None
         selected_item = None
         for row in self.sql_mapping_rows:
             mapping_id = str(row["id"])
+            is_current = current_id is not None and mapping_id == current_id
+            is_active = bool(row.get("is_active"))
+            tags = []
+            if not is_active:
+                tags.append("inactive")
+            if is_current:
+                tags.append("current_mapping")
+            proc_name = str(row.get("host_procedure_name", "") or "")
+            proc_display = f"● {proc_name}" if is_current and proc_name else proc_name
+            # คอลัมน์แรกแสดงชื่อแฟ้มจริง (f43_filename) ให้ชัดเจน
+            # ถ้าแฟ้มนั้นไม่มี f43_filename ให้ใช้ task_code แทน ไม่ให้เซลล์ว่าง
+            file_display = str(row.get("f43_filename") or "").strip()
+            if not file_display:
+                file_display = str(row.get("task_code", "") or "")
             self.sql_mapping_tree.insert(
                 "",
                 tk.END,
                 iid=mapping_id,
                 values=(
-                    row.get("task_code", ""),
+                    file_display,
                     self._mapping_readiness_label(row),
                     row.get("task_name", ""),
                     row.get("local_source_table", ""),
-                    "ใช้งาน" if bool(row.get("is_active")) else "ปิดใช้งาน",
+                    proc_display,
+                    "ใช้งาน" if is_active else "ปิดใช้งาน",
                     (
                         "มี SQL — ยังไม่ตรวจ" if str(
                             row.get("jhcis_extract_sql") or ""
@@ -4956,11 +5388,17 @@ class JHCISPersonSyncApp:
                     ),
                     row.get("sort_order", 0),
                 ),
-                tags=("inactive",) if not bool(row.get("is_active")) else (),
+                tags=tuple(tags),
             )
             if selected_id is not None and mapping_id == selected_id:
                 selected_item = mapping_id
         self.sql_mapping_tree.tag_configure("inactive", foreground=Colors.TEXT_MUTED)
+        self.sql_mapping_tree.tag_configure(
+            "current_mapping",
+            foreground=Colors.DANGER,
+            font=FONTS.get("BODY_BOLD") if isinstance(FONTS, dict) else None,
+            background=Colors.DANGER_LIGHT,
+        )
         if selected_item is not None:
             self.sql_mapping_tree.selection_set(selected_item)
             self.sql_mapping_tree.focus(selected_item)
@@ -5973,8 +6411,8 @@ class JHCISPersonSyncApp:
             self._auto_refresh_mappings_on_enter()
         if selected_tab == str(self.settings_tab):
             self._refresh_database_settings_fields()
-            self._check_database_connections_automatically()
-            self._schedule_database_status_refresh()
+            # โหมดประหยัดทรัพยากร: ไม่ตรวจ DB อัตโนมัติ/วนรีเฟรชเมื่อเข้าหน้านี้
+            # ใช้ปุ่มทดสอบหรือปุ่มสถานะสีเองเมื่อต้องการ
         else:
             self._cancel_database_status_refresh()
 
@@ -6378,51 +6816,70 @@ class JHCISPersonSyncApp:
                     f"_update_dashboard_stats: ขาด key '{key}' ใน self.stat_value_vars"
                 )
 
-        # อัปเดตสี badge ตามสถานะภาพรวม
+        # อัปเดตสี badge ตามสถานะภาพรวม (ตัวหนังสือตัดกับพื้นอัตโนมัติ)
         if offline > 0:
             self.dashboard_status_var.set("⚠️ มีหน่วยบริการออฟไลน์")
-            self.dashboard_status_badge.configure(background=Colors.WARNING)
+            _badge_bg = Colors.WARNING
         elif total > 0 and online == total:
             self.dashboard_status_var.set("✅ ระบบปกติทุกหน่วยบริการ")
-            self.dashboard_status_badge.configure(background=Colors.SUCCESS)
+            _badge_bg = Colors.SUCCESS
         elif total > 0 and (online > 0 or offline > 0):
             self.dashboard_status_var.set("⏳ กำลังตรวจสอบสถานะ VPN")
-            self.dashboard_status_badge.configure(background=Colors.INFO)
+            _badge_bg = Colors.INFO
         else:
             self.dashboard_status_var.set("ℹ️ รอตรวจสอบสถานะ")
-            self.dashboard_status_badge.configure(background=Colors.INFO)
+            _badge_bg = Colors.INFO
+        self.dashboard_status_badge.configure(
+            background=_badge_bg, foreground=self._best_text_color(_badge_bg)
+        )
 
     def _update_tree_status(self, code, vpn_status, sync_status):
-        for item in self.tree.get_children():
-            if self.tree.item(item, "tags")[0] == code:
-                vals = list(self.tree.item(item, "values"))
-                tags = list(self.tree.item(item, "tags"))
-                # ลบ tag สถานะเดิมออก
-                tags = [t for t in tags if not t.startswith("status_")]
-
-                if "🟢" in vpn_status:
-                    self.vpn_indicator_states[item] = "online"
-                    vals[4] = self._vpn_status_text("online")
-                    tags.append("status_online")
-                elif "🔴" in vpn_status:
-                    self.vpn_indicator_states[item] = "offline"
-                    vals[4] = self._vpn_status_text("offline")
-                    tags.append("status_offline")
-                elif "ตรวจสอบไม่ได้" in vpn_status:
-                    self.vpn_indicator_states[item] = "unknown"
-                    vals[4] = self._vpn_status_text("unknown")
-                    tags.append("status_unknown")
-                else:
-                    self.vpn_indicator_states.pop(item, None)
-                    vals[4] = vpn_status
-                    tags.append("status_unknown")
-                vals[5] = sync_status
-                self.tree.item(item, values=vals, tags=tuple(tags))
-                break
+        # ค้นหาแถวตรงด้วย iid=code ก่อน (ไม่วนอ่านทุกแถว) — โหมดประหยัดทรัพยากร
+        item = None
+        for candidate in (code, str(code)):
+            try:
+                if self.tree.exists(candidate):
+                    item = candidate
+                    break
+            except (tk.TclError, AttributeError):
+                pass
+        if item is None:
+            for child in self.tree.get_children():
+                try:
+                    tags0 = self.tree.item(child, "tags")
+                except (tk.TclError, IndexError):
+                    continue
+                if tags0 and tags0[0] == code:
+                    item = child
+                    break
+        if item is None:
+            return
+        vals = list(self.tree.item(item, "values"))
+        tags = [t for t in list(self.tree.item(item, "tags")) if not t.startswith("status_")]
+        if "🟢" in vpn_status:
+            self.vpn_indicator_states[item] = "online"
+            vals[4] = self._vpn_status_text("online")
+            tags.append("status_online")
+        elif "🔴" in vpn_status:
+            self.vpn_indicator_states[item] = "offline"
+            vals[4] = self._vpn_status_text("offline")
+            tags.append("status_offline")
+        elif "ตรวจสอบไม่ได้" in vpn_status:
+            self.vpn_indicator_states[item] = "unknown"
+            vals[4] = self._vpn_status_text("unknown")
+            tags.append("status_unknown")
+        else:
+            self.vpn_indicator_states.pop(item, None)
+            vals[4] = vpn_status
+            tags.append("status_unknown")
+        vals[5] = sync_status
+        self.tree.item(item, values=vals, tags=tuple(tags))
+        # โหมดประหยัดทรัพยากร: ไม่มีวงจรกะพริบ VPN อีกต่อไป (สถานะคงที่ อ่านชัดเท่าเดิม)
 
     def _vpn_status_text(self, state):
+        # คงรูปเดิมเสมอ ไม่สลับ 🟢/⚪ ตามเวลา (เลิกกะพริบ)
         if state == "online":
-            return f"{'🟢' if self.vpn_blink_phase else '⚪'} ออนไลน์"
+            return "🟢 ออนไลน์"
         if state == "offline":
             return "🔴 ออฟไลน์"
         return "⚪ ตรวจสอบไม่ได้"
@@ -6434,13 +6891,11 @@ class JHCISPersonSyncApp:
         self.tree.yview(*args)
 
     def _blink_vpn_indicators(self):
-        self.vpn_blink_phase = not self.vpn_blink_phase
-        for item, state in self.vpn_indicator_states.items():
-            if state == "online" and self.tree.exists(item):
-                values = list(self.tree.item(item, "values"))
-                values[4] = self._vpn_status_text(state)
-                self.tree.item(item, values=values)
-        self.vpn_blink_job = self.root.after(500, self._blink_vpn_indicators)
+        # โหมดประหยัดทรัพยากร: เลิกกะพริบสถานะ VPN ถาวร — ฟังก์ชันนี้คงไว้กัน
+        # reference เก่าเรียกใช้ แต่จะไม่ตั้งเวลา after() วนซ้ำอีก และสถานะเป็นค่าคงที่
+        self.vpn_blink_job = None
+        self.vpn_blink_phase = False
+        return
 
     def _toggle_all_selection(self):
         all_selected = all(h.get("selected", False) for h in self.config.get("hospitals", []))
@@ -6965,6 +7420,10 @@ class JHCISPersonSyncApp:
 
     def _finish_hostatom_db_test(self, success, result_message):
         self.btn_test_hostatom_db.configure(state=tk.NORMAL)
+        if not hasattr(self, "_db_conn_state"):
+            self._db_conn_state = {"district": None, "cloud": None}
+        self._db_conn_state["cloud"] = bool(success)
+        self._paint_db_conn_button("district_to_cloud")
         self.hostatom_db_status_var.set(
             "เชื่อมต่อ Cloud DB สำเร็จ" if success
             else "ทดสอบการเชื่อมต่อไม่สำเร็จ"
@@ -7202,6 +7661,10 @@ class JHCISPersonSyncApp:
 
     def _finish_district_db_test(self, success, result_message):
         self.btn_test_district_db.configure(state=tk.NORMAL)
+        if not hasattr(self, "_db_conn_state"):
+            self._db_conn_state = {"district": None, "cloud": None}
+        self._db_conn_state["district"] = bool(success)
+        self._paint_db_conn_button("jhcis_to_district")
         self.district_db_status_var.set(
             "เชื่อมต่อฐานข้อมูลอำเภอสำเร็จ" if success
             else "ทดสอบการเชื่อมต่อไม่สำเร็จ"
@@ -7277,6 +7740,11 @@ class JHCISPersonSyncApp:
             message = f"เริ่มตรวจสอบการเชื่อมต่อไม่สำเร็จ: {error}"
             self.district_db_status_var.set(message)
             self.hostatom_db_status_var.set(message)
+            if not hasattr(self, "_db_conn_state"):
+                self._db_conn_state = {"district": None, "cloud": None}
+            self._db_conn_state["district"] = False
+            self._db_conn_state["cloud"] = False
+            self._paint_all_db_conn_buttons()
             log_error(f"[Database Auto Check] {error}")
 
     def _finish_automatic_database_check(self, results):
@@ -7285,7 +7753,11 @@ class JHCISPersonSyncApp:
         self.btn_test_hostatom_db.configure(state=tk.NORMAL)
         checked_at = datetime.now().strftime("%H:%M:%S")
         status_vars = (self.district_db_status_var, self.hostatom_db_status_var)
-        for variable, (success, _, invalid_settings) in zip(status_vars, results):
+        if not hasattr(self, "_db_conn_state"):
+            self._db_conn_state = {"district": None, "cloud": None}
+        _conn_keys = ("district", "cloud")
+        for variable, (success, _, invalid_settings), _key in zip(status_vars, results, _conn_keys):
+            self._db_conn_state[_key] = bool(success)
             if success:
                 status = f"🟢 เชื่อมต่อสำเร็จ · ตรวจล่าสุด {checked_at}"
             elif invalid_settings:
@@ -7293,20 +7765,18 @@ class JHCISPersonSyncApp:
             else:
                 status = f"🔴 เชื่อมต่อไม่สำเร็จ · ตรวจล่าสุด {checked_at}"
             variable.set(status)
+        self._paint_all_db_conn_buttons()
 
     def _schedule_database_status_refresh(self):
+        # โหมดประหยัดทรัพยากร: เลิกวนรีเฟรชสถานะ DB ทุก 60 วินาทีถาวร
+        # คงฟังก์ชันไว้กัน reference เก่า และยกเลิก job ที่อาจค้างอยู่เท่านั้น
         self._cancel_database_status_refresh()
-        self.database_status_check_job_id = self.root.after(
-            DATABASE_STATUS_REFRESH_INTERVAL_MS,
-            self._run_scheduled_database_status_refresh
-        )
+        self.database_status_check_job_id = None
 
     def _run_scheduled_database_status_refresh(self):
+        # โหมดประหยัดทรัพยากร: ไม่ตรวจ DB และไม่ตั้งเวลารอบถัดไปอีก
         self.database_status_check_job_id = None
-        if self.content_notebook.select() != str(self.settings_tab):
-            return
-        self._check_database_connections_automatically()
-        self._schedule_database_status_refresh()
+        return
 
     def _cancel_database_status_refresh(self):
         if self.database_status_check_job_id is None:
@@ -7332,6 +7802,16 @@ class JHCISPersonSyncApp:
             parent.tag_configure("editable", foreground=Colors.TEXT_PRIMARY)
             parent.tag_configure("readonly", foreground=Colors.TEXT_MUTED)
             parent.tag_configure("inactive", foreground=Colors.TEXT_MUTED)
+            # คงไฮไลต์แถว Mapping ปัจจุบันไว้หลังสลับธีม
+            try:
+                parent.tag_configure(
+                    "current_mapping",
+                    foreground=Colors.DANGER,
+                    font=FONTS.get("BODY_BOLD") if isinstance(FONTS, dict) else None,
+                    background=Colors.DANGER_LIGHT,
+                )
+            except Exception:
+                pass
         for child in parent.winfo_children():
             self._refresh_theme_tree_tags(child)
 
@@ -7339,6 +7819,8 @@ class JHCISPersonSyncApp:
         self.theme.set_theme(theme)
         self._setup_styles()
         self._refresh_theme_tree_tags(self.root)
+        # ทาสีปุ่มสถานะเชื่อมต่อใหม่ให้เข้ากับธีมที่สลับ
+        self._paint_all_db_conn_buttons()
 
     def _restore_ui_theme(self, theme):
         try:
@@ -7604,6 +8086,12 @@ class JHCISPersonSyncApp:
         self._fr_district_ok = bool(district[0])
         self._fr_cloud_ok = bool(cloud[0])
         self._fr_vpn_ok = bool(vpn[0])
+        # ซิงค์ปุ่มสถานะเชื่อมต่อในกล่องการไหลข้อมูลให้ตรงกับผลตรวจครั้งแรก
+        if not hasattr(self, "_db_conn_state"):
+            self._db_conn_state = {"district": None, "cloud": None}
+        self._db_conn_state["district"] = self._fr_district_ok
+        self._db_conn_state["cloud"] = self._fr_cloud_ok
+        self._paint_all_db_conn_buttons()
         dist_var = getattr(self, "_fr_district_var", None)
         cloud_var = getattr(self, "_fr_cloud_var", None)
         vpn_var = getattr(self, "_fr_vpn_var", None)
@@ -7893,46 +8381,169 @@ class JHCISPersonSyncApp:
             if button is not None:
                 button.configure(state=state)
 
+    def _db_conn_green_pair(self):
+        """คู่สีเขียวสำหรับกะพริบเบา ๆ (bg หลัก/จังหวะสลับ) ตามโหมดธีมปัจจุบัน"""
+        if Colors.BG_PRIMARY == "#FFFFFF":
+            return Colors.SUCCESS_LIGHT, "#D3E9D9"
+        return "#1F4D2E", "#25603A"
+
+    def _paint_db_conn_button(self, stage):
+        """ทาสีปุ่มสถานะเชื่อมต่อของขั้นนั้น: เขียว=สำเร็จ (สีคงที่), แดง=ไม่เชื่อมต่อ"""
+        buttons = getattr(self, "data_flow_conn_buttons", None) or {}
+        variables = getattr(self, "data_flow_conn_vars", None) or {}
+        states = getattr(self, "_db_conn_state", {}) or {}
+        button = buttons.get(stage)
+        variable = variables.get(stage)
+        if button is None or variable is None:
+            return
+        key = "district" if stage == "jhcis_to_district" else "cloud"
+        ok = states.get(key)
+        if ok:
+            # โหมดประหยัดทรัพยากร: สีเขียวคงที่ ไม่สลับจังหวะกะพริบ
+            bg_main, _bg_alt = self._db_conn_green_pair()
+            bg = bg_main
+            label = "🟢 เชื่อมต่อฐาน" + ("อำเภอสำเร็จ" if key == "district" else " Cloud DB สำเร็จ")
+        else:
+            bg = Colors.DANGER
+            label = "🔴 เชื่อมต่อฐาน" + ("อำเภอไม่สำเร็จ" if key == "district" else " Cloud DB ไม่สำเร็จ")
+        fg = self._best_text_color(bg)
+        if variable.get() != label:
+            variable.set(label)
+        try:
+            button.configure(background=bg, foreground=fg, activebackground=bg, activeforeground=fg)
+        except tk.TclError:
+            pass
+        # โหมดประหยัดทรัพยากร: ไม่เริ่มวงจรกะพริบปุ่มเชื่อมต่ออีกต่อไป
+
+    def _paint_all_db_conn_buttons(self):
+        for _stage in ("jhcis_to_district", "district_to_cloud"):
+            self._paint_db_conn_button(_stage)
+
+    def _ensure_db_conn_blink(self):
+        """โหมดประหยัดทรัพยากร: เลิกวงจรกะพริบปุ่มเชื่อมต่อถาวร (คงฟังก์ชันไว้กัน reference เก่า)"""
+        if getattr(self, "_db_conn_blink_job", None) is not None:
+            try:
+                self.root.after_cancel(self._db_conn_blink_job)
+            except (tk.TclError, RuntimeError, AttributeError):
+                pass
+            self._db_conn_blink_job = None
+        self._db_conn_blink_phase = False
+        return
+
+    def _blink_db_conn_buttons(self):
+        # โหมดประหยัดทรัพยากร: ไม่กะพริบและไม่ตั้งเวลาวนซ้ำอีกต่อไป
+        self._db_conn_blink_job = None
+        self._db_conn_blink_phase = False
+        return
+
     def _set_data_flow_status(self, stage, text, running=False, progress=None):
         """อัปเดตสถานะและแถบความคืบหน้าของการไหลข้อมูล"""
         self.data_flow_status_vars[stage].set(text)
         progress_bar = self.data_flow_progress_bars[stage]
-        if running:
-            # ใช้โหมด indeterminate เมื่อกำลังทำงาน
-            progress_bar.configure(mode="indeterminate")
-            progress_bar.start(10)
-        else:
-            # หยุด animation และตั้งค่า progress ถ้ามี
-            progress_bar.stop()
-            progress_bar.configure(mode="determinate")
-            if progress is not None:
-                progress_bar.configure(value=min(max(progress, 0), 100))
-
-    def _queue_data_flow_status(self, stage, text):
+        # โหมดประหยัดทรัพยากร: ไม่ใช้แถบวิ่ง indeterminate อีกต่อไป —
+        # คง determinate ไว้เสมอ อัปเดตเฉพาะ value เมื่อมี progress จริง ไม่ปลุกวาดจอต่อเนื่อง
         try:
-            self.root.after(0, self.data_flow_status_vars[stage].set, text)
-        except (tk.TclError, RuntimeError):
+            progress_bar.configure(mode="determinate")
+        except Exception:
             pass
+        if not running:
+            try:
+                progress_bar.stop()
+            except Exception:
+                pass
+        if progress is not None:
+            try:
+                progress_bar.configure(value=min(max(progress, 0), 100))
+            except Exception:
+                pass
+
+    def _queue_data_flow_status(self, stage, text, detail=None):
+        # รวมการอัปเดตผ่านคิวเดียว ปลุก UI ครั้งเดียวต่อรอบ (ไม่ตั้ง after(0) ทุกข้อความ)
+        try:
+            kind = "status"
+            self._data_flow_queue.put((kind, stage, text, False, None))
+            if getattr(self, "_data_flow_after_id", None) is None:
+                self._data_flow_after_id = self.root.after(250, self._drain_data_flow_queue)
+        except (tk.TclError, RuntimeError, AttributeError):
+            pass
+        # แนบบล็อกตัวเลขละเอียดเดียวกันเข้ากล่องประมวลผลหลัก
+        if detail:
+            try:
+               _queue = self._queue_process_monitor
+            except Exception:
+               _queue = None
+            if _queue is not None:
+                try:
+                    _queue(text, detail=detail)
+                except Exception:
+                    pass
 
     def _queue_data_flow_state(self, stage, text, running=False, progress=None):
         try:
-            self.root.after(0, self._set_data_flow_status, stage, text, running, progress)
-        except (tk.TclError, RuntimeError):
+            self._data_flow_queue.put(("state", stage, text, running, progress))
+            if getattr(self, "_data_flow_after_id", None) is None:
+                self._data_flow_after_id = self.root.after(250, self._drain_data_flow_queue)
+        except (tk.TclError, RuntimeError, AttributeError):
             pass
+
+    def _drain_data_flow_queue(self):
+        self._data_flow_after_id = None
+        try:
+            if not self.root.winfo_exists():
+                return
+        except (tk.TclError, RuntimeError):
+            return
+        _handled = 0
+        while _handled < 80:
+            try:
+                kind, stage, text, running, progress = self._data_flow_queue.get_nowait()
+            except queue.Empty:
+                break
+            _handled += 1
+            try:
+                if kind == "status":
+                    self.data_flow_status_vars[stage].set(text)
+                elif kind == "hospital":
+                    self._set_hospital_flow_status(stage, text)
+                else:
+                    self._set_data_flow_status(stage, text, running, progress)
+            except (KeyError, tk.TclError, RuntimeError):
+                pass
+        if not self._data_flow_queue.empty() and getattr(self, "_data_flow_after_id", None) is None:
+            try:
+                self._data_flow_after_id = self.root.after(250, self._drain_data_flow_queue)
+            except (tk.TclError, RuntimeError, AttributeError):
+                pass
 
     def _queue_hospital_flow_status(self, code, text):
         try:
-            self.root.after(0, self._set_hospital_flow_status, code, text)
-        except (tk.TclError, RuntimeError):
+            self._data_flow_queue.put(("hospital", code, text, False, None))
+            if getattr(self, "_data_flow_after_id", None) is None:
+                self._data_flow_after_id = self.root.after(250, self._drain_data_flow_queue)
+        except (tk.TclError, RuntimeError, AttributeError):
             pass
 
     def _set_hospital_flow_status(self, code, text):
+        # ค้นหาแถวแบบตรง (iid เก็บตรงตัว) ไม่ต้องวนอ่านทุกแถวเมื่อสถานะอัปเดตบ่อย
+        tree = getattr(self, "tree", None)
+        if tree is not None:
+            for item in (code, str(code)):
+                try:
+                    if tree.exists(item):
+                        values = list(tree.item(item, "values"))
+                        if len(values) > 5 and values[5] != text:
+                            values[5] = text
+                            tree.item(item, values=values)
+                        return
+                except (tk.TclError, AttributeError):
+                    pass
         for item in self.tree.get_children():
             tags = self.tree.item(item, "tags")
             if tags and tags[0] == code:
                 values = list(self.tree.item(item, "values"))
-                values[5] = text
-                self.tree.item(item, values=values)
+                if len(values) > 5 and values[5] != text:
+                    values[5] = text
+                    self.tree.item(item, values=values)
                 return
 
     def _start_data_flow(self, stage, operation, initial_status):
@@ -8430,6 +9041,9 @@ class JHCISPersonSyncApp:
         batch_size = int(hostatom_db.get("batch_size", 500))
         if batch_size <= 0:
             raise ValueError("Batch Size ต้องมากกว่า 0")
+        # Event สำหรับสั่งหยุดจากปุ่มแดงในกล่องประมวลผล (งานรอบนี้)
+        if getattr(self, "sync_cancel_event", None) is None:
+            self.sync_cancel_event = threading.Event()
 
         valid_mappings = []
         details = []
@@ -8481,8 +9095,8 @@ class JHCISPersonSyncApp:
                     f"({completed_jobs + 1}/{total_jobs})"
                 )
 
-                def report_progress(message, current, total):
-                    self._queue_data_flow_status("jhcis_to_district", message)
+                def report_progress(message, current, total, detail=None):
+                    self._queue_data_flow_status("jhcis_to_district", message, detail=detail)
 
                 try:
                     result = sync_jhcis_to_district(
@@ -8492,8 +9106,19 @@ class JHCISPersonSyncApp:
                         district_db,
                         batch_size=batch_size,
                         progress_callback=report_progress,
-                        sync_options=sync_options
+                        sync_options=sync_options,
+                        cancel_event=getattr(self, "sync_cancel_event", None)
                     )
+                    if result.get("cancelled"):
+                        details.append(
+                            f"{hospital_name} / {task_code}: ยกเลิกโดยผู้ใช้ "
+                            f"(บันทึกแล้ว {result['count']} แถว)"
+                        )
+                        self._queue_data_flow_status(
+                            "jhcis_to_district",
+                            f"ยกเลิกโดยผู้ใช้ที่ {task_code} — หยุดการส่งข้อมูลที่เหลือ"
+                        )
+                        return (False, "ยกเลิกโดยผู้ใช้", details)
                     success_jobs += 1
                     total_rows += result["count"]
                     status = (
@@ -8573,8 +9198,8 @@ class JHCISPersonSyncApp:
                 f"({index}/{len(mappings)})"
             )
 
-            def report_progress(message, current, total):
-                self._queue_data_flow_status("district_to_cloud", message)
+            def report_progress(message, current, total, detail=None):
+                self._queue_data_flow_status("district_to_cloud", message, detail=detail)
 
             try:
                 result = run_sync_task(
@@ -8851,6 +9476,15 @@ class JHCISPersonSyncApp:
         if self._process_monitor_after_id is not None:
             self.root.after_cancel(self._process_monitor_after_id)
             self._process_monitor_after_id = None
+        # หยุดตัวระบายคิวทั้งหมดและวงจรกะพริบ ไม่ให้งานค้างหลังปิดหน้าต่าง
+        for _attr in ("_import_event_after_id", "_data_flow_after_id", "_db_conn_blink_job"):
+            _job = getattr(self, _attr, None)
+            if _job is not None:
+                try:
+                    self.root.after_cancel(_job)
+                except (tk.TclError, RuntimeError):
+                    pass
+                setattr(self, _attr, None)
         if self._process_monitor_handler is not None:
             logging.getLogger().removeHandler(self._process_monitor_handler)
             self._process_monitor_handler.close()

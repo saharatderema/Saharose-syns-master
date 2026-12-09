@@ -12,6 +12,7 @@ import re
 import socket
 import sys
 import threading
+import time
 import uuid
 from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -1151,11 +1152,22 @@ def execute_generated_ddl(target, statements, config):
             connection.close()
 
 
-def _dynamic_report(task_code, message, current, total, progress_callback):
+def _dynamic_report(task_code, message, current, total, progress_callback, detail=None):
+    """รายงานความคืบหน้าแบบละเอียดทั้งลง Log และส่งให้หน้าจอ
+
+    detail (ถ้ามี) คือ dict ตัวเลขละเอียด เช่น batch_no, batch_size,
+    elapsed_sec, rows_per_sec, eta_sec, remaining — หน้าจอจะแสดงเป็น
+    บล็อกสไตล์ Terminal ส่วน Log ไฟล์จะบันทึกเฉพาะข้อความหลัก
+    เพื่อไม่ให้ sync.log บวมเกินจำเป็น
+    """
     formatted = f"[{task_code}] {message}"
     log_info(formatted)
     if progress_callback is not None:
-        progress_callback(formatted, current, total)
+        try:
+            progress_callback(formatted, current, total, detail)
+        except TypeError:
+            # Callback เก่าที่ยังรับ 3 ค่านั้นเท่านั้น
+            progress_callback(formatted, current, total)
 
 
 def _validate_sync_mode(sync_mode):
@@ -1359,7 +1371,7 @@ def _count_excluded_rows(cursor, query, incremental, sync_options, cutoff):
 
 def sync_jhcis_to_district(
     task_row, hospital, jhcis_default, district_db, batch_size=500,
-    progress_callback=None, sync_options=None, cutoff=None
+    progress_callback=None, sync_options=None, cutoff=None, cancel_event=None
 ):
     district_db = get_district_db_config(district_db)
     task_code = str(task_row.get("task_code", "")).strip()
@@ -1510,12 +1522,61 @@ def sync_jhcis_to_district(
                 for column in insert_columns
             )
         )
+        # นับจำนวนรวมล่วงหน้าแบบอ่านอย่างเดียวเพื่อให้หน้าจอแสดง %
+        # และจำนวนคงเหลือได้ ถ้านับไม่ได้ให้ทำงานต่อแบบเดิม (total=0)
+        total_to_upload = 0
+        try:
+            _count_query = incremental_query if incremental_applied else query
+            _count_params = incremental_params if incremental_applied else None
+            _count_cursor = jhcis_connection.cursor()
+            try:
+                _count_sql = f"SELECT COUNT(*) AS _total FROM (\n{_count_query}\n) AS _count_src"
+                if _count_params is not None:
+                    _count_cursor.execute(_count_sql, _count_params)
+                else:
+                    _count_cursor.execute(_count_sql)
+                _count_row = _count_cursor.fetchone()
+                total_to_upload = int(_count_row[0]) if _count_row else 0
+            finally:
+                _count_cursor.close()
+        except Exception as _count_error:
+            log_info(
+                f"[{task_code}] นับจำนวนรวมล่วงหน้าไม่ได้ ({_count_error}); "
+                f"จะแสดงเฉพาะจำนวนที่บันทึกแล้ว"
+            )
+            total_to_upload = 0
+        _sync_started_at = time.monotonic()
+        _batch_no = 0
         _dynamic_report(
             task_code,
-            f"เริ่มบันทึกข้อมูลเข้า {destination_table}",
-            0, 0, progress_callback
+            f"เริ่มบันทึกข้อมูลเข้า {destination_table} "
+            f"(ทั้งหมด {total_to_upload:,} แถว, Batch ละ {batch_size:,} แถว)"
+            if total_to_upload else f"เริ่มบันทึกข้อมูลเข้า {destination_table}",
+            0, total_to_upload, progress_callback
         )
         while True:
+            if cancel_event is not None and cancel_event.is_set():
+                # หยุดระหว่าง Batch: Batch ก่อนหน้าที่ commit แล้วคงอยู่
+                # ส่วน Batch ปัจจุบันยังไม่เริ่มเขียน จึงไม่ต้อง rollback เพิ่ม
+                _dynamic_report(
+                    task_code,
+                    f"{hospital.get('code', '')}: ผู้ใช้สั่งหยุด — หยุดก่อนบันทึก Batch ถัดไป "
+                    f"(บันทึกแล้ว {uploaded_rows} แถว)",
+                    uploaded_rows, 0, progress_callback
+                )
+                return {
+                    "success": False,
+                    "cancelled": True,
+                    "task_code": task_code,
+                    "hospital": hospital,
+                    "destination_table": destination_table,
+                    "count": uploaded_rows,
+                    "excluded_count": excluded_rows,
+                    "message": (
+                        f"ยกเลิกโดยผู้ใช้: บันทึกแล้ว {uploaded_rows} แถวเข้า "
+                        f"{destination_table} (Batch ที่ commit แล้วคงอยู่)"
+                    ),
+                }
             batch = jhcis_cursor.fetchmany(batch_size)
             if not batch:
                 break
@@ -1526,10 +1587,16 @@ def sync_jhcis_to_district(
             district_cursor.executemany(insert_sql, values)
             district_connection.commit()
             uploaded_rows += len(batch)
+            _batch_no += 1
+            _detail = _batch_detail(
+                _sync_started_at, _batch_no, len(batch), uploaded_rows, total_to_upload
+            )
             _dynamic_report(
                 task_code,
-                f"{hospital.get('code', '')}: บันทึก {uploaded_rows} แถวเข้า {destination_table}",
-                uploaded_rows, 0, progress_callback
+                f"{hospital.get('code', '')}: บันทึก {uploaded_rows:,} แถวเข้า {destination_table} "
+                f"(Batch ที่ {_batch_no}, +{len(batch):,} แถว)",
+                uploaded_rows, total_to_upload, progress_callback,
+                detail=_detail,
             )
 
         excluded_message = (
@@ -1661,7 +1728,7 @@ def count_jhcis_incremental(task_row, hospital, jhcis_default, sync_options=None
 
 def run_sync_task(task_row, config=None, progress_callback=None,
                   sync_options=None, selected_hospcodes=None, cutoff=None,
-                  source_filter=None):
+                  source_filter=None, cancel_event=None):
     config = config or load_config()
     district_db = get_district_db_config(config)
     hostatom_db = config.get("hostatom_db", {})
@@ -1927,9 +1994,31 @@ def run_sync_task(task_row, config=None, progress_callback=None,
         )
         source_indexes = {column: index for index, column in enumerate(source_columns)}
         batch_id = uuid.uuid4().hex
-        _dynamic_report(task_code, f"Step 3: เริ่มส่งข้อมูลเข้า {staging_table}", 0, total_rows, progress_callback)
+        _host_started_at = time.monotonic()
+        _host_batch_no = 0
+        _dynamic_report(task_code, f"Step 3: เริ่มส่งข้อมูลเข้า {staging_table} (ทั้งหมด {total_rows:,} แถว, Batch ละ {batch_size:,} แถว)", 0, total_rows, progress_callback)
 
         while True:
+            if cancel_event is not None and cancel_event.is_set():
+                # หยุดก่อน merge: staging อาจมีข้อมูลครึ่งเดียว
+                # จึงต้องรายงานชัดว่า real table ยังไม่ถูกแตะต้องในรอบนี้
+                _dynamic_report(
+                    task_code,
+                    f"ผู้ใช้สั่งหยุด — หยุดก่อนส่ง Batch ถัดไปเข้า {staging_table} "
+                    f"(ส่งแล้ว {uploaded_rows}/{total_rows}) ยังไม่ merge ลง real table",
+                    uploaded_rows, total_rows, progress_callback
+                )
+                return {
+                    "success": False,
+                    "cancelled": True,
+                    "task_code": task_code,
+                    "count": uploaded_rows,
+                    "total": total_rows,
+                    "message": (
+                        f"ยกเลิกโดยผู้ใช้: ส่งเข้า staging แล้ว {uploaded_rows}/{total_rows} แถว "
+                        f"ยังไม่เรียก {procedure_name} (real table ไม่ถูกแตะต้องในรอบนี้)"
+                    ),
+                }
             batch = source_cursor.fetchmany(batch_size)
             if not batch:
                 break
@@ -1945,14 +2034,32 @@ def run_sync_task(task_row, config=None, progress_callback=None,
             host_cursor.executemany(insert_sql, values)
             hostatom_connection.commit()
             uploaded_rows += len(batch)
+            _host_batch_no += 1
+            _host_detail = _batch_detail(
+                _host_started_at, _host_batch_no, len(batch), uploaded_rows, total_rows
+            )
             _dynamic_report(
                 task_code,
-                f"Step 3: ส่งเข้า {staging_table} ({uploaded_rows}/{total_rows})",
+                f"Step 3: ส่งเข้า {staging_table} ({uploaded_rows:,}/{total_rows:,}) "
+                f"(Batch ที่ {_host_batch_no}, +{len(batch):,} แถว)",
                 uploaded_rows,
                 total_rows,
-                progress_callback
+                progress_callback,
+                detail=_host_detail,
             )
 
+        if cancel_event is not None and cancel_event.is_set():
+            return {
+                "success": False,
+                "cancelled": True,
+                "task_code": task_code,
+                "count": uploaded_rows,
+                "total": total_rows,
+                "message": (
+                    f"ยกเลิกโดยผู้ใช้ก่อน merge: ข้อมูลใน staging ครบ {uploaded_rows} แถว "
+                    f"แต่ยังไม่เรียก {procedure_name} (real table ไม่ถูกแตะต้องในรอบนี้)"
+                ),
+            }
         _dynamic_report(
             task_code,
             f"Step 4: เรียก {procedure_name} เพื่อ merge ลง real table",
@@ -2014,9 +2121,35 @@ def _load_active_mappings(district_db):
     ]
 
 
-def _report_progress(progress_callback, message):
+def _report_progress(progress_callback, message, current=0, total=0, detail=None):
     if progress_callback is not None:
-        progress_callback(message, 0, 0)
+        try:
+            progress_callback(message, current, total, detail)
+        except TypeError:
+            progress_callback(message, current, total)
+
+
+def _batch_detail(started_at, batch_no, batch_rows, uploaded_rows, total_rows):
+    """สร้าง dict ตัวเลขละเอียดต่อ Batch ให้หน้าจอและ Log ใช้ร่วมกัน"""
+    elapsed = max(0.0, time.monotonic() - started_at) if started_at else 0.0
+    remaining = None
+    eta_sec = None
+    rate = None
+    if total_rows:
+        remaining = max(0, int(total_rows) - int(uploaded_rows))
+        if elapsed > 0 and uploaded_rows > 0:
+            rate = uploaded_rows / elapsed
+            eta_sec = remaining / rate if rate > 0 else None
+    return {
+        "batch_no": int(batch_no),
+        "batch_rows": int(batch_rows),
+        "uploaded": int(uploaded_rows),
+        "total": int(total_rows or 0),
+        "remaining": remaining,
+        "elapsed_sec": round(elapsed, 2),
+        "eta_sec": round(eta_sec, 1) if eta_sec is not None else None,
+        "rows_per_sec": round(rate, 1) if rate else None,
+    }
 
 
 def _count_district_updated(mapping, district_db, hospcode, opts, cutoff=None):
@@ -2199,6 +2332,7 @@ def sync_incremental_to_district(selected_hospitals, days_back, progress_callbac
                     progress_callback=_report,
                     sync_options=opts,
                     cutoff=cutoff,
+                    cancel_event=cancel_event,
                 )
                 sent += result["count"]
                 message = f"{task_code}: {result['count']}"

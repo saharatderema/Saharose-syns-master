@@ -37,10 +37,9 @@
     "password": ""
   },
   "schedule": {
-    "enabled": false,
+    "enabled": true,
     "sync_times": [
-      "12:00",
-      "16:30"
+      "22:00"
     ],
     "target_mode": "selected",
     "notify_on_auto": true

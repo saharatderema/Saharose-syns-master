@@ -1,8 +1,8 @@
 {
   "app_version": "1.0.0",
   "setup_completed": false,
-  "appearance_mode": "light",
-  "ui_theme": "flatly",
+  "appearance_mode": "dark",
+  "ui_theme": "darkly",
   "sync_options": {
     "sync_mode": "full",
     "incremental_days": 3,
